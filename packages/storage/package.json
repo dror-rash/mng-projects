@@ -19,7 +19,7 @@
     "@repo/config": "workspace:*",
     "@types/node": "^22.0.0",
     "dotenv-cli": "^7.4.0",
-    "eslint": "^9.0.0",
+    "eslint": "^10.15.0",
     "typescript": "^6.0.0",
     "vitest": "^3.2.0"
   }
