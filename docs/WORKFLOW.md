@@ -28,7 +28,23 @@
 - Don't run `pnpm build` while `pnpm dev` is running; both write to each app's `.next` and the dev server breaks.
 
 ## Task states
-`todo` → `in-progress` → `in-review` → `done` (or `blocked` with reason)
+In the task file: `todo` → `in-progress` → `in-review` → `done` (or `blocked` with reason).
+
+Live progress is on the board (`python3 scripts/task.py`, see `AGENT-TEAM.md`): `draft → ready → red → green → review → fix → qa → pr → done`, or `blocked` / `cancelled`. The board changes at every step; the task file only at the four states above.
+
+## Task types
+The `tech-lead` sets each task's Type, and `run-task` picks the steps from it:
+
+| Type | Steps |
+|---|---|
+| `feature` | scenarios red → green → review → fix → qa → PR |
+| `bug` | a scenario or unit test that reproduces the bug, red → green → review → fix → qa → PR |
+| `refactor` | full suite green with counts → change with no behavior or `.feature` change → review → qa (same counts or more) → PR |
+| `infra` | `infra` agent with `terraform plan` output → reviewer ∥ security-reviewer → fix → qa → PR |
+| `spike` | time-boxed on a `spike/` branch, no tests → findings as an ADR or `ARCHITECTURE.md` section → never merged |
+| `chore` | change → reviewer → checks → PR |
+
+Tasks written before task 128 have no Type line: read them as `feature`, unless the title says otherwise.
 
 ## Layers of testing
 | Layer | Tool | Scope | Speed |
