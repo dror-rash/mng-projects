@@ -31,7 +31,7 @@ The skill this team came from now has a live task board, a tech-lead, task types
 - [x] `scripts/lane.sh fingerprint <n>` prints HEAD and a worktree hash.
 
 ## Progress log
-- 2026-12-09 – Done in one session on `chore/agent-team-2.1`.
+- 2026-12-09 – Done in one session on `chore/agent-team-2.1`. Security review: SUP-1 (Medium) fixed, SUP-5 and SUP-6 fixed, SEC-57–59 registered.
 
 ## Parking lot
 - `AGENTS.md` no longer matches `CLAUDE.md` (it drifted before this task); decide whether to make it a symlink.

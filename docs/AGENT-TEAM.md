@@ -63,7 +63,7 @@ scripts/lane.sh down 1                       # removes worktree + database, keep
 scripts/lane.sh fingerprint 1                # HEAD + worktree hash: before and after a read-only agent
 ```
 
-The reviewers, auditors and `qa` are read-only. `run-task` takes a fingerprint before and after them and undoes anything they wrote.
+The reviewers, auditors and `qa` are read-only. `run-task` takes a fingerprint before and after them to detect writes to tracked files and new untracked files in the lane. It doesn't see changes inside ignored or already-untracked files, `.git` (hooks, config, refs) or anything outside the lane (SEC-58).
 
 The zones' `dev`/`start` scripts and the Playwright config read `SHELL_PORT`, `EXAMPLE_PORT` and `DASHBOARD_PORT`, which default to the usual ports. Run at most three e2e suites at once on this machine, counting other sessions: dev servers are memory-heavy, and two full suites in parallel already cause random timeouts (task 066). **Never work in the main checkout** while another session may use it: every task, the orchestrator's own included, goes in a lane.
 

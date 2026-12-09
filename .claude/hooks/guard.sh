@@ -129,17 +129,21 @@ grep -Eq '(^|[[:space:]])(-[[:alnum:]]*f[[:alnum:]]*|--force)([[:space:]]|$)' <<
 
 # Pushes to main (agent-team-setup 2.0): main/master as a refspec, or a bare push (or HEAD) while on main.
 # A bare push behind cd, -C or lane.sh exec pushes another checkout's branch, so it isn't judged by this cwd.
-if grep -Eq "$(git_sub push)([[:space:]]|$)" <<<"$cmd"; then
+# A commit message (-m "…", or a heredoc body) that mentions a push doesn't count (security review of task 128, SUP-5).
+push_scan="$(sed -E '/<</q' <<<"$cmd" | sed -E "s/(-m|--message)[[:space:]=]*(\"[^\"]*\"|'[^']*')//g")"
+if grep -Eq "$(git_sub push)([[:space:]]|$)" <<<"$push_scan"; then
   while IFS= read -r pa; do
+    grep -Eq '(^|[[:space:]])--(all|branches)([[:space:]]|$)' <<<"$pa" \
+      && deny "No git push --all/--branches: it pushes main too. Push the task branch by name."
     refs="$(tr -d "\"'" <<<"$pa" | tr ' \t' '\n\n' | grep -Ev '^(-|$)' | tail -n +2)"
-    grep -Eq '^(\+?[^:]*:)?(refs/heads/)?(main|master)$' <<<"$refs" \
-      && deny "Never push to main. Push the task branch and open a PR (CI verify on the PR is the gate)."
+    grep -Eq '^(\+?[^:]*:)?(refs/heads/)?(main|master)$|\*' <<<"$refs" \
+      && deny "Never push to main (or a wildcard refspec that includes it). Push the task branch and open a PR (CI verify on the PR is the gate)."
     if { [ -z "$refs" ] || grep -Eqx 'HEAD|@' <<<"$refs"; } \
       && ! grep -Eq '(^|[^[:alnum:]_-])(cd|pushd)[[:space:]]|lane\.sh|git[[:space:]]+(.*[[:space:]])?-C[[:space:]]' <<<"$cmd" \
       && [ "$(git -C "$cwd" branch --show-current 2>/dev/null)" = main ]; then
       deny "You're on main: never push it. Work in the task's lane branch and open a PR."
     fi
-  done <<<"$push_args"
+  done <<<"$(git_args push "$push_scan")"
 fi
 
 # .env files by name in a shell command: reading, copying, sourcing, staging (agent-team-setup 2.0). Words in a

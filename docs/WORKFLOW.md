@@ -42,7 +42,7 @@ The `tech-lead` sets each task's Type, and `run-task` picks the steps from it:
 | `refactor` | full suite green with counts → change with no behavior or `.feature` change → review → qa (same counts or more) → PR |
 | `infra` | `infra` agent with `terraform plan` output → reviewer ∥ security-reviewer → fix → qa → PR |
 | `spike` | time-boxed on a `spike/` branch, no tests → findings as an ADR or `ARCHITECTURE.md` section → never merged |
-| `chore` | change → reviewer → checks → PR |
+| `chore` | change → reviewer, plus security-reviewer / access-auditor when the diff touches their paths (tooling, `.claude/`, `scripts/`, `.github/`, dependencies) or the task says Security review: yes → checks → PR |
 
 Tasks written before task 128 have no Type line: read them as `feature`, unless the title says otherwise.
 
