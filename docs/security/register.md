@@ -10,10 +10,10 @@ The one list of known security gaps and their status. The process that feeds it 
 |---|---|---|---|---|---|
 | P0 – fix now | 0 | 0 | 0 | 5 | 0 |
 | P1 – before real customer data on `main` | 2 | 0 | 2 | 10 | 0 |
-| P2 – hardening | 19 | 0 | 1 | 0 | 1 |
-| P3 – info / decide | 16 | 0 | 0 | 0 | 0 |
+| P2 – hardening | 21 | 0 | 2 | 0 | 1 |
+| P3 – info / decide | 17 | 0 | 0 | 0 | 0 |
 
-Counted from the rows below (2026-11-16). "Fixed" includes SEC-14 and SEC-17, merged but not live until the owner applies their Terraform, and rows whose code part is fixed with an owner setting left in the row (SEC-11, SEC-15).
+Counted from the rows below (2026-12-11). "Fixed" includes SEC-14 and SEC-17, merged but not live until the owner applies their Terraform, and rows whose code part is fixed with an owner setting left in the row (SEC-11, SEC-15).
 
 No Critical findings. One High (SEC-01). Nothing in the review showed one workspace's data reaching another through the app: every page, route handler and server action checks access on the server, and row-level security is on for every app table.
 
@@ -78,6 +78,9 @@ No Critical findings. One High (SEC-01). Nothing in the review showed one worksp
 | SEC-46 | Low | Better Auth's limiter counts every `/api/auth/*` path before routing, so requests to made-up paths add `rate_limit` rows; rows are pruned only when an existing key's window resets. Reject unknown auth paths in the shell's route handler before calling Better Auth | Auth | M | open | task 089 review |
 | SEC-45 | Low | The database pool has no checkout timeout and the runtime role no `statement_timeout`: with `main` capped at one instance per zone (SEC-14), a burst of slow queries makes every request on that zone wait, up to Cloud Run's 300 s | DB / infra | S | open | task 091 review |
 | SEC-48 | Low | No storage quota: confirmed uploads are unlimited per workspace, sign-up is open (SEC-09) and anyone can create workspaces, so storage cost is bounded only by the budget alert (SEC-17); a bucket-wide sweep for orphaned objects (late bodies, failed deletes, idle workspaces) is also missing | Files | M | open | task 087 review |
+| SEC-57 | Low | The guard's `.env` rule (task 128) matches names as written: `cat .env*`, `.e?v`, `.en""v`, a backslash in the name, a quoted `-m` argument on any command (`echo -m "$(cat .env)"`), and anything after a line with `<<` pass. The Read tool can read `.env` anyway (SEC-13), so it stops honest mistakes only | Tooling | S | open (strip `-m` only in `git commit` args and never one with `$(`/backticks; match glob or backslash tokens against `.e*`; drop heredoc bodies with `strip_heredocs`; the real fix is SEC-13's Read deny) | task 128 review (SUP-2) |
+| SEC-58 | Low | `scripts/lane.sh fingerprint`, the read-only agent check in `run-task`, misses writes inside ignored or already-untracked files, `.git` internals (hooks, `core.hooksPath`, refs, shared by every lane) and anything outside the lane; `reset --hard` doesn't restore them | Tooling | S | open (also hash ignored and untracked names with mtimes or content, `git config --list --show-origin`, the hooks dir and `git for-each-ref`). Docs corrected in task 128 | task 128 review (SUP-3) |
+| SEC-59 | Low | The task board (`.git/agent-team/events.jsonl`) is writable by any agent with Bash, and its notes reach the orchestrator, so a forged `pr` state could skip agent review and qa on resume, and a note is a prompt-injection channel. CI (`verify`, `e2e`, `security`) is still required | Tooling | S | mitigated (task 128: `run-task` treats a resumed state as a hint, re-runs review or qa without their reports, and treats notes as data); open: signed or owner-only board writes | task 128 review (SUP-4) |
 
 ## P3 – information and decisions
 
@@ -99,6 +102,7 @@ No Critical findings. One High (SEC-01). Nothing in the review showed one worksp
 | SEC-54 | Info | Dependencies added by hand (`pnpm add`) skip the 3-day wait Dependabot applies to new releases, so a just-published (possibly compromised) version can land; task 119 first added `lucide-react` 1.73.0 inside that window and pinned 1.72.0 after review | Supply chain | open (consider pnpm `minimumReleaseAge` in `pnpm-workspace.yaml`) | task 119 review |
 | SEC-55 | Info | Unticking a stage checklist item deletes its `project_checklist_tick` row: anyone who can change the project can remove someone else's tick and nothing records who removed it or when (ADR-0014's design, not SEC-21's soft-delete problem). Fix if ticks ever count as evidence (billing, sign-off): an append-only tick/untick log like `project_stage_change` | DB | open | task 120 review |
 | SEC-56 | Info | `project_checklist_tick` follows `can_see_project`, so admins and auditors can still read a deleted project's ticks at the database level (the page can't: it reads ticks only after the project, which filters `deleted_at is null`); tick authors' names show to everyone who sees the project, like assignees and crew (ADR-0014). Any query listing ticks outside the project row must filter `deleted_at is null` | DB | open | task 120 review |
+| SEC-60 | Info | Moderate/low `pnpm audit --prod` advisories left in dev-only trees after task 129: `vitest`/`@vitest/mocker` <4.1.12 through `better-auth`'s optional `vitest` peer (SEC-43's path), `esbuild` ≤0.24.2 through `drizzle-kit`'s `@esbuild-kit` loader, `minimatch` 11.0.6–11.0.9 through `typescript-eslint`. None runs in a deployed zone; CI's `--audit-level=high` passes | Supply chain | open (vitest clears when the repo's own `vitest` (`^3.2.0`, which better-auth's peer resolves to) moves to 4.1.12+; esbuild with a drizzle-kit upgrade; minimatch with a typescript-eslint upgrade) | task 129 |
 
 ## Change log
 - 2026-11-08 – Register created from the first full review (41 gaps: 1 High, 12 Medium, rest Low/Info).
@@ -128,3 +132,5 @@ No Critical findings. One High (SEC-01). Nothing in the review showed one worksp
 - 2026-11-15 – Task 101 (project stages) review: SEC-53 added (P3), the stage and its history aren't kept in step by the database; SEC-21 notes that a project hard delete also cascades its stage history. Counts recomputed from the rows.
 - 2026-11-15 – Task 119 review: SEC-54 added (P3, hand-added dependencies skip the release wait); SEC-19 notes the drawer's runtime `<style>` tags for a future nonce CSP.
 - 2026-11-16 – Task 120 (stage checklists) review: SEC-55 (unticking leaves no trace) and SEC-56 (a deleted project's ticks readable at the database level; tick authors' names shown) added (P3). Counts recomputed from the rows.
+- 2026-12-09 – Task 128 security review (agent tooling, PR #147): SUP-1 (Medium, the `chore` pipeline dropped the security reviewers) and SUP-5/SUP-6 fixed in the PR; SEC-57, SEC-58 and SEC-59 added (Low). No guard rule was weakened; the guard now fails closed without `jq`. P2 counts recomputed (SEC-59 counted as partly fixed).
+- 2026-12-11 – Task 129: the high/critical advisories that failed CI `security` (`cross-spawn` via eslint, `ws` via better-auth's vitest/jsdom) and `fast-xml-parser` (storage) fixed with `pnpm.overrides`, `next` 15.5.29; SEC-60 records the moderate advisories left in dev-only trees. `ws` pinned to 8.23.1 (8.23.2 was inside the 3-day wait, SEC-54). Counts recomputed.

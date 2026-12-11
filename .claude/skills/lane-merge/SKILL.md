@@ -18,3 +18,4 @@ description: Finish a lane after its PR is merged (or merge a lane's branch into
    - `scripts/lane.sh down <n>`. It refuses a dirty worktree, so commit or report what's left rather than forcing it;
    - delete the remote branch only if the PR merged and GitHub didn't already.
 4. **Update the docs:** in the next docs commit, set the task to `done` and update the plan's milestone and change log.
+5. **Update the board:** `python3 scripts/task.py set <id> done --note "PR #<n> merged"`.
