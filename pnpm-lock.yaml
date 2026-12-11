@@ -10,7 +10,7 @@ overrides:
   next-intl>icu-minify: 4.14.9
   use-intl>icu-minify: 4.14.9
   cross-spawn@7: ^7.1.1
-  ws@8: ^8.23.0
+  ws@8: 8.23.1
   fast-xml-parser@5: ^5.12.1
 
 importers:
@@ -67,8 +67,8 @@ importers:
         version: 0.0.1
     devDependencies:
       '@next/env':
-        specifier: ^15.5.0
-        version: 15.5.28
+        specifier: ^15.5.29
+        version: 15.5.29
       '@repo/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -143,8 +143,8 @@ importers:
         version: 19.3.1(react@19.3.1)
     devDependencies:
       '@next/env':
-        specifier: ^15.5.0
-        version: 15.5.28
+        specifier: ^15.5.29
+        version: 15.5.29
       '@repo/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -198,8 +198,8 @@ importers:
         version: 19.3.1(react@19.3.1)
     devDependencies:
       '@next/env':
-        specifier: ^15.5.0
-        version: 15.5.28
+        specifier: ^15.5.29
+        version: 15.5.29
       '@repo/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -1569,9 +1569,6 @@ packages:
     peerDependencies:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3
-
-  '@next/env@15.5.28':
-    resolution: {integrity: sha512-xxW5EBI8fMPuVTPBW7LL980IRbuDXlbkUAwp9DDhtb4Lnich3nJ13uYpvrX4VE74hWPf6AvHHAMmGCidcHjbfg==}
 
   '@next/env@15.5.29':
     resolution: {integrity: sha512-9SrTiTsgORa+KfhlXXAGC1eSs847E+d2MQTPUX+n7R5XA8g/B6ZitfL6GoYHNMLwG3Hzs1wjDH0/ME5WrGMqBQ==}
@@ -4576,8 +4573,8 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  ws@8.23.2:
-    resolution: {integrity: sha512-k8Zc7HsqpROHbKpQHKLrwhmxCjtQjinQaM0+9KTmMvwl+kKvLKS3DZWvJYcBVcc1bRX0lo9T0zgVwmmclQ9V7g==}
+  ws@8.23.1:
+    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -5471,8 +5468,6 @@ snapshots:
       '@emnapi/runtime': 1.9.2
       '@tybys/wasm-util': 0.10.5
     optional: true
-
-  '@next/env@15.5.28': {}
 
   '@next/env@15.5.29': {}
 
@@ -7208,7 +7203,7 @@ snapshots:
       whatwg-encoding: 3.1.1
       whatwg-mimetype: 4.0.0
       whatwg-url: 14.2.0
-      ws: 8.23.2
+      ws: 8.23.1
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - bufferutil
@@ -7861,7 +7856,7 @@ snapshots:
       recast: 0.23.21
       semver: 7.8.6
       use-sync-external-store: 1.7.0(react@19.3.1)
-      ws: 8.23.2
+      ws: 8.23.1
     optionalDependencies:
       '@types/react': 19.3.0
     transitivePeerDependencies:
@@ -8179,7 +8174,7 @@ snapshots:
 
   wrappy@1.0.2: {}
 
-  ws@8.23.2: {}
+  ws@8.23.1: {}
 
   wsl-utils@0.1.0:
     dependencies:

@@ -21,7 +21,7 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@next/env": "^15.5.0",
+    "@next/env": "^15.5.29",
     "@repo/config": "workspace:*",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.0.0",

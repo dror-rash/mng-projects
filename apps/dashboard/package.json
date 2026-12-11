@@ -29,7 +29,7 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
-    "@next/env": "^15.5.0",
+    "@next/env": "^15.5.29",
     "@repo/config": "workspace:*",
     "@storybook/react-vite": "^10.6.8",
     "@tailwindcss/postcss": "^4.3.5",

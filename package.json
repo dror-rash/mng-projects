@@ -37,7 +37,7 @@
       "next-intl>icu-minify": "4.14.9",
       "use-intl>icu-minify": "4.14.9",
       "cross-spawn@7": "^7.1.1",
-      "ws@8": "^8.23.0",
+      "ws@8": "8.23.1",
       "fast-xml-parser@5": "^5.12.1"
     }
   },
