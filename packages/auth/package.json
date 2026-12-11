@@ -28,7 +28,7 @@
   "devDependencies": {
     "@repo/config": "workspace:*",
     "@types/node": "^22.0.0",
-    "@types/react": "^19.0.0",
+    "@types/react": "^19.3.3",
     "dotenv-cli": "^7.4.0",
     "eslint": "^9.0.0",
     "next": "^15.5.29",
