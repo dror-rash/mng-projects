@@ -1,6 +1,6 @@
 # Task 130: Accessible names keep their space under jsdom 31 (sr-only text)
 
-- **Status:** in-review
+- **Status:** done
 - **Type:** bug
 - **Milestone:** none (dependency upkeep, alongside M15)
 - **Epic:** none
