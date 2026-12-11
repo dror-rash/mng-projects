@@ -238,3 +238,4 @@ Owner decisions (2026-11-11):
 - 2026-12-11 – Task 129 done (PR #148): CI `security` green again. Task 128 merged `main` and is next, then the Dependabot PRs.
 - 2026-12-11 – Task 130 in review: the space in 17 screen-reader labels moved out of the `sr-only` span, so accessible names stay "Remove Voltage" under jsdom 31 (#142).
 - 2026-12-11 – Task 130 done: #151 merged, then #142 (jsdom 31) merged with verify green.
+- 2026-12-11 – Task 131 planned (todo): a standing test account on `main` with its own seeded workspace and a read-only `@prod-smoke` check after each `main` deploy; four open questions for the owner.
