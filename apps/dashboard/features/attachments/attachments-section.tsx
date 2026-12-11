@@ -51,7 +51,7 @@ export function AttachmentsSection({
         <input type="hidden" name="projectId" value={projectId} />
         <input type="hidden" name="attachmentId" value={item.id} />
         <Button type="submit" variant="ghost" size="sm">
-          Delete<span className="sr-only"> {item.fileName}</span>
+          Delete <span className="sr-only">{item.fileName}</span>
         </Button>
       </form>
     ) : null;

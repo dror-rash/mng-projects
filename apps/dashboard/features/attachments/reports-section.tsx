@@ -60,7 +60,7 @@ export function ReportsSection({
                       <input type="hidden" name="projectId" value={projectId} />
                       <input type="hidden" name="attachmentId" value={report.id} />
                       <Button type="submit" variant="ghost" size="sm">
-                        Delete<span className="sr-only"> {report.fileName}</span>
+                        Delete <span className="sr-only">{report.fileName}</span>
                       </Button>
                     </form>
                   )}

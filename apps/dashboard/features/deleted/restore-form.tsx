@@ -18,7 +18,7 @@ export function RestoreForm({ kind, id, name }: { kind: DeletedKind; id: string;
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="id" value={id} />
       <Button type="submit" variant="outline" size="sm" disabled={pending}>
-        Restore<span className="sr-only"> {name}</span>
+        Restore <span className="sr-only">{name}</span>
       </Button>
       <FieldError message={state.error} />
     </form>

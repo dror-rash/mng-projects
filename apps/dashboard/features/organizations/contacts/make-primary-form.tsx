@@ -16,7 +16,7 @@ export function MakePrimaryForm({ customerId, contact }: { customerId: string; c
       <input type="hidden" name="customerId" value={customerId} />
       <input type="hidden" name="contactId" value={contact.id} />
       <Button type="submit" variant="ghost" size="sm" disabled={pending}>
-        Make<span className="sr-only"> {contact.name}</span> primary
+        Make <span className="sr-only">{contact.name}</span> primary
       </Button>
       <FieldError message={state.error} />
     </form>

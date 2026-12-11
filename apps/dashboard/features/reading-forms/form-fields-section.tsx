@@ -64,7 +64,7 @@ export function FormFieldsSection({
                     {removeAction && (
                       <TableCell className="text-right">
                         <FormActionButton action={removeAction} hidden={{ ...hidden, fieldId: field.id }} variant="ghost" size="sm">
-                          Remove<span className="sr-only"> {field.label}</span>
+                          Remove <span className="sr-only">{field.label}</span>
                         </FormActionButton>
                       </TableCell>
                     )}

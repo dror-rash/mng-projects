@@ -48,7 +48,7 @@ export function ChangeRoleForm({ workspaceId, member, partners }: { workspaceId:
           ))}
         </NativeSelect>
         <Button type="submit" variant="ghost" size="sm" disabled={pending}>
-          Change role<span className="sr-only"> {member.name}</span>
+          Change role <span className="sr-only">{member.name}</span>
         </Button>
       </div>
       <FieldError message={state.error} />
@@ -81,7 +81,7 @@ export function RemoveMemberForm({
           </label>
         )}
         <Button type="submit" variant="ghost" size="sm" disabled={pending}>
-          Remove<span className="sr-only"> {member.name}</span>
+          Remove <span className="sr-only">{member.name}</span>
         </Button>
       </div>
       <FieldError message={state.error} />
@@ -98,7 +98,7 @@ export function RevokeInviteForm({ workspaceId, inviteId, created }: { workspace
       <input type="hidden" name="workspaceId" value={workspaceId} />
       <input type="hidden" name="inviteId" value={inviteId} />
       <Button type="submit" variant="ghost" size="sm" disabled={pending}>
-        Revoke invite link<span className="sr-only"> created {created}</span>
+        Revoke invite link <span className="sr-only">created {created}</span>
       </Button>
       <FieldError message={state.error} />
     </form>
