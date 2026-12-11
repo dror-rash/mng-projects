@@ -15,7 +15,7 @@
     "@repo/i18n": "workspace:*",
     "@repo/ui": "workspace:*",
     "next": "^15.5.29",
-    "next-intl": "4.15.3",
+    "next-intl": "4.16.4",
     "pg": "^8.23.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
