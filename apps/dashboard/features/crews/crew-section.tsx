@@ -39,7 +39,7 @@ export function CrewSection({
                       <input type="hidden" name="projectId" value={projectId} />
                       <input type="hidden" name="userId" value={member.userId} />
                       <Button type="submit" variant="ghost" size="sm">
-                        Remove<span className="sr-only"> {member.name}</span>
+                        Remove <span className="sr-only">{member.name}</span>
                       </Button>
                     </form>
                   )}

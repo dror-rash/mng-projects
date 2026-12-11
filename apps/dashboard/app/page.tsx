@@ -95,8 +95,8 @@ export default async function DashboardPage() {
               {weekStats.map((stat) => (
                 <div key={stat.id} role="group" aria-labelledby={`stat-${stat.id}`} className="space-y-1">
                   <p id={`stat-${stat.id}`} className="text-sm text-muted-foreground">
-                    {stat.label}
-                    <span className="sr-only"> this week</span>
+                    {stat.label}{" "}
+                    <span className="sr-only">this week</span>
                   </p>
                   <p className="text-2xl font-semibold tabular-nums">{stat.value}</p>
                   <p className="text-xs text-muted-foreground">{stat.hint}</p>
