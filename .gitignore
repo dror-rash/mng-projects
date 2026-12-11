@@ -33,3 +33,7 @@ next-env.d.ts
 gha-creds-*.json
 cloud-sql-proxy
 *.log
+
+# Python bytecode
+__pycache__/
+*.pyc

@@ -7,11 +7,27 @@
 # repository with one of its remote URLs. Commits in other repositories get every other check.
 set -uo pipefail
 
+# Without jq the guard can't read the tool call. Fail closed: refuse everything, and say why (agent-team-setup 2.1).
+if ! command -v jq >/dev/null 2>&1; then
+  echo "Refused by .claude/hooks/guard.sh: jq isn't installed on this machine, so the guard can't check tool calls and refuses them all. This is a setup problem for the owner, not something to work around: install jq (macOS: brew install jq; Debian/Ubuntu: sudo apt-get install jq), then run bash scripts/doctor.sh to find anything else missing." >&2
+  exit 2
+fi
+
 input="$(cat)"
 tool="$(jq -r '.tool_name // ""' <<<"$input")"
 cwd="$(jq -r '.cwd // empty' <<<"$input")"; cwd="${cwd:-$PWD}"
 
 deny() { echo "Refused by .claude/hooks/guard.sh: $*" >&2; exit 2; }
+
+# If the commit check failed because something isn't installed, name it. $1 = output, $2 = exit code.
+missing_dependency() {
+  local re
+  re='([[:alnum:]_./+-]+): command not found';  [[ $1 =~ $re ]] && { echo "the command '${BASH_REMATCH[1]}'"; return; }
+  re='sh: [0-9]+: ([^:]+): not found';           [[ $1 =~ $re ]] && { echo "the command '${BASH_REMATCH[1]}'"; return; }
+  re="Cannot find module '([^']+)'";             [[ $1 =~ $re ]] && { echo "the Node module '${BASH_REMATCH[1]}'"; return; }
+  re='ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL.*not found|Command "[^"]+" not found'; [[ $1 =~ $re ]] && { echo "a package script or binary (node_modules not installed?)"; return; }
+  [ "$2" = 127 ] && echo "a command (exit 127: not found)"
+}
 
 base_ref() { # $1 = repo root
   local ref="${GUARD_BASE_REF:-origin/main}"
@@ -43,6 +59,9 @@ case "$tool" in
     case "$path" in
       *.tfvars|*/backend.hcl|*.tfstate|*.tfstate.*)
         deny "$name is Terraform config/state the owner keeps out of the repo (CLAUDE.md rule 10). Change variables.tf or the .example files." ;;
+    esac
+    case "$name" in
+      *.pem|*.key|*.p12|*.pfx|id_rsa*|id_ed25519*) deny "$name looks like a private key. Agents never write keys (CLAUDE.md rule 7)." ;;
     esac
     dir="$(dirname "$path")"; while [ ! -d "$dir" ]; do dir="$(dirname "$dir")"; done
     path="$(cd "$dir" && pwd -P)${path#"$dir"}" # resolve symlinks, as git does for the root
@@ -107,6 +126,35 @@ grep -Eq "remote\.[^[:space:]]+\.(push|mirror)" <<<"$(git_args config)" \
   && deny "No git config remote.*.push / remote.*.mirror: it turns a later git push into a forced or mirror push. Ask the owner."
 grep -Eq '(^|[[:space:]])(-[[:alnum:]]*f[[:alnum:]]*|--force)([[:space:]]|$)' <<<"$(git_args add)" \
   && deny "No git add -f/--force: ignored files (.env, *.tfvars, keys) stay out of the repo (CLAUDE.md rule 7). Ask the owner if a file really belongs in git."
+
+# Pushes to main (agent-team-setup 2.0): main/master as a refspec, or a bare push (or HEAD) while on main.
+# A bare push behind cd, -C or lane.sh exec pushes another checkout's branch, so it isn't judged by this cwd.
+# A commit message (-m "…", or a heredoc body) that mentions a push doesn't count (security review of task 128, SUP-5).
+push_scan="$(sed -E '/<</q' <<<"$cmd" | sed -E "s/(-m|--message)[[:space:]=]*(\"[^\"]*\"|'[^']*')//g")"
+if grep -Eq "$(git_sub push)([[:space:]]|$)" <<<"$push_scan"; then
+  while IFS= read -r pa; do
+    grep -Eq '(^|[[:space:]])--(all|branches)([[:space:]]|$)' <<<"$pa" \
+      && deny "No git push --all/--branches: it pushes main too. Push the task branch by name."
+    refs="$(tr -d "\"'" <<<"$pa" | tr ' \t' '\n\n' | grep -Ev '^(-|$)' | tail -n +2)"
+    grep -Eq '^(\+?[^:]*:)?(refs/heads/)?(main|master)$|\*' <<<"$refs" \
+      && deny "Never push to main (or a wildcard refspec that includes it). Push the task branch and open a PR (CI verify on the PR is the gate)."
+    if { [ -z "$refs" ] || grep -Eqx 'HEAD|@' <<<"$refs"; } \
+      && ! grep -Eq '(^|[^[:alnum:]_-])(cd|pushd)[[:space:]]|lane\.sh|git[[:space:]]+(.*[[:space:]])?-C[[:space:]]' <<<"$cmd" \
+      && [ "$(git -C "$cwd" branch --show-current 2>/dev/null)" = main ]; then
+      deny "You're on main: never push it. Work in the task's lane branch and open a PR."
+    fi
+  done <<<"$(git_args push "$push_scan")"
+fi
+
+# .env files by name in a shell command: reading, copying, sourcing, staging (agent-team-setup 2.0). Words in a
+# -m message and heredoc bodies don't count. scripts/lane.sh loads a lane's .env for you.
+env_scan="$(sed -E '/<</q' <<<"$cmd" | sed -E "s/(-m|--message)[[:space:]=]*(\"[^\"]*\"|'[^']*')//g")"
+while IFS= read -r tok; do
+  case "${tok##*/}" in
+    .env.example|.env.sample|.env.template|.env.dist) ;;
+    .env|.env.*) deny "${tok##*/} holds local secrets: agents don't read, copy, source or stage it (CLAUDE.md rule 7). Use scripts/lane.sh exec, which loads it for you, or change .env.example and tell the owner." ;;
+  esac
+done < <(tr -s "[:space:]'\"=<>;|&()\`,:" '\n' <<<"$env_scan" | grep -E '(^|/)\.env')
 
 # The rest looks at what the shell runs: only for a commit, or a command that mentions setup, gcloud, terraform or
 # push with its quotes and backslashes removed (a cheap first check; the words can't hide behind quotes from it).
@@ -404,6 +452,13 @@ if grep -Eq "$(git_sub add)([[:space:]]|$)" <<<"$cmd" || grep -Eq '(^|[[:space:]
   changes="$changes"$'\n'"$(git -C "$root" diff --name-status)"
 fi
 
+if [ -z "$type" ] && grep -Eq $'\tdocs/features/[^\t]*\.feature$' <<<"$changes"; then
+  msg_file="$(grep -Eo '(^|[[:space:]])(-F|--file)[[:space:]=]+[^[:space:];&|]+' <<<"$cmd" | head -1 | sed -E 's/^[[:space:]]*(-F|--file)[[:space:]=]+//; s/^["'\'']//; s/["'\'']$//')"
+  case "$msg_file" in ""|-) ;; /*) ;; *) msg_file="$root/$msg_file" ;; esac
+  [ -n "$msg_file" ] && [ "$msg_file" != - ] && [ -f "$msg_file" ] \
+    && type="$(head -1 "$msg_file" | grep -Eo '^(feat|fix|refactor|test|docs|chore|perf|build|ci|style)(\([^)]*\))?!?:' | sed -E 's/[(!:].*//')"
+  [ -n "$type" ] || deny "this commit changes docs/features/*.feature and its Conventional Commit type can't be read. Use git commit -m \"test: …\" (removing @wip) or \"docs(features): …\" with the reason (CLAUDE.md rule 2)."
+fi
 if [[ "$type" =~ ^(feat|fix|refactor)$ ]] && grep -Eq $'\tdocs/features/[^\t]*\.feature$' <<<"$changes"; then
   deny "a $type: commit must not change docs/features/*.feature (CLAUDE.md rule 2). Commit feature changes on their own as docs(features): with the reason, or remove @wip in the task's test: commit."
 fi
@@ -453,7 +508,16 @@ is_this_project() { # root of the commit's repository
 }
 
 if [ "${GUARD_SKIP_CHECKS:-}" != 1 ] && is_this_project "$root"; then
-  if ! out="$(cd "$root" && pnpm -s lint 2>&1 && pnpm -s typecheck 2>&1)"; then
+  out="$(cd "$root" && pnpm -s lint 2>&1 && pnpm -s typecheck 2>&1)"; code=$?
+  if [ "$code" != 0 ]; then
+    what="$(missing_dependency "$out" "$code")"
+    [ -n "$what" ] && deny "the commit check couldn't run: $what isn't available on this machine.
+This is a setup problem, not a failing check, so don't change code or tests to get past it:
+- run pnpm install (in a lane: scripts/lane.sh exec <n> -- pnpm install), and check node matches .nvmrc;
+- if it's one of this repo's own packages (@repo/…), the import is wrong: fix the import;
+- bash scripts/doctor.sh lists everything missing on this machine and how to install it.
+Last lines:
+$(tail -n 15 <<<"$out")"
     deny "pnpm lint && pnpm typecheck must pass before any commit. Last lines:
 $(tail -n 30 <<<"$out")"
   fi
