@@ -51,6 +51,26 @@ expect 0 "allows ordinary commands"                     Bash "$(bash_ "pnpm test
 expect 0 "allows -n elsewhere in a commit command"     Bash "$(bash_ "git commit -m 'docs: x' && git log -n 1")"
 expect 2 "refuses --no-verify on commit"                Bash "$(bash_ "git commit --no-verify -m 'feat: x'")"
 
+# agent-team-setup 2.x: private keys, pushes to main, .env in commands
+expect 2 "refuses writing a private key"                Write "$(write "$ROOT/infra/deploy.pem")"
+expect 2 "refuses writing an ssh key"                   Write "$(write "$HOME/.ssh/id_ed25519")"
+expect 2 "refuses pushing to main"                      Bash "$(bash_ "git push origin main")"
+expect 2 "refuses pushing HEAD to main"                 Bash "$(bash_ "git push origin HEAD:main")"
+expect 2 "refuses pushing to refs/heads/master"         Bash "$(bash_ "git push -u origin feat/x:refs/heads/master")"
+expect 0 "allows pushing a branch named like main"      Bash "$(bash_ "git push origin feat/main")"
+expect 0 "allows a commit message about pushing to main"  Bash "$(bash_ "git commit -m 'docs: never git push origin main'")"
+expect 2 "refuses git push --all"                       Bash "$(bash_ "git push --all origin")"
+expect 2 "refuses a wildcard refspec push"              Bash "$(bash_ "git push origin 'refs/heads/*:refs/heads/*'")"
+expect 2 "refuses cat .env"                             Bash "$(bash_ "cat .env")"
+expect 2 "refuses sourcing a lane's .env"               Bash "$(bash_ "source ../mng-projects-lanes/lane-1/.env && pnpm dev")"
+expect 2 "refuses copying .env.local"                   Bash "$(bash_ "cp .env.local /tmp/x")"
+expect 2 "refuses grep in .env"                         Bash "$(bash_ "grep DATABASE_URL .env")"
+expect 0 "allows reading .env.example"                  Bash "$(bash_ "cat .env.example")"
+expect 0 "allows a commit message about .env"           Bash "$(bash_ "git commit -m 'docs: copy .env.example to .env'")"
+expect 0 "allows a heredoc message about .env"          Bash "$(bash_ "git commit -F - <<'EOF'
+docs: the lane .env
+EOF")"
+
 # Secret Manager values and Cloud Run changes by hand, on any release track (task 084)
 expect 2 "refuses reading a secret value"               Bash "$(bash_ "gcloud secrets versions access latest --secret=x")"
 expect 2 "refuses reading a secret value on beta"       Bash "$(bash_ "gcloud beta secrets versions access 1 --secret x")"
@@ -142,9 +162,9 @@ expect 2 "refuses --force-with-lease=<ref>"             Bash "$(bash_ "git push 
 expect 2 "refuses --force-if-includes"                  Bash "$(bash_ "git push --force-if-includes origin feat/x")"
 expect 2 "refuses a force push behind global options"   Bash "$(bash_ "git -C /tmp/x -c a=b push --force")"
 expect 0 "allows a push of a branch named like a flag"  Bash "$(bash_ "git push -u origin feat/fix-force")"
-expect 0 "allows --follow-tags"                         Bash "$(bash_ "git push --follow-tags origin main")"
+expect 0 "allows --follow-tags"                         Bash "$(bash_ "git push --follow-tags origin feat/x")"
 expect 0 "allows git log --format=%f"                   Bash "$(bash_ "git log --format=%f -n 3")"
-expect 0 "allows -f in a later command than the push"   Bash "$(bash_ "git push origin main && git log -f x")"
+expect 0 "allows -f in a later command than the push"   Bash "$(bash_ "git push origin feat/x && git log -f x")"
 expect 0 "allows gh pr merge --merge"                   Bash "$(bash_ "gh pr merge 59 --merge --delete-branch")"
 
 # Destructive pushes (review of task 084)
@@ -266,6 +286,10 @@ commit 2 "refuses a feat: commit that changes a feature file" "feat(dashboard): 
 commit 2 "refuses a fix: commit that changes a feature file"  "fix: x"                 'echo more >> docs/features/x.feature'
 commit 0 "allows a docs: commit that changes a feature file"  "docs(features): x"      'echo more >> docs/features/x.feature'
 commit 0 "allows a test: commit that removes @wip"            "test: x, red"           'echo more >> docs/features/x.feature'
+guard_cmd_staged() { stage "$REPO" "$1"; guard_cmd "$2" "$3" "$4" "$REPO"; }
+guard_cmd_staged 'echo more >> docs/features/x.feature' 2 "refuses an untyped commit that changes a feature file" "git commit -m 'x'"
+guard_cmd_staged 'echo more >> docs/features/x.feature; echo "feat: x" > "$BASE/msg"' 2 "refuses a feat: -F file commit that changes a feature file" "git commit -F '$BASE/msg'"
+guard_cmd_staged 'echo more >> docs/features/x.feature; echo "test: x" > "$BASE/msg"' 0 "allows a test: -F file commit that changes a feature file" "git commit -F '$BASE/msg'"
 commit 2 "refuses a commit that changes an applied migration" "fix(db): x"             'echo more >> packages/db/migrations/0001_init.sql'
 commit 0 "allows a commit that adds a migration"              "feat(db): x"            'echo "select 2;" > packages/db/migrations/0002_x.sql'
 commit 2 "refuses a commit that adds a drizzle-orm import to an app" "feat: x"         "echo 'import { eq } from \"drizzle-orm\";' > apps/dashboard/x.ts"
@@ -378,6 +402,7 @@ FAKEBIN="$GB/bin"; PNPM_LOG="$GB/pnpm.log"; mkdir -p "$FAKEBIN"
 cat > "$FAKEBIN/pnpm" <<'EOF'
 #!/bin/sh
 echo "$*" >> "$PNPM_LOG"
+[ -n "${FAKE_PNPM_OUT:-}" ] && echo "$FAKE_PNPM_OUT" >&2
 exit "${FAKE_PNPM_EXIT:-0}"
 EOF
 chmod +x "$FAKEBIN/pnpm"
@@ -541,6 +566,23 @@ gate 0 0 "allows || after the commit"                                  "$D || tr
 mkdir -p "$GB/proj-lanes/lane-4"
 gate 2 0 "refuses lane.sh exec into a lane that isn't a worktree"      "scripts/lane.sh exec 4 -- $D" "$GP"
 gate 2 0 "refuses git -C \$(lane.sh path n) that isn't a worktree"     "git -C \"\$(scripts/lane.sh path 4)\" commit -m 'docs: x'" "$GP"
+# A commit check that fails because something isn't installed is named as a setup problem (agent-team-setup 2.1)
+setup_msg() { # want-text, name, fake pnpm output
+  local out
+  out="$(jq -nc --arg c "$D" --arg cwd "$GP" '{tool_name:"Bash", tool_input:{command:$c}, cwd:$cwd}' \
+    | (unset GUARD_SKIP_CHECKS; PATH="$FAKEBIN:$PATH" PNPM_LOG="$PNPM_LOG" FAKE_PNPM_EXIT=1 FAKE_PNPM_OUT="$3" \
+        GUARD_BASE_REF=main bash "$PGUARD") 2>&1)"
+  if grep -qF -- "$1" <<<"$out"; then pass=$((pass+1)); echo "ok   - $2"
+  else fail=$((fail+1)); echo "FAIL - $2: no '$1' in: $out"; fi
+}
+setup_msg "the command 'eslint' isn't available"              "names a missing command as a setup problem"      "sh: eslint: command not found"
+setup_msg "the Node module 'typescript' isn't available"      "names a missing Node module as a setup problem"  "Error: Cannot find module 'typescript'"
+setup_msg "must pass before any commit"                       "reports an ordinary lint failure as a failure"   "src/x.ts: 3 problems"
+# Without jq the guard refuses everything, and says why
+NOJQ="$GB/no-jq"; mkdir -p "$NOJQ"
+out="$(echo '{"tool_name":"Edit"}' | PATH="$NOJQ" "$BASH" "$GUARD" 2>&1)"; code=$?
+if [ "$code" = 2 ] && grep -q "jq isn't installed" <<<"$out"; then pass=$((pass+1)); echo "ok   - refuses everything when jq is missing"
+else fail=$((fail+1)); echo "FAIL - refuses everything when jq is missing (exit $code) $out"; fi
 # Fail closed: a guard that can't tell its own repository runs the gate
 gate 2 1 "runs lint when the guard isn't in a repository"              "$D" "$OTHER" 1 "$NOREPO/guard.sh"
 gate 0 1 "allows that commit when lint passes"                         "$D" "$OTHER" 0 "$NOREPO/guard.sh"
