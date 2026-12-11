@@ -37,7 +37,7 @@ export function NotesSection({ customerId, notes, readOnly = false }: { customer
                       <input type="hidden" name="customerId" value={customerId} />
                       <input type="hidden" name="noteId" value={note.id} />
                       <Button type="submit" variant="ghost" size="sm">
-                        Delete note<span className="sr-only"> from {STAMP.format(note.createdAt)}</span>
+                        Delete note <span className="sr-only">from {STAMP.format(note.createdAt)}</span>
                       </Button>
                     </form>
                   )}

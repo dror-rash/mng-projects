@@ -57,7 +57,7 @@ export function UnassignCustomerForm({ partnerId, customer }: { partnerId: strin
       <input type="hidden" name="partnerId" value={partnerId} />
       <input type="hidden" name="organizationId" value={customer.id} />
       <Button type="submit" variant="ghost" size="sm" disabled={pending}>
-        Unassign<span className="sr-only"> {customer.name}</span>
+        Unassign <span className="sr-only">{customer.name}</span>
       </Button>
       <FieldError message={state.error} />
     </form>

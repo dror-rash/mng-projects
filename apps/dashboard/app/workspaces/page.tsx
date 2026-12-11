@@ -56,7 +56,7 @@ export default async function WorkspacesPage() {
                       <form action={switchWorkspaceAction}>
                         <input type="hidden" name="workspaceId" value={m.workspaceId} />
                         <Button type="submit" variant="outline" size="sm" aria-describedby={detailsId}>
-                          Switch<span className="sr-only"> to {m.name}</span>
+                          Switch <span className="sr-only">to {m.name}</span>
                         </Button>
                       </form>
                     )}
