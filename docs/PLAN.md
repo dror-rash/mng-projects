@@ -237,3 +237,4 @@ Owner decisions (2026-11-11):
 - 2026-12-11 – Task 129 in review: `pnpm audit --prod --audit-level=high` clean again (overrides for `cross-spawn`, `ws`, `fast-xml-parser`; `next` 15.5.29), unblocking PR #147 (task 128) and the Dependabot PRs. SEC-60 records the moderate dev-only advisories left.
 - 2026-12-11 – Task 129 done (PR #148): CI `security` green again. Task 128 merged `main` and is next, then the Dependabot PRs.
 - 2026-12-11 – Task 130 in review: the space in 17 screen-reader labels moved out of the `sr-only` span, so accessible names stay "Remove Voltage" under jsdom 31 (#142).
+- 2026-12-11 – Task 130 done: #151 merged, then #142 (jsdom 31) merged with verify green.
