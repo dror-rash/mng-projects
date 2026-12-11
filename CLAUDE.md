@@ -8,7 +8,8 @@ Read this file first, every session. `AGENTS.md` is a copy/symlink of this file 
 3. `docs/WORKFLOW.md` – the loop you must follow
 4. The active task in `docs/tasks/` and its linked `.feature` file
 5. `docs/SECURITY.md` and `docs/security/register.md` – the security review process and the known gaps
-6. `docs/AGENT-TEAM.md` – the agent team, pipeline, lanes and guard hooks (ADR-0010). The main session orchestrates; agents in `.claude/agents/` do the work
+6. `docs/AGENT-TEAM.md` – the agent team, pipeline, task board, lanes and guard hooks (ADR-0010). The main session orchestrates; agents in `.claude/agents/` do the work
+7. `docs/LESSONS.md` – review findings that keep coming back, and the rules they became
 
 If the plan, feature file, or task is missing or unclear: **stop and ask**. Do not invent scope.
 
@@ -29,7 +30,9 @@ Next.js (App Router, multi-zone) · Better Auth · Postgres + Drizzle · TypeScr
 - `pnpm storybook` – UI workbench on :6006
 - `pnpm lint && pnpm typecheck` – must pass before any commit
 - `pnpm build` – build everything (Turborepo caches; CI can add `--filter=...[origin/main]`)
-- `scripts/lane.sh up|exec|list|down <n>` – a parallel lane: worktree, database `app_lane<n>`, ports 3000+10n…; tests: `bash scripts/test-hooks.sh`, `bash scripts/test-lane.sh`
+- `scripts/lane.sh up|exec|path|list|down|fingerprint <n>` – a parallel lane: worktree, database `app_lane<n>`, ports 3000+10n…; tests: `bash scripts/test-hooks.sh`, `bash scripts/test-lane.sh`
+- `python3 scripts/task.py status|show|resume|set|next-id <id>` – the task board: where every task is right now, shared by all lanes (`/status` in a session)
+- `bash scripts/doctor.sh` – checks this machine has what the team and the guard need (jq, python3, pnpm, `node_modules`, git identity…) and says how to fix what's missing
 - Single package: `pnpm --filter @repo/ui test`, `pnpm --filter @repo/shell dev`
 
 ## Non-negotiable rules
