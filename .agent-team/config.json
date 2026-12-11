@@ -1,0 +1,10 @@
+{
+  "repo_key": "mng-projects",
+  "state_dir": null,
+  "github_labels": false,
+  "gates": {
+    "approve_criteria": false,
+    "merge": "auto-on-green"
+  },
+  "max_parallel_acceptance": 3
+}

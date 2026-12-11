@@ -6,6 +6,7 @@
 #   scripts/lane.sh path <n>                 print the worktree path
 #   scripts/lane.sh list                     list lanes
 #   scripts/lane.sh down <n>                 remove the worktree (must be clean) and drop the database; keeps the branch
+#   scripts/lane.sh fingerprint <n>          HEAD plus a hash of the worktree: take one before and after a read-only agent
 #
 # Lane n uses ports 3000+10n (shell), 3001+10n (example zone), 3002+10n (dashboard); n is 1–9.
 # Env: LANE_SKIP_INSTALL=1 skips pnpm install; LANE_FORCE=1 lets `down` remove a dirty worktree.
@@ -93,11 +94,20 @@ cmd_down() {
   echo "lane $n removed (branch kept)"
 }
 
+# HEAD and a hash of everything uncommitted: if it changes while a read-only agent runs, that agent wrote to the lane.
+cmd_fingerprint() {
+  local n dir head work; n="$(lane_n "${1:-}")"; dir="$(lane_dir "$n")"; [ -d "$dir" ] || die "no lane $n"
+  head="$(git -C "$dir" rev-parse HEAD)"
+  work="$( { git -C "$dir" status --porcelain=v1 --untracked-files=all; git -C "$dir" diff HEAD; } | git hash-object --stdin)"
+  echo "$head $work"
+}
+
 case "${1:-}" in
   up) shift; cmd_up "$@" ;;
   exec) shift; cmd_exec "$@" ;;
   path) lane_dir "$(lane_n "${2:-}")" ;;
   list) cmd_list ;;
   down) shift; cmd_down "$@" ;;
+  fingerprint) shift; cmd_fingerprint "$@" ;;
   *) sed -n '2,12p' "$0"; exit 1 ;;
 esac

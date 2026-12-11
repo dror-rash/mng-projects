@@ -1,9 +1,14 @@
 # Task NNN: <Short title>
 
 - **Status:** todo
+- **Type:** feature | bug | refactor | infra | spike | chore
 - **Milestone:** M<N>
+- **Epic:** <E01, or none>
+- **Security review:** yes | no (tech-lead decides)
 - **Zone / package:** <apps/... or packages/...>
 - **Feature file:** `docs/features/<name>.feature`
+
+Live progress (lane, step, blockers) is on the board: `python3 scripts/task.py show NNN`.
 
 ## Why
 <Value to the user, one or two sentences.>

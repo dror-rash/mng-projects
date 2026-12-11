@@ -1,6 +1,6 @@
 # Task 129: Clear the high and critical pnpm audit advisories
 
-- **Status:** in-review
+- **Status:** done
 - **Type:** bug
 - **Milestone:** none (security upkeep, alongside M15)
 - **Epic:** none
@@ -25,7 +25,7 @@ Advisories published after `main`'s last green run (2026-12-06) make `pnpm audit
 - [x] `pnpm audit --prod --audit-level=high` exits 0 (only SEC-43's two accepted GHSAs are ignored, as before).
 - [x] `pnpm install --frozen-lockfile` with the pinned pnpm 10.18 succeeds; the lockfile keeps 73 `libc:` lines.
 - [x] lint, typecheck, unit tests and `pnpm build` pass; the zones build on Next.js 15.5.29.
-- [ ] CI `verify`, `e2e` and `security` pass.
+- [x] CI `verify`, `e2e` and `security` pass (PR #148).
 
 ## Progress log
 - 2026-12-11 – Done in lane 1: overrides and the `next` bump; audit clean at `high`; lint, typecheck, unit (ui 126, auth 63, dashboard 623) and build pass.
