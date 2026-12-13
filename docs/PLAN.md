@@ -89,7 +89,7 @@ Owner decisions (2026-11-11):
 2. Then M15's 103 (its Communications section is the project page's side panel, beside 122's tabs), 104, 105, 106, 107 and 108 as ordered below; 106–108 place their sections in 122's tabs. 102 (project type) can run any time.
 
 **Order (owner, 2026-11-11):**
-1. M14 foundation: 094 language switch (done), then 095 (saved per user) and 096 (right-to-left layout) in parallel.
+1. M14 foundation: 094 language switch (done), 095 saved per user (done), then 096 (right-to-left layout) in parallel.
 2. M15 from 094 on, so new screens are bilingual from the start: 101 stages first (ADR-0012 accepted first). Then:
    - 102 type and 103 communications in parallel;
    - then 104 follow-ups, 105 new inquiry and 106 work order;
@@ -245,3 +245,4 @@ Owner decisions (2026-11-11):
 - 2026-12-13 – Task 131 done (PR #156): every `main` deploy now ends with a read-only production check as a standing test account (password in the `production` environment, `main` only).
 - 2026-12-13 – Task 095 updated with the owner's answers: without a saved choice, login uses the browser's language (not the previous person's cookie); saving the language at sign-up is parked (default: the browser's language).
 - 2026-12-13 – Task 095 in review (lane 1): a user's language is saved (`user_preference`, own-row RLS) and restored at sign-in, else the browser's language; SEC-62 (Low) recorded.
+- 2026-12-13 – Task 095 done (PR #158): each user's language is saved and restored at sign-in.
