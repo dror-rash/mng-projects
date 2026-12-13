@@ -239,3 +239,4 @@ Owner decisions (2026-11-11):
 - 2026-12-11 – Task 130 in review: the space in 17 screen-reader labels moved out of the `sr-only` span, so accessible names stay "Remove Voltage" under jsdom 31 (#142).
 - 2026-12-11 – Task 130 done: #151 merged, then #142 (jsdom 31) merged with verify green.
 - 2026-12-11 – Task 131 planned (todo): a standing test account on `main` with its own seeded workspace and a read-only `@prod-smoke` check after each `main` deploy; four open questions for the owner.
+- 2026-12-13 – Task 131 in review (lane 4): after every `main` deploy a standing test account signs in to production and walks to a project's readings, read-only (`@prod-smoke`); the seed also fills its workspace; a failure turns the run red. SEC-61 (Info).

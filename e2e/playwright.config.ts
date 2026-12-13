@@ -11,7 +11,8 @@ const testDir = defineBddConfig({
   // Specs written ahead of their task carry @wip; the tag comes off when the task starts (WORKFLOW.md).
   // @build scenarios need a production build: `next dev` answers a form posted without JavaScript with a 500
   // (task 114). They run in CI (`start`) and are skipped against dev servers. E2E_TAGS overrides both.
-  tags: process.env.E2E_TAGS || (mode === "dev" ? "not @wip and not @build" : "not @wip"),
+  // @prod-smoke signs in as production's standing test account (task 131): only deploy.yml's main run asks for it.
+  tags: process.env.E2E_TAGS || (mode === "dev" ? "not @wip and not @build and not @prod-smoke" : "not @wip and not @prod-smoke"),
 });
 
 // Ports come from the environment so parallel lanes (scripts/lane.sh) don't clash; defaults are the usual ones.

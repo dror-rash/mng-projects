@@ -1,6 +1,6 @@
 # Task 131: A test user for automated checks on production
 
-- **Status:** todo
+- **Status:** in-review
 - **Type:** infra
 - **Milestone:** POC follow-up
 - **Epic:** none
@@ -17,7 +17,7 @@ Nothing checks `main` after it deploys: previews run `@smoke`/`@poc` with throwa
 - **One test account on `main`**, used only by automation: its own workspace, separate from the owner's real data and from the `DEMO_EMAIL` demo account.
 - **Credentials as repository secrets** `SMOKE_EMAIL` and `SMOKE_PASSWORD` (question 2), masked in the public log like `DEMO_EMAIL` (task 076).
 - **Seeded data in its workspace:** reuse `seed:demo --deploy --email "$SMOKE_EMAIL"` (same skip/refuse rules: a single-member workspace the account administers, seeded once), so the checks have a customer → site → project → visit to open.
-- **A `@prod-smoke` set that only reads:** sign in, the dashboard overview shows the seeded project, open customer → site → project → visit, switch language to Hebrew and back, sign out. No create, upload, invite or delete (question 3).
+- **A `@prod-smoke` scenario that only reads:** sign in, the dashboard, customer "Brightline Studios" → site "Haifa warehouse" → project "Mobile app" → its Work tab's readings, log out. No create, upload, invite, delete or language change (the language is saved per user, so switching it would write) (question 3).
 - **A `Smoke test production` step in `deploy.yml`**, on pushes to `main` only, after `Seed demo data`, with `BASE_URL` = the shell URL and `E2E_TAGS="@prod-smoke"`, one worker, `--trace=off`, no uploaded report. Skips with a notice while the secrets aren't set. Fails the run on a failed check (question 4).
 - `infra/README.md`: a "Production smoke account" section (sign up with `SMOKE_EMAIL`, open the dashboard once, set the two secrets, re-run the latest `main` Deploy).
 
@@ -27,16 +27,18 @@ Nothing checks `main` after it deploys: previews run `@smoke`/`@poc` with throwa
 - Scheduled runs between deploys (parking lot).
 
 ## Acceptance criteria
-- [ ] `@prod-smoke` signs in as the test account on the `main` URL and walks overview → customer → site → project → visit, then signs out. → scenarios in `production-smoke.feature`.
-- [ ] The scenarios change nothing: after a run the workspace's row counts are unchanged. → review of the steps; a local run against a seeded account comparing counts.
-- [ ] The step runs only on pushes to `main`, skips with a notice without the secrets, and never prints the email or password. → review of `deploy.yml`; the first `main` run's log.
-- [ ] `seed:demo --deploy` seeds the smoke account's workspace once and skips afterwards, with the existing refusals. → existing `deploy-seed.test.ts` plus a case for the second email.
-- [ ] Failed runs leave no trace or report with the session cookie in a public place. → review (`--trace=off`, no artifact upload).
+- [x] `@prod-smoke` signs in as the test account and walks dashboard → customer → site → project → readings, then logs out. → `production-smoke.feature`, green locally against a seeded account.
+- [x] The scenario writes no business data: every business table's row count is the same after a run (auth bookkeeping only: a session that logout removes, rate-limit and lockout rows). → local run, 24 tables compared.
+- [x] The steps run only on pushes to `main`, skip with a notice without the secrets, and never print the email or password. → review of `deploy.yml`; the seed step's logic run with stand-ins (none set, both, one failing, one skipping).
+- [x] `seed:demo --deploy` seeds the smoke account's workspace once and skips afterwards, with the existing refusals. → no code change needed: run locally on a second account (seeded, then skipped).
+- [x] Failed runs leave no trace or report with the session cookie in a public place. → `--trace=off`, no artifact upload; both values are secrets, so the log masks them.
+- [x] Every other run (local, CI, previews) leaves `@prod-smoke` out. → `playwright.config.ts` default tags; `playwright test --list` shows 0.
+- [ ] The first `main` deploy after merge seeds the account and the check passes. → that run's log.
 
 ## Security notes
 - A standing production login with known credentials in CI. Least privilege: the account administers only its own empty-then-seeded workspace; it must not be a member of the owner's workspace, and the seed refuses an account in more than one workspace.
 - The repository and its Actions logs are public: both values are secrets (masked everywhere), never `vars`; Playwright traces and reports stay off (they would hold the password and cookies).
-- Only `push` to `main` gets the secrets (PRs from forks and Dependabot never do).
+- `if:` guards don't keep secrets out of same-repo PR runs (they run their branch's own `deploy.yml`): `SMOKE_PASSWORD` belongs in the `production` environment, whose deployment branch rule admits only `main` (owner setting; SEC-61). Forks and Dependabot get no secrets at all.
 - Sign-in rate limits: one sign-in per deploy, one worker.
 - Touches the security-sensitive paths in `docs/SECURITY.md` (CI workflow, auth): the `security-reviewer` runs. New register entry for the standing account (rotation, what to do if leaked: delete the account, rotate the secret).
 
@@ -48,14 +50,19 @@ Reuse task 076's pieces: the seed's deploy mode with a second email, the masking
 - Unit: `deploy-seed.test.ts` for a second account; a check that the sign-in step refuses to run without both variables (clear message, no value printed).
 - Storybook: none.
 
-## Open questions (owner)
-1. **Production only?** Recommended: yes. Previews already sign up throwaway users per run; a standing account matters only where data persists.
-2. **Who creates the account and where does the password live?** Recommended: the owner signs up by hand with an address they control and a generated password, then sets `SMOKE_EMAIL` and `SMOKE_PASSWORD` as repository secrets. Claude does not create production accounts or handle the password.
-3. **Read-only checks?** Recommended: yes. Writes would leave data on production and need cleanup; uploads and invites stay covered by the preview `@poc` flow.
-4. **Does a failed smoke check fail the `main` Deploy run?** Recommended: yes (red run, no rollback). Alternative: a warning only, like the seed.
+## Open questions (owner), answered 2026-12-13
+1. **Production only?** **Answered: yes.** Previews already sign up throwaway users per run; a standing account matters only where data persists.
+2. **Who creates the account and where does the password live?** **Answered: the owner** (with a script that generated the password and set both secrets without showing it). Recommended was: the owner signs up by hand with an address they control and a generated password, then sets `SMOKE_EMAIL` and `SMOKE_PASSWORD` as repository secrets. Claude does not create production accounts or handle the password.
+3. **Read-only checks?** **Answered: yes.** Writes would leave data on production and need cleanup; uploads and invites stay covered by the preview `@poc` flow.
+4. **Does a failed smoke check fail the `main` Deploy run?** **Answered: yes** (red run, no rollback). Alternative: a warning only, like the seed.
 
 ## Progress log
 - 2026-12-11 – Planned at the owner's request ("a test user we can use for automated tests"), after a manual production check could only reach the signed-out pages. Four open questions with recommended defaults.
+
+- 2026-12-13 – Owner answered the four questions with the recommended defaults and set `SMOKE_EMAIL`/`SMOKE_PASSWORD` (a +smoke alias of their own address; a first try with an address on someone else's domain is to be deleted from production by the owner). Signing up on the second run.app URL failed ("Invalid origin"): task 132.
+- 2026-12-13 – Built in lane 4: `production-smoke.feature` + `prod-smoke.steps.ts`; `@prod-smoke` excluded from every other run; `Seed demo data` now seeds `DEMO_EMAIL` and `SMOKE_EMAIL` (a failure on one is a warning and the other still runs); `Check production smoke secrets` + `Run Playwright @prod-smoke against production` after it. Local: seeded a second account (then skipped on rerun), the scenario passed twice, row counts unchanged in all 24 tables. Register SEC-61 (Info). `infra/README.md` section.
+
+- 2026-12-13 – Security review: no blocker. INF-1 (Low): the check moved to its own `smoke` job (`needs: deploy`, `environment: production`, `contents: read` only, no GCP auth or id-token; also INF-2); owner to create the `production` environment with a `main`-only branch rule and move `SMOKE_PASSWORD` into it. AUTH-1: a locked account (429) now fails with a plain "locked (task 090)" message. DOC-1: SEC-61 reworded. Acceptance criterion now says "business data".
 
 ## Parking lot
 - A scheduled run (e.g. hourly) of `@prod-smoke` between deploys, with an alert.
