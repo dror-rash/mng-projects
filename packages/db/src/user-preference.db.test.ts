@@ -107,6 +107,14 @@ describe("another user's language", () => {
     // Outside withAccess the database returns nothing (ADR-0006).
     const { rows } = await getDb().execute(sql`select user_id from user_preference where user_id = ${ids.other}`);
     expect(rows).toEqual([]);
+
+    // Nor written: no user means no row passes the policies, so the insert is refused and the update finds nothing.
+    await getMaintenanceDb().execute(sql`delete from user_preference where user_id = ${ids.gone}`);
+    expect(await errorCode(getDb().execute(save(ids.gone, "he")))).toBe(INSUFFICIENT_PRIVILEGE);
+    const updated = await getDb().execute(sql`update user_preference set locale = 'en' where user_id = ${ids.other}`);
+    expect(updated.rowCount ?? 0).toBe(0);
+    const after = await getMaintenanceDb().execute(sql`select locale from user_preference where user_id = ${ids.other}`);
+    expect(after.rows).toEqual([{ locale: "he" }]);
   });
 });
 
