@@ -11,7 +11,7 @@ export const DEFAULT_LOCALE: Locale = "en";
 export const LOCALE_COOKIE = "locale";
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
-/** The `locale` cookie's attributes when a server sets it (the switch's action, sign-in), as `localeCookie`'s. */
+/** The `locale` cookie's attributes, for servers (the switch's action, sign-in) and `localeCookie` in the browser. */
 export const LOCALE_COOKIE_OPTIONS = { path: "/", maxAge: ONE_YEAR, sameSite: "lax" } as const;
 
 /** Each language's name in itself, so anyone finds theirs whatever the page's language. */
@@ -31,7 +31,8 @@ export function localeDir(locale: Locale): "ltr" | "rtl" {
 }
 
 export function localeCookie(locale: Locale): string {
-  return `${LOCALE_COOKIE}=${locale}; path=/; max-age=${ONE_YEAR}; samesite=lax`;
+  const { path, maxAge, sameSite } = LOCALE_COOKIE_OPTIONS;
+  return `${LOCALE_COOKIE}=${locale}; path=${path}; max-age=${maxAge}; samesite=${sameSite}`;
 }
 
 /**
