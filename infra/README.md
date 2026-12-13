@@ -157,8 +157,11 @@ fails at "Migrate and check the database" with `preview_owner doesn't exist (run
 Without `APP_URL`, the origin is the shell's **`status.url`**: the URL printed by
 `gcloud run services describe shell --region <region> --format='value(status.url)'`. `deploy-service.sh` sets it as
 `BETTER_AUTH_URL` on every `main` revision. Cloud Run answers on a second `run.app` URL for the same service
-(`shell-<hash>-<region code>.a.run.app` and `shell-<project number>.<region>.run.app`); pages load on both, but
-sign-in only works on `status.url`, because Better Auth trusts only its base URL on `main`.
+(`shell-<hash>-<region code>.a.run.app` and `shell-<project number>.<region>.run.app`). Better Auth trusts only
+its base URL on `main`, so the shell's middleware sends a request on any other host to `BETTER_AUTH_URL` with a 307
+(task 132; off without an https `BETTER_AUTH_URL`, so local runs, CI and previews are unchanged). It compares the
+request's `Host` header: whatever fronts a custom domain (`APP_URL`) must pass the original `Host` through, or every
+request redirects to itself.
 
 ## Environments: main and PR previews
 Same project and Cloud SQL instance; nothing else is shared. `infra/scripts/environment.sh` is
@@ -388,7 +391,7 @@ and that Dependabot's runs skip the deploy and the preview cleanup. To test the 
 - Terraform generates the database passwords and the Better Auth secrets into Secret Manager. Values also sit in
   Terraform state, so keep the state bucket private.
 - Generate and commit migrations locally with `pnpm db:generate` whenever `packages/db/src/schema.ts` changes.
-- Behind a custom domain, set `APP_URL` so Better Auth's base URL and origin checks match.
+- Behind a custom domain, set `APP_URL` so Better Auth's base URL and origin checks match, and keep the original `Host` header (task 132's redirect compares it).
 
 ## Demo data
 A `main` deploy fills the demo account's workspace with demo data once (task 076), so a viewer of the deployed app
@@ -410,6 +413,24 @@ the dashboard, and from then on whenever the workspace has demo data, deleted or
 refuses (a warning, nothing written) unless the account is the admin and only member of exactly one workspace.
 A refusal or failure never fails the deploy (`continue-on-error`). The log shows counts only; the email and
 password are masked. To start over, use a new demo account (a new `DEMO_EMAIL`); there is no reseed from CI.
+
+## Production smoke check (task 131)
+After every `main` deploy, a test account signs in to production and walks dashboard → customer → site → project →
+readings, writing nothing (`docs/features/production-smoke.feature`, tag `@prod-smoke`). A failure turns the run
+red; nothing rolls back. To set it up (done once, 2026-12-13):
+1. Sign up a dedicated account on the `main` URL with an address you control and a generated password, and open
+   the dashboard once. It must not join any other workspace.
+2. Set `SMOKE_EMAIL` as a repository secret (the deploy job's seed reads it) and `SMOKE_PASSWORD` as a secret of the
+   `production` environment, whose deployment branch rule admits only `main` (Settings → Environments; `gh secret
+   set SMOKE_PASSWORD --env production`). A repository secret would reach same-repo PR runs (SEC-61).
+3. The next `main` deploy's `Seed demo data` step fills its workspace with the demo data (as for `DEMO_EMAIL`),
+   then the `smoke` job runs (`needs: deploy`, no GCP credentials). Until both secrets exist the check skips with a notice.
+
+Rotate the password by changing it in the app and the secret together. If it leaks: delete the account and its
+workspace, sign up a new one, set both secrets again (register SEC-61). Five wrong passwords lock the account for
+15 minutes (task 090), so a stale secret shows up as one red run. Locally: seed an account and run
+`SMOKE_EMAIL=… SMOKE_PASSWORD=… E2E_TAGS=@prod-smoke pnpm --filter @repo/e2e test`. Every other run excludes
+`@prod-smoke` (`e2e/playwright.config.ts`).
 
 ## Main's runtime login: rollout (task 074)
 Order matters: the deploy reads `db-runtime-password` and the services start with it, so the secret exists first.

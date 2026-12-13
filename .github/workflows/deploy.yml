@@ -33,6 +33,8 @@ jobs:
     runs-on: ubuntu-latest
     # Also bounds the wait for another PR's migration (with-db-lock.mjs).
     timeout-minutes: 45
+    outputs:
+      shell_url: ${{ steps.shell.outputs.url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -173,11 +175,12 @@ jobs:
         run: |
           case "$SHELL_URL" in https://?*) ;; *) echo "::error::The shell URL is missing (got '$SHELL_URL')"; exit 1 ;; esac
 
-      # Demo data (task 076): main only, once the new revision serves. Seeds the DEMO_EMAIL account's workspace
-      # once: `seed:demo --deploy` skips while the account hasn't signed up or opened the dashboard, or once its
+      # Demo data (task 076): main only, once the new revision serves. Seeds the workspace of each account that is
+      # set, once: DEMO_EMAIL (the demo for people) and SMOKE_EMAIL (the production smoke check's test account, task
+      # 131). `seed:demo --deploy` skips while an account hasn't signed up or opened the dashboard, or once its
       # workspace has demo data. Runs as `app`'s owner, with the password the migration step reads (no new
       # identity). Never blocks main: a skip is a notice, a refusal or failure a warning. The log is public: the
-      # password and email are masked first, DATABASE_URL lives only in the seed command's environment, and
+      # password and emails are masked first, DATABASE_URL lives only in the seed command's environment, and
       # `pnpm --silent` keeps the command line (with the email) out of the log.
       - name: Seed demo data
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -185,12 +188,14 @@ jobs:
         timeout-minutes: 10
         env:
           DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
+          SMOKE_EMAIL: ${{ secrets.SMOKE_EMAIL }}
         run: |
-          if [ -z "$DEMO_EMAIL" ]; then
-            echo "::notice title=Demo data::Skipped: the DEMO_EMAIL repository secret isn't set."
+          [ -n "$DEMO_EMAIL" ] && echo "::add-mask::$DEMO_EMAIL"
+          [ -n "$SMOKE_EMAIL" ] && echo "::add-mask::$SMOKE_EMAIL"
+          if [ -z "$DEMO_EMAIL" ] && [ -z "$SMOKE_EMAIL" ]; then
+            echo "::notice title=Demo data::Skipped: neither DEMO_EMAIL nor SMOKE_EMAIL is set."
             exit 0
           fi
-          echo "::add-mask::$DEMO_EMAIL"
           fail() { echo "::warning title=Demo data::$1"; exit 1; }
           oneline() { tr '\n' ' ' | cut -c1-500; }
           . infra/scripts/environment.sh
@@ -205,16 +210,32 @@ jobs:
           (echo > /dev/tcp/127.0.0.1/5432) 2>/dev/null ||
             fail "The Cloud SQL proxy didn't start: $(tail -c 300 proxy-seed.log | oneline)"
 
-          set +e
-          OUT="$(DATABASE_URL="postgres://${DB_MIGRATE_LOGIN}:${PASSWORD}@127.0.0.1:5432/${DB_NAME}" DB_POOL_MAX=1 \
-            pnpm --silent --filter @repo/dashboard seed:demo --deploy --email "$DEMO_EMAIL" 2> "$RUNNER_TEMP/seed.err")"
-          CODE=$?
-          set -e
-          [ "$CODE" -eq 0 ] || fail "$(oneline < "$RUNNER_TEMP/seed.err") (exit $CODE)"
-          case "$OUT" in
-            Skipped:*) echo "::notice title=Demo data::$(echo "$OUT" | oneline)" ;;
-            *) echo "$OUT" ;;
-          esac
+          # seed <label> <email>: one account; a failure is a warning and the other account still runs.
+          FAILED=0
+          seed() {
+            local label="$1" email="$2" out code
+            if [ -z "$email" ]; then
+              echo "::notice title=Demo data ($label)::Skipped: its repository secret isn't set."
+              return
+            fi
+            set +e
+            out="$(DATABASE_URL="postgres://${DB_MIGRATE_LOGIN}:${PASSWORD}@127.0.0.1:5432/${DB_NAME}" DB_POOL_MAX=1 \
+              pnpm --silent --filter @repo/dashboard seed:demo --deploy --email "$email" 2> "$RUNNER_TEMP/seed.err")"
+            code=$?
+            set -e
+            if [ "$code" -ne 0 ]; then
+              echo "::warning title=Demo data ($label)::$(oneline < "$RUNNER_TEMP/seed.err") (exit $code)"
+              FAILED=1
+              return
+            fi
+            case "$out" in
+              Skipped:*) echo "::notice title=Demo data ($label)::$(echo "$out" | oneline)" ;;
+              *) echo "$label: $out" ;;
+            esac
+          }
+          seed demo "$DEMO_EMAIL"
+          seed smoke "$SMOKE_EMAIL"
+          exit "$FAILED"
 
       # 3) Acceptance tests against the deployed preview: the @smoke set and the @poc flow (task 069). The full
       #    suite needs AUTH_DISABLE_RATE_LIMIT, which a deployment never sets (rule 13). One worker: the set signs
@@ -241,3 +262,55 @@ jobs:
         run: |
           gh pr comment "$PR_NUMBER" --edit-last --create-if-none \
             --body "Preview: ${{ steps.shell.outputs.url }} (commit ${GITHUB_SHA::7})"
+
+  # Production smoke check (task 131): after main's deploy, the standing test account (SMOKE_EMAIL, SMOKE_PASSWORD)
+  # signs in to the new revision and walks dashboard → customer → site → project → readings, writing no business
+  # data (production-smoke.feature). A failure turns the run red; nothing rolls back. Skips with a notice until both
+  # secrets are set. Its own job, so the test code never runs beside deployer-main's credentials: no GCP auth, no
+  # id-token. The `production` environment admits only `main` (its deployment branch rule, set by the owner), so a
+  # same-repo PR that edits this file can't reach the secrets once they live there (SEC-61, SEC-44). Like the
+  # preview run: one worker, no traces, no uploaded report (the repository is public).
+  smoke:
+    needs: deploy
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    permissions:
+      contents: read
+    steps:
+      - name: Check production smoke secrets
+        id: smoke
+        env:
+          SMOKE_EMAIL: ${{ secrets.SMOKE_EMAIL }}
+          SMOKE_PASSWORD: ${{ secrets.SMOKE_PASSWORD }}
+        run: |
+          if [ -n "$SMOKE_EMAIL" ] && [ -n "$SMOKE_PASSWORD" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=Production smoke check::Skipped: set the SMOKE_EMAIL and SMOKE_PASSWORD secrets."
+          fi
+      - if: steps.smoke.outputs.run == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: steps.smoke.outputs.run == 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - if: steps.smoke.outputs.run == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - if: steps.smoke.outputs.run == 'true'
+        run: pnpm install --frozen-lockfile --filter @repo/e2e...
+      - if: steps.smoke.outputs.run == 'true'
+        run: pnpm exec playwright install --with-deps chromium
+        working-directory: e2e
+        timeout-minutes: 10
+      - name: Run Playwright @prod-smoke against production
+        if: steps.smoke.outputs.run == 'true'
+        working-directory: e2e
+        run: pnpm exec bddgen && pnpm exec playwright test --workers=1 --trace=off
+        env:
+          BASE_URL: ${{ needs.deploy.outputs.shell_url }}
+          E2E_TAGS: "@prod-smoke"
+          SMOKE_EMAIL: ${{ secrets.SMOKE_EMAIL }}
+          SMOKE_PASSWORD: ${{ secrets.SMOKE_PASSWORD }}

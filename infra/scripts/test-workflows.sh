@@ -56,7 +56,12 @@ check "masks the password right after reading it" before '::add-mask::\$PASSWORD
 check "connects as the environment's owner login (no new identity)" has 'DB_MIGRATE_PASSWORD_SECRET'
 check "seeds with one connection" has 'DB_POOL_MAX=1 '
 check "runs the seed in --deploy mode, silently (no command line with the email)" \
-  has 'pnpm --silent --filter @repo/dashboard seed:demo --deploy --email "\$DEMO_EMAIL"'
+  has 'pnpm --silent --filter @repo/dashboard seed:demo --deploy --email "\$email"'
+# Task 131: the smoke check's test account is seeded too, its email masked before anything else prints.
+check "reads SMOKE_EMAIL from secrets, not vars" has '^          SMOKE_EMAIL: \$\{\{ secrets\.SMOKE_EMAIL \}\}$'
+check "seeds the demo and the smoke accounts" has '^ +seed demo "\$DEMO_EMAIL"$'
+check "... and the smoke account" has '^ +seed smoke "\$SMOKE_EMAIL"$'
+check "masks the smoke email before reading the password" before '::add-mask::\$SMOKE_EMAIL' 'gcloud secrets'
 check "installs the dashboard itself" has 'pnpm install --frozen-lockfile --filter @repo/dashboard\.\.\.'
 check "DATABASE_URL only in the seed command's environment (never exported or echoed)" \
   hasnt '(export +DATABASE_URL|echo .*DATABASE_URL|^ +DATABASE_URL=[^ ]*$)'
@@ -66,6 +71,24 @@ check "fails with the proxy's log when the proxy doesn't start" \
 check "defines oneline before the proxy check uses it" before '^ +oneline\(\) ' 'proxy didn.t start'
 check "a skip is a notice" has '::notice title=Demo data::'
 check "a refusal or failure is a warning" has '::warning title=Demo data::'
+
+# --- Production smoke check (task 131) ---
+# Its own job: test code never runs beside deployer-main's credentials, and the `production` environment (main only)
+# keeps SMOKE_PASSWORD out of same-repo PR runs (SEC-61).
+SMOKE_JOB="$(awk '/^  smoke:$/ { inside = 1; print; next } /^  [a-z_-]+:$/ { inside = 0 } inside' "$WF")"
+in_smoke() { grep -qE -- "$1" <<<"$SMOKE_JOB"; }
+not_in_smoke() { ! grep -qE -- "$1" <<<"$SMOKE_JOB"; }
+check "smoke: the job exists" test -n "$SMOKE_JOB"
+check "smoke: runs after deploy" in_smoke '^    needs: deploy$'
+check "smoke: only on a push to main" in_smoke "^    if: github.event_name == 'push' && github.ref == 'refs/heads/main'\$"
+check "smoke: in the production environment" in_smoke '^    environment: production$'
+check "smoke: reads the repository only" in_smoke '^      contents: read$'
+check "smoke: no id-token" not_in_smoke 'id-token'
+check "smoke: no GCP auth" not_in_smoke 'google-github-actions'
+check "smoke: no traces" in_smoke 'playwright test --workers=1 --trace=off'
+check "smoke: only @prod-smoke" in_smoke '^          E2E_TAGS: "@prod-smoke"$'
+check "smoke: no uploaded report" not_in_smoke 'upload-artifact'
+check "@prod-smoke is left out of every other run" grep -q 'not @prod-smoke' "$ROOT/e2e/playwright.config.ts"
 
 # --- Build hygiene (task 078) ---
 WORKFLOWS=("$ROOT"/.github/workflows/*.yml)
@@ -338,6 +361,7 @@ if [ -z "${TEST_WORKFLOWS_PROBE:-}" ]; then
     cp "$ROOT"/.github/workflows/*.yml "$dir/.github/workflows/"
     cp "$ROOT/docker-compose.yml" "$dir/"; cp "$ROOT/infra/storage.tf" "$dir/infra/"
     cp "$ROOT/packages/storage/src/index.ts" "$dir/packages/storage/src/"
+    mkdir -p "$dir/e2e"; cp "$ROOT/e2e/playwright.config.ts" "$dir/e2e/"
     [ ! -e "$ROOT/.github/dependabot.yml" ] || cp "$ROOT/.github/dependabot.yml" "$dir/.github/"
     cp "$ROOT"/Dockerfile "$ROOT"/.dockerignore "$ROOT"/.gitignore "$dir/"
     cp "$ROOT"/infra/scripts/*.sh "$dir/infra/scripts/"
