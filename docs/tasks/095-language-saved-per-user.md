@@ -1,6 +1,7 @@
 # Task 095: Each user's language is saved
 
-- **Status:** todo
+- **Status:** in-progress
+- **Type:** feature
 - **Milestone:** M14 Hebrew and English
 - **Zone / package:** `packages/db`, `packages/i18n`, `apps/shell`, `apps/dashboard`, `e2e`
 - **Feature file:** `docs/features/language.feature` (`@task:095`)
@@ -59,6 +60,7 @@ Resolved (owner, 2026-12-13):
 ## Progress log
 - 2026-11-11 – Drafted with `language.feature` (`@wip`).
 - 2026-12-13 – Owner answers: browser language at login without a saved choice; sign-up save parked. Scope, criteria and the shared-computer scenario updated (teammate added through the invite link).
+- 2026-12-13 – Started in lane 1 (`feat/language-saved-per-user`).
 
 ## Parking lot
 - Other per-user preferences (theme) in the same table.
