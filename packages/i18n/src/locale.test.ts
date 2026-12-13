@@ -5,6 +5,7 @@ import {
   LOCALE_COOKIE,
   LOCALES,
   localeCookie,
+  localeAtSignIn,
   localeDir,
   localeFromAcceptLanguage,
   localeFromRequest,
@@ -108,5 +109,27 @@ describe("localeFromRequest", () => {
 
   it("falls back to English with neither", () => {
     expect(localeFromRequest(undefined, undefined)).toBe("en");
+  });
+});
+
+// Task 095: at sign-in the `locale` cookie is always overwritten with this, never left with the previous person's.
+describe("localeAtSignIn", () => {
+  it("follows the saved choice over the browser", () => {
+    expect(localeAtSignIn("he", "en-US")).toBe("he");
+    expect(localeAtSignIn("en", "he-IL")).toBe("en");
+  });
+
+  it("follows the browser without a saved choice", () => {
+    expect(localeAtSignIn(null, "he-IL,he;q=0.9")).toBe("he");
+    expect(localeAtSignIn(undefined, "fr-FR")).toBe("en");
+  });
+
+  it("falls back to English with neither", () => {
+    expect(localeAtSignIn(null, null)).toBe("en");
+  });
+
+  it("never returns a saved value it doesn't know, whatever it holds", () => {
+    expect(LOCALES).toContain(localeAtSignIn("xx", "he-IL"));
+    expect(LOCALES).toContain(localeAtSignIn('he" onload="x', "en-US"));
   });
 });

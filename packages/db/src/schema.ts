@@ -106,6 +106,23 @@ export const signInLockout = pgTable("sign_in_lockout", {
   index("sign_in_lockout_removable_after_idx").on(table.removableAfter),
 ]);
 
+/**
+ * Each user's own settings (task 095): today the language they chose (ADR-0011), applied at every sign-in.
+ * One row per user, written only when they switch; it goes with its user. Row-level security: a person reads,
+ * adds and changes only their own row, and nobody deletes one (migration 0047).
+ */
+export const userPreference = pgTable(
+  "user_preference",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => user.id, { onDelete: "cascade" }),
+    locale: text("locale").notNull(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => [check("user_preference_locale_check", sql`${table.locale} in ('en', 'he')`)],
+);
+
 /** Workspaces own projects, tasks and customers (ADR-0005). */
 export const workspace = pgTable("workspace", {
   id: text("id").primaryKey(),

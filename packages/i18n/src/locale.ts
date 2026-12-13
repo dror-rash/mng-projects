@@ -11,6 +11,9 @@ export const DEFAULT_LOCALE: Locale = "en";
 export const LOCALE_COOKIE = "locale";
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
+/** The `locale` cookie's attributes, for servers (the switch's action, sign-in) and `localeCookie` in the browser. */
+export const LOCALE_COOKIE_OPTIONS = { path: "/", maxAge: ONE_YEAR, sameSite: "lax" } as const;
+
 /** Each language's name in itself, so anyone finds theirs whatever the page's language. */
 const NAMES: Record<Locale, string> = { en: "English", he: "עברית" };
 const DIRS: Record<Locale, "ltr" | "rtl"> = { en: "ltr", he: "rtl" };
@@ -28,7 +31,8 @@ export function localeDir(locale: Locale): "ltr" | "rtl" {
 }
 
 export function localeCookie(locale: Locale): string {
-  return `${LOCALE_COOKIE}=${locale}; path=/; max-age=${ONE_YEAR}; samesite=lax`;
+  const { path, maxAge, sameSite } = LOCALE_COOKIE_OPTIONS;
+  return `${LOCALE_COOKIE}=${locale}; path=${path}; max-age=${maxAge}; samesite=${sameSite}`;
 }
 
 /**
@@ -52,4 +56,13 @@ export function localeFromAcceptLanguage(header: string | undefined | null): Loc
 export function localeFromRequest(cookie: string | undefined | null, acceptLanguage: string | undefined | null): Locale {
   const chosen = LOCALES.find((locale) => locale === cookie);
   return chosen ?? localeFromAcceptLanguage(acceptLanguage);
+}
+
+/**
+ * The language a person gets when they sign in (task 095): their saved choice, otherwise the browser's, never
+ * the `locale` cookie a previous person left on a shared computer. The saved value counts only if it names a
+ * language we have, like the cookie in `localeFromRequest`.
+ */
+export function localeAtSignIn(saved: string | undefined | null, acceptLanguage: string | undefined | null): Locale {
+  return localeFromRequest(saved, acceptLanguage);
 }

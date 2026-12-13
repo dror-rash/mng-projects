@@ -14,6 +14,8 @@ export type ScenarioState = {
   dueDate?: string;
   inviteLink?: string;
   teammate?: Page;
+  /** The teammate's account (from `a teammate joins with the invite link`), to log in again on another browser. */
+  teammateAccount?: Account;
   /** Another person (not a member of my workspaces), when a later step needs them again. */
   otherPerson?: Page;
   otherWorkspaceId?: string;

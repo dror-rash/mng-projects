@@ -3,11 +3,11 @@ import { fn } from "storybook/test";
 
 import { LanguageSwitch } from "./language-switch";
 
-/** Choosing a language here writes the locale cookie on Storybook's origin and calls `reload` (a spy). */
+/** Choosing a language here writes the locale cookie on Storybook's origin and calls `save` and `reload` (spies). */
 const meta = {
   title: "Components/LanguageSwitch",
   component: LanguageSwitch,
-  args: { locale: "en", label: "Language", reload: fn() },
+  args: { locale: "en", label: "Language", save: fn(async () => undefined), reload: fn() },
 } satisfies Meta<typeof LanguageSwitch>;
 
 export default meta;

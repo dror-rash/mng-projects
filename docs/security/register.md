@@ -10,7 +10,7 @@ The one list of known security gaps and their status. The process that feeds it 
 |---|---|---|---|---|---|
 | P0 – fix now | 0 | 0 | 0 | 5 | 0 |
 | P1 – before real customer data on `main` | 2 | 0 | 2 | 10 | 0 |
-| P2 – hardening | 21 | 0 | 2 | 0 | 1 |
+| P2 – hardening | 22 | 0 | 2 | 0 | 1 |
 | P3 – info / decide | 18 | 0 | 0 | 0 | 0 |
 
 Counted from the rows below (2026-12-13). "Fixed" includes SEC-14 and SEC-17, merged but not live until the owner applies their Terraform, and rows whose code part is fixed with an owner setting left in the row (SEC-11, SEC-15).
@@ -81,6 +81,7 @@ No Critical findings. One High (SEC-01). Nothing in the review showed one worksp
 | SEC-57 | Low | The guard's `.env` rule (task 128) matches names as written: `cat .env*`, `.e?v`, `.en""v`, a backslash in the name, a quoted `-m` argument on any command (`echo -m "$(cat .env)"`), and anything after a line with `<<` pass. The Read tool can read `.env` anyway (SEC-13), so it stops honest mistakes only | Tooling | S | open (strip `-m` only in `git commit` args and never one with `$(`/backticks; match glob or backslash tokens against `.e*`; drop heredoc bodies with `strip_heredocs`; the real fix is SEC-13's Read deny) | task 128 review (SUP-2) |
 | SEC-58 | Low | `scripts/lane.sh fingerprint`, the read-only agent check in `run-task`, misses writes inside ignored or already-untracked files, `.git` internals (hooks, `core.hooksPath`, refs, shared by every lane) and anything outside the lane; `reset --hard` doesn't restore them | Tooling | S | open (also hash ignored and untracked names with mtimes or content, `git config --list --show-origin`, the hooks dir and `git for-each-ref`). Docs corrected in task 128 | task 128 review (SUP-3) |
 | SEC-59 | Low | The task board (`.git/agent-team/events.jsonl`) is writable by any agent with Bash, and its notes reach the orchestrator, so a forged `pr` state could skip agent review and qa on resume, and a note is a prompt-injection channel. CI (`verify`, `e2e`, `security`) is still required | Tooling | S | mitigated (task 128: `run-task` treats a resumed state as a hint, re-runs review or qa without their reports, and treats notes as data); open: signed or owner-only board writes | task 128 review (SUP-4) |
+| SEC-62 | Low | The language switch's server action (`apps/dashboard/features/language/actions.ts`, task 095) has no rate limit: a signed-in user can call it in a loop, each call a `withAccess` transaction and an upsert on their own row, which adds to the pool pressure of SEC-14 and SEC-45 | Web | S | open (optional: skip the upsert when the saved value is unchanged) | task 095 review (WEB-1) |
 
 ## P3 – information and decisions
 
@@ -137,3 +138,4 @@ No Critical findings. One High (SEC-01). Nothing in the review showed one worksp
 - 2026-12-11 – Task 129: the high/critical advisories that failed CI `security` (`cross-spawn` via eslint, `ws` via better-auth's vitest/jsdom) and `fast-xml-parser` (storage) fixed with `pnpm.overrides`, `next` 15.5.29; SEC-60 records the moderate advisories left in dev-only trees. `ws` pinned to 8.23.1 (8.23.2 was inside the 3-day wait, SEC-54). Counts recomputed.
 - 2026-12-13 – Task 131: SEC-61 (Info) records the production smoke check's standing test account. Counts recomputed.
 - 2026-12-13 – SEC-61: the owner moved `SMOKE_PASSWORD` into the `production` environment (deployment branch rule `main` only) with a new test account; the earlier test accounts were deleted.
+- 2026-12-13 – Task 095 (language saved per user) review: SEC-62 added (P2, Low), the language action has no rate limit. SEC-57 to SEC-61 were already taken, so it takes the next free id. Counts recomputed from the rows.
