@@ -1,6 +1,6 @@
 # Task 095: Each user's language is saved
 
-- **Status:** in-progress
+- **Status:** in-review
 - **Type:** feature
 - **Milestone:** M14 Hebrew and English
 - **Zone / package:** `packages/db`, `packages/i18n`, `packages/auth`, `packages/ui`, `apps/dashboard`, `e2e`
@@ -68,6 +68,7 @@ Resolved (owner, 2026-12-13):
 - 2026-12-13 – Green: migration 0047 `user_preference` (own-row RLS, no delete, updates only `locale`/`updated_at`; pinned in `rls-pins.mjs`), `saveLocale`/`savedLocale` in `@repo/db`, `localeAtSignIn` in `@repo/i18n`, `chooseLanguageAction` wired to the switch through `LanguageSwitch`'s new `save`, and the `signInLanguage()` Better Auth plugin (after `/sign-in/email`) that sets the cookie in the sign-in response. The login form is unchanged (its redirect still goes through `safeNext`).
 - 2026-12-13 – Review fix round 1. TDD order: the tests I added beyond the red set were committed together with their code, with no red run first: `user-preference-helpers.db.test.ts` (db275f8), the two `LanguageSwitch` tests (aa3b41c) and `sign-in-language.test.ts` (0d51246). History is not rewritten; LESSONS.md has the rule. The fix round's new sign-in warning test was committed red first (06549fa). Also: the old switch test waits for the reload, the sign-in fallback warns (no personal data), `localeCookie` builds from `LOCALE_COOKIE_OPTIONS`, the no-user DB test checks writes too, and SEC-62 is in the register (the language action has no rate limit).
 - 2026-12-13 – Leak suite (access auditor's note): one `@wip` scenario in `partner-access.feature`, "My language choice doesn't become the admin's". Not added: an outline over partner, worker and auditor (the preference and its RLS are by user only, nothing depends on role; one partner run covers the app's save and sign-in path); "the action can't be pointed at another user" (the action takes only the choice, with no id to tamper with in a form; the user is the session's); "a forged value is never saved" (not a cross-user case; `parseLocale` and action unit tests and the DB check constraint cover it).
+- 2026-12-13 – QA PASS (lane 1): all 410 e2e scenarios pass (the first full run's 177 load timeouts passed on a serial rerun), DB 208/208. Merged origin/main (SEC-61 taken by task 131, so this task's gap is SEC-62). In review.
 
 ## Parking lot
 - Other per-user preferences (theme) in the same table.

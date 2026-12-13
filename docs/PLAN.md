@@ -244,3 +244,4 @@ Owner decisions (2026-11-11):
 - 2026-12-13 – Task 132 done (PR #154): the shell redirects its other run.app URL to `BETTER_AUTH_URL`.
 - 2026-12-13 – Task 131 done (PR #156): every `main` deploy now ends with a read-only production check as a standing test account (password in the `production` environment, `main` only).
 - 2026-12-13 – Task 095 updated with the owner's answers: without a saved choice, login uses the browser's language (not the previous person's cookie); saving the language at sign-up is parked (default: the browser's language).
+- 2026-12-13 – Task 095 in review (lane 1): a user's language is saved (`user_preference`, own-row RLS) and restored at sign-in, else the browser's language; SEC-62 (Low) recorded.
