@@ -61,6 +61,7 @@ Resolved (owner, 2026-12-13):
 - 2026-11-11 – Drafted with `language.feature` (`@wip`).
 - 2026-12-13 – Owner answers: browser language at login without a saved choice; sign-up save parked. Scope, criteria and the shared-computer scenario updated (teammate added through the invite link).
 - 2026-12-13 – Started in lane 1 (`feat/language-saved-per-user`).
+- 2026-12-13 – Red: `@task:095` scenarios un-`@wip`ed with their steps; `user-preference.db.test.ts`; unit tests for `localeAtSignIn` (`@repo/i18n`) and `chooseLanguageAction` without a session (`apps/dashboard/features/language/actions.test.ts`).
 
 ## Parking lot
 - Other per-user preferences (theme) in the same table.

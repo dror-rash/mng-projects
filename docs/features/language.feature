@@ -51,7 +51,7 @@ Feature: Hebrew and English
     Then the page is left to right
     And I see the heading "Welcome back"
 
-  @wip @task:095
+  @task:095
   Scenario: My language follows me to another browser
     Given I am signed in with an existing account
     When I open "/dashboard"
@@ -60,7 +60,7 @@ Feature: Hebrew and English
     Then the page is right to left
     And the dashboard menu links are "סקירה, כל הפרויקטים, לקוחות"
 
-  @wip @task:095
+  @task:095
   Scenario: Without a saved choice, the browser's language stays
     Given my browser prefers "he-IL"
     And an existing account
@@ -68,7 +68,7 @@ Feature: Hebrew and English
     When I log in with my email and password
     Then the page is right to left
 
-  @wip @task:095
+  @task:095
   Scenario: Each person gets their own language on a shared computer
     Given I am signed in with an existing account
     And I create an invite link

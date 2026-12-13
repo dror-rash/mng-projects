@@ -32,7 +32,7 @@ Given("I create an invite link for the role {string}", async ({ page, state }, r
 Given("a teammate joins with the invite link", async ({ people, state }) => {
   expect(state.inviteLink).toBeDefined();
   const teammate = await people.newPerson();
-  await signUp(teammate, "Teammate");
+  state.teammateAccount = await signUp(teammate, "Teammate");
   await teammate.goto(state.inviteLink!);
   await pressAndWait(teammate, "Join workspace");
   await expect(teammate).toHaveURL(/\/dashboard$/);
