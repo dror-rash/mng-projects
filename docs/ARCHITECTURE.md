@@ -23,7 +23,7 @@ Rules:
 | `packages/config` | tsconfig, eslint, tailwind presets |
 | `packages/testing` | Test data builders |
 | `packages/db` | Drizzle schema, migrations, lazy Postgres client |
-| `packages/auth` | Better Auth server/client, zone middleware helper, `SignOutButton` |
+| `packages/auth` | Better Auth server/client, zone middleware helper, `SignOutButton`; its plugins (`authOptions`): `signInLockout()` (task 090) and `signInLanguage()` (task 095, sets the `locale` cookie at sign-in, so it depends on `@repo/i18n`) |
 | `packages/storage` | Files in object storage (task 057, ADR-0008), server-only: signed upload and download URLs, `stat`, `remove`, `objectKey`, and `removePrefix` / `workspacePrefix` for a whole workspace's folder (task 086). Google Cloud Storage deployed, `fake-gcs-server` locally (`STORAGE_LOCAL_URL`). Never checks access: callers check before asking for a URL |
 | `packages/i18n` | Languages (task 094, ADR-0011): `LOCALES` (`en`, `he`), `parseLocale`, `localeName`, `localeDir`, `LOCALE_COOKIE` / `localeCookie` / `LOCALE_COOKIE_OPTIONS` (for servers), `localeFromRequest` (cookie, then `Accept-Language`, then English), `localeAtSignIn` (saved choice, then `Accept-Language`, then English; task 095); `./server` has `requestLocale()` and `createRequestConfig(catalogues)` for each zone's `i18n/request.ts`; `./catalogue` has `catalogueDifferences(en, he)` for the parity tests |
 

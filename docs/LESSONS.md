@@ -5,3 +5,4 @@ The orchestrator adds a line when a review, QA or security finding is a *kind* o
 | Date | Task | Found by | Kind of mistake | Rule |
 |---|---|---|---|---|
 | 2026-12-11 | 130 | CI (#142, jsdom 31) | Screen-reader text that relies on a space *inside* an inline `sr-only` span (`Remove<span className="sr-only"> {name}</span>`): the accessible name loses the space where spans are inline. Put the space before the span. | |
+| 2026-12-13 | 095 | Review | Tests the implementer adds beyond the spec-writer's red set (helper DB tests, component and plugin unit tests) were committed together with their code, with no red run first, so nothing shows they could fail. Commit them red first as a separate `test:` commit, then the code in a `feat:`/`fix:` commit. | |

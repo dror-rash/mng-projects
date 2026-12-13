@@ -3,7 +3,7 @@
 - **Status:** in-progress
 - **Type:** feature
 - **Milestone:** M14 Hebrew and English
-- **Zone / package:** `packages/db`, `packages/i18n`, `apps/shell`, `apps/dashboard`, `e2e`
+- **Zone / package:** `packages/db`, `packages/i18n`, `packages/auth`, `packages/ui`, `apps/dashboard`, `e2e`
 - **Feature file:** `docs/features/language.feature` (`@task:095`)
 - **Depends on:** task 094; ADR-0011
 
@@ -39,13 +39,13 @@
 - The cookie value set at login (from the database or from Accept-Language) is always parsed with `parseLocale`.
 
 ## Approach (brief)
-- DB test first (RLS: own row only), then the upsert in `@repo/i18n`'s server helper.
-- The shell's sign-in success path reads the preference through `withAccess(user.id, …)` and sets the cookie before redirecting.
+- DB test first (RLS: own row only), then the read and the upsert as helpers in `@repo/db` (`savedLocale`, `saveLocale`, used inside `withAccess`), so `@repo/i18n` needs no database.
+- Sign-in: a Better Auth plugin in `packages/auth` (`signInLanguage()`, an `after` hook on `/sign-in/email`, added in `authOptions`) reads the preference through `withAccess(user.id, …)` and sets the cookie in the sign-in response itself, so a failed follow-up request can't leave the previous person's cookie. The login form's redirect is unchanged and still goes through `safeNext`.
 
 ## Test plan
 - **Acceptance:** `language.feature` `@task:095`.
 - **New steps:**
-  - `I log in from another browser` (a fresh context from `people`, same account);
+  - `I log in from another browser` (same account): clears this context's cookies and logs in on the same page, rather than opening a new context, because the scenario's Then steps read `page`. With no cookies it has no session and no `locale` cookie, like another browser, and it sends the same Accept-Language (English);
   - `the teammate logs in on this browser` (my page, the teammate's email and password). The teammate comes from the existing `a teammate joins with the invite link`, which then has to keep the teammate's credentials in `state`.
 - **DB:** `user-preference.db.test.ts`.
 - **Unit:** the choose-on-sign-in rule (saved choice, else Accept-Language, through `parseLocale`); the language action without a session saves nothing.
@@ -64,6 +64,7 @@ Resolved (owner, 2026-12-13):
 - 2026-12-13 – Red: `@task:095` scenarios un-`@wip`ed with their steps; `user-preference.db.test.ts`; unit tests for `localeAtSignIn` (`@repo/i18n`) and `chooseLanguageAction` without a session (`apps/dashboard/features/language/actions.test.ts`).
 - 2026-12-13 – "Without a saved choice, the browser's language stays" now waits for the dashboard (`Then I am on the dashboard`) before the right-to-left check, which could otherwise pass on the login page before the redirect.
 - 2026-12-13 – Green: migration 0047 `user_preference` (own-row RLS, no delete, updates only `locale`/`updated_at`; pinned in `rls-pins.mjs`), `saveLocale`/`savedLocale` in `@repo/db`, `localeAtSignIn` in `@repo/i18n`, `chooseLanguageAction` wired to the switch through `LanguageSwitch`'s new `save`, and the `signInLanguage()` Better Auth plugin (after `/sign-in/email`) that sets the cookie in the sign-in response. The login form is unchanged (its redirect still goes through `safeNext`).
+- 2026-12-13 – Review fix round 1. TDD order: the tests I added beyond the red set were committed together with their code, with no red run first: `user-preference-helpers.db.test.ts` (db275f8), the two `LanguageSwitch` tests (aa3b41c) and `sign-in-language.test.ts` (0d51246). History is not rewritten; LESSONS.md has the rule. The fix round's new sign-in warning test was committed red first (06549fa). Also: the old switch test waits for the reload, the sign-in fallback warns (no personal data), `localeCookie` builds from `LOCALE_COOKIE_OPTIONS`, the no-user DB test checks writes too, and SEC-61 is in the register (the language action has no rate limit).
 
 ## Parking lot
 - Other per-user preferences (theme) in the same table.
