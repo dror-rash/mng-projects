@@ -71,6 +71,8 @@ Feature: Hebrew and English
   @wip @task:095
   Scenario: Each person gets their own language on a shared computer
     Given I am signed in with an existing account
+    And I create an invite link
+    And a teammate joins with the invite link
     When I open "/dashboard"
     And I choose the "עברית" language
     And I log out

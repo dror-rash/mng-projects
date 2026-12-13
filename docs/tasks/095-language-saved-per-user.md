@@ -13,19 +13,21 @@
 - **Migration (one):** `user_preference` (`user_id` primary key → `user.id` on delete cascade, `locale` text with a check on `('en','he')`, `updated_at`).
   - RLS: a person selects, inserts and updates only their own row (`user_id = current_setting('app.user_id')`); no delete grant.
   - Pinned in `infra/scripts/rls-pins.mjs`.
-- **Switching while signed in** saves the choice (upsert inside `withAccess`) as well as setting the cookie. Signed out, only the cookie changes.
-- **Signing in** (shell, after a successful login) sets the `locale` cookie from the saved preference when there is one. Without one, the current cookie or browser language stays and is not saved until the user switches.
-- **Signing up** saves the language the sign-up page was in.
+- **Switching while signed in** saves the choice (upsert inside `withAccess`) as well as setting the cookie. Without a session the language action only sets the cookie and saves nothing (today the switch is shown only on signed-in dashboard pages).
+- **Signing in** (shell, after a successful login) always overwrites the `locale` cookie: with the saved preference when there is one, otherwise with the browser's language (Accept-Language), never the previous person's cookie. Either value goes through `parseLocale`. Nothing is saved until the user switches.
+- **Signing up** saves nothing (parked, see Parking lot).
 - **Logging out** keeps the cookie, so the login page stays in the user's language.
 
 ## Out of scope
 - A profile or settings page (the switch in the header is the setting).
 - A workspace-wide default language.
+- Saving the language at sign-up (parked, owner 2026-12-13).
 
 ## Acceptance criteria
 - [ ] A user who chose עברית gets Hebrew after logging in from another browser. ("My language follows me to another browser")
-- [ ] A user who never chose keeps the browser's language after logging in. ("Without a saved choice, the browser's language stays")
-- [ ] Two users on one browser each get their own saved language at login. ("Each person gets their own language on a shared computer")
+- [ ] A user who never chose gets the browser's language after logging in. ("Without a saved choice, the browser's language stays")
+- [ ] Two users on one browser each get their own language at login: the saved choice, or the browser's language without one, never the previous person's cookie. ("Each person gets their own language on a shared computer")
+- [ ] Without a session, the language action sets only the cookie and saves nothing. (Unit test on the action; the switch is shown only on signed-in pages, so there is no scenario.)
 - [ ] Nobody can read or change another user's preference (DB test: RLS on `user_preference`).
 
 ## Security notes
@@ -33,7 +35,7 @@
 - The login hook touches `packages/auth` or the shell's auth flow, so the `security-reviewer` runs.
 - The post-login redirect must still go through `safeNext`.
 - A grants test: `app_user` has no delete and no access to other rows.
-- The cookie value from the database is still parsed with `parseLocale`.
+- The cookie value set at login (from the database or from Accept-Language) is always parsed with `parseLocale`.
 
 ## Approach (brief)
 - DB test first (RLS: own row only), then the upsert in `@repo/i18n`'s server helper.
@@ -43,15 +45,21 @@
 - **Acceptance:** `language.feature` `@task:095`.
 - **New steps:**
   - `I log in from another browser` (a fresh context from `people`, same account);
-  - `the teammate logs in on this browser`, reusing the teammate fixture.
+  - `the teammate logs in on this browser` (my page, the teammate's email and password). The teammate comes from the existing `a teammate joins with the invite link`, which then has to keep the teammate's credentials in `state`.
 - **DB:** `user-preference.db.test.ts`.
-- **Unit:** the choose-on-sign-in rule.
+- **Unit:** the choose-on-sign-in rule (saved choice, else Accept-Language, through `parseLocale`); the language action without a session saves nothing.
 
 ## Open questions
-1. **Does a saved choice override a different cookie on a shared computer?** *Default:* yes, the signed-in person's saved choice wins at login.
+None open.
+
+Resolved (owner, 2026-12-13):
+1. **Does a saved choice override a different cookie on a shared computer?** Yes. At login the saved choice wins; someone with no saved choice gets their browser's language (Accept-Language), not the previous person's cookie. Login always overwrites the `locale` cookie, parsed with `parseLocale`.
+2. **What does sign-up do?** Sign-up should default to the browser's language, but saving it at sign-up is parked (out of 095). Until then sign-up saves nothing.
 
 ## Progress log
 - 2026-11-11 – Drafted with `language.feature` (`@wip`).
+- 2026-12-13 – Owner answers: browser language at login without a saved choice; sign-up save parked. Scope, criteria and the shared-computer scenario updated (teammate added through the invite link).
 
 ## Parking lot
 - Other per-user preferences (theme) in the same table.
+- Save the language at sign-up. When picked up, the default is the browser's language (Accept-Language) (owner, 2026-12-13).
