@@ -355,6 +355,11 @@ When("the admin opens {string}", async ({ people, state }, path: string) => {
   await (await pageOf(state, people, "admin")).goto(path);
 });
 
+// Task 095: the admin's own browser, signed in after I chose a language (see `the page is left to right`).
+Then("the admin's page is left to right", async ({ people, state }) => {
+  await expect((await pageOf(state, people, "admin")).locator("html")).toHaveAttribute("dir", "ltr");
+});
+
 Then(
   "the admin's {string} select offers {string} with {string} chosen",
   async ({ people, state }, label: string, options: string, chosen: string) => {

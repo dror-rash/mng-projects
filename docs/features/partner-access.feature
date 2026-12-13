@@ -297,7 +297,7 @@ Feature: Partner access: a partner's user sees only their own partner's work
 
   # Task 095: each user's language is saved for them alone. The cross-user rules are DB tests
   # (user-preference.db.test.ts); this checks the app saves and reads my choice under my own user.
-  @wip @task:095
+  @task:095
   Scenario: My language choice doesn't become the admin's
     When I open "/dashboard"
     And I choose the "עברית" language
