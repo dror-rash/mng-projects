@@ -1,6 +1,6 @@
 # Task 131: A test user for automated checks on production
 
-- **Status:** in-review
+- **Status:** done
 - **Type:** infra
 - **Milestone:** POC follow-up
 - **Epic:** none
@@ -33,7 +33,7 @@ Nothing checks `main` after it deploys: previews run `@smoke`/`@poc` with throwa
 - [x] `seed:demo --deploy` seeds the smoke account's workspace once and skips afterwards, with the existing refusals. → no code change needed: run locally on a second account (seeded, then skipped).
 - [x] Failed runs leave no trace or report with the session cookie in a public place. → `--trace=off`, no artifact upload; both values are secrets, so the log masks them.
 - [x] Every other run (local, CI, previews) leaves `@prod-smoke` out. → `playwright.config.ts` default tags; `playwright test --list` shows 0.
-- [ ] The first `main` deploy after merge seeds the account and the check passes. → that run's log.
+- [x] The first `main` deploy after merge seeds the account and the check passes. → run after #156: smoke workspace seeded, `smoke` job 1 passed; no test-account address in the log.
 
 ## Security notes
 - A standing production login with known credentials in CI. Least privilege: the account administers only its own empty-then-seeded workspace; it must not be a member of the owner's workspace, and the seed refuses an account in more than one workspace.
@@ -64,6 +64,8 @@ Reuse task 076's pieces: the seed's deploy mode with a second email, the masking
 
 - 2026-12-13 – `verify` caught `test-workflows.sh` still expecting the old seed command; it now checks the per-account seed, the smoke job (needs deploy, main only, `production` environment, read-only, no id-token or GCP auth, no traces or uploads) and the `@prod-smoke` exclusion: 150 passed.
 - 2026-12-13 – Security review: no blocker. INF-1 (Low): the check moved to its own `smoke` job (`needs: deploy`, `environment: production`, `contents: read` only, no GCP auth or id-token; also INF-2); owner to create the `production` environment with a `main`-only branch rule and move `SMOKE_PASSWORD` into it. AUTH-1: a locked account (429) now fails with a plain "locked (task 090)" message. DOC-1: SEC-61 reworded. Acceptance criterion now says "business data".
+
+- 2026-12-13 – Done (PR #156). First `main` run: seeded, `smoke` job green. Owner then created the `production` environment (deployment branch rule: `main` only), signed up a new test account with its password only as that environment's `SMOKE_PASSWORD` (the repository-level one removed; `SMOKE_EMAIL` stays a repository secret for the seed), and deleted the two earlier test accounts and their workspaces from production. The next `main` run seeds the new account before the check.
 
 ## Parking lot
 - A scheduled run (e.g. hourly) of `@prod-smoke` between deploys, with an alert.

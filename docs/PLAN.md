@@ -242,3 +242,4 @@ Owner decisions (2026-11-11):
 - 2026-12-13 – Task 131 in review (lane 4): after every `main` deploy a standing test account signs in to production and walks to a project's readings, read-only (`@prod-smoke`); the seed also fills its workspace; a failure turns the run red. SEC-61 (Info).
 - 2026-12-13 – Task 132 in review (lane 3): the `main` shell answered on two run.app URLs but only trusted `BETTER_AUTH_URL`, so sign-up on the other one failed with "Invalid origin"; the shell now 308-redirects any other host to `BETTER_AUTH_URL`.
 - 2026-12-13 – Task 132 done (PR #154): the shell redirects its other run.app URL to `BETTER_AUTH_URL`.
+- 2026-12-13 – Task 131 done (PR #156): every `main` deploy now ends with a read-only production check as a standing test account (password in the `production` environment, `main` only).
