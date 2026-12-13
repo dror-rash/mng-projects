@@ -34,7 +34,8 @@ describe("LanguageSwitch", () => {
     await userEvent.click(screen.getByRole("radio", { name: "עברית" }));
 
     expect(document.cookie).toContain("locale=he");
-    expect(reload).toHaveBeenCalledOnce();
+    // `choose` awaits `save` (when given) before reloading, so the reload comes a tick after the click.
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
   });
 
   it("saves the chosen language before it reloads the page", async () => {
