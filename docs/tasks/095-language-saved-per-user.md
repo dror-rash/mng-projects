@@ -62,6 +62,7 @@ Resolved (owner, 2026-12-13):
 - 2026-12-13 – Owner answers: browser language at login without a saved choice; sign-up save parked. Scope, criteria and the shared-computer scenario updated (teammate added through the invite link).
 - 2026-12-13 – Started in lane 1 (`feat/language-saved-per-user`).
 - 2026-12-13 – Red: `@task:095` scenarios un-`@wip`ed with their steps; `user-preference.db.test.ts`; unit tests for `localeAtSignIn` (`@repo/i18n`) and `chooseLanguageAction` without a session (`apps/dashboard/features/language/actions.test.ts`).
+- 2026-12-13 – "Without a saved choice, the browser's language stays" now waits for the dashboard (`Then I am on the dashboard`) before the right-to-left check, which could otherwise pass on the login page before the redirect.
 
 ## Parking lot
 - Other per-user preferences (theme) in the same table.

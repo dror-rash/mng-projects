@@ -66,7 +66,8 @@ Feature: Hebrew and English
     And an existing account
     And I am on the login page
     When I log in with my email and password
-    Then the page is right to left
+    Then I am on the dashboard
+    And the page is right to left
 
   @task:095
   Scenario: Each person gets their own language on a shared computer
