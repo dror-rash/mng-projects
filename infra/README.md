@@ -414,6 +414,24 @@ refuses (a warning, nothing written) unless the account is the admin and only me
 A refusal or failure never fails the deploy (`continue-on-error`). The log shows counts only; the email and
 password are masked. To start over, use a new demo account (a new `DEMO_EMAIL`); there is no reseed from CI.
 
+## Production smoke check (task 131)
+After every `main` deploy, a test account signs in to production and walks dashboard → customer → site → project →
+readings, writing nothing (`docs/features/production-smoke.feature`, tag `@prod-smoke`). A failure turns the run
+red; nothing rolls back. To set it up (done once, 2026-12-13):
+1. Sign up a dedicated account on the `main` URL with an address you control and a generated password, and open
+   the dashboard once. It must not join any other workspace.
+2. Set `SMOKE_EMAIL` as a repository secret (the deploy job's seed reads it) and `SMOKE_PASSWORD` as a secret of the
+   `production` environment, whose deployment branch rule admits only `main` (Settings → Environments; `gh secret
+   set SMOKE_PASSWORD --env production`). A repository secret would reach same-repo PR runs (SEC-61).
+3. The next `main` deploy's `Seed demo data` step fills its workspace with the demo data (as for `DEMO_EMAIL`),
+   then the `smoke` job runs (`needs: deploy`, no GCP credentials). Until both secrets exist the check skips with a notice.
+
+Rotate the password by changing it in the app and the secret together. If it leaks: delete the account and its
+workspace, sign up a new one, set both secrets again (register SEC-61). Five wrong passwords lock the account for
+15 minutes (task 090), so a stale secret shows up as one red run. Locally: seed an account and run
+`SMOKE_EMAIL=… SMOKE_PASSWORD=… E2E_TAGS=@prod-smoke pnpm --filter @repo/e2e test`. Every other run excludes
+`@prod-smoke` (`e2e/playwright.config.ts`).
+
 ## Main's runtime login: rollout (task 074)
 Order matters: the deploy reads `db-runtime-password` and the services start with it, so the secret exists first.
 1. Apply Terraform (from `infra/`, `terraform plan` then `terraform apply`): it adds `db-runtime-password` and its
