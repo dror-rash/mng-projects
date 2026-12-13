@@ -2,6 +2,7 @@ export {
   DEFAULT_LOCALE,
   type Locale,
   LOCALE_COOKIE,
+  LOCALE_COOKIE_OPTIONS,
   LOCALES,
   localeAtSignIn,
   localeCookie,

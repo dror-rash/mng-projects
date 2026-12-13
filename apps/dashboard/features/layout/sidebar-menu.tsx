@@ -43,6 +43,8 @@ export type SidebarMenuProps = AppSidebarProps & {
   items: (NavItem & { label: string })[];
   theme: Theme;
   locale: Locale;
+  /** Saves my language choice (task 095); the server passes `chooseLanguageAction`. */
+  saveLanguage?: (locale: Locale) => Promise<unknown>;
   labels: { menu: string; language: string; openMenu: string; closeMenu: string };
 };
 
@@ -51,7 +53,7 @@ export type SidebarMenuProps = AppSidebarProps & {
  * from `lg` up, and below it the top bar whose button opens the same menu in a drawer. Top: the workspace
  * switcher (a link to /workspaces); middle: the nav; bottom: my account and its controls.
  */
-export function SidebarMenu({ email, name, role, workspaceName, otherWorkspace = false, items, theme, locale, labels }: SidebarMenuProps) {
+export function SidebarMenu({ email, name, role, workspaceName, otherWorkspace = false, items, theme, locale, saveLanguage, labels }: SidebarMenuProps) {
   const switcher = (
     <Link
       href="/workspaces"
@@ -84,7 +86,7 @@ export function SidebarMenu({ email, name, role, workspaceName, otherWorkspace =
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <LanguageSwitch locale={locale} label={labels.language} />
+        <LanguageSwitch locale={locale} label={labels.language} save={saveLanguage} />
         <ThemeToggle theme={theme} />
       </div>
       <SignOutButton />

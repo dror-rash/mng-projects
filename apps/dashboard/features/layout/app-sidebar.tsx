@@ -3,6 +3,8 @@ import { parseTheme, THEME_COOKIE } from "@repo/ui/theme";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 
+import { chooseLanguageAction } from "@/features/language/actions";
+
 import { navFor } from "./nav";
 import { type AppSidebarProps, SidebarMenu } from "./sidebar-menu";
 
@@ -25,6 +27,7 @@ export async function AppSidebar(props: AppSidebarProps) {
       items={items}
       theme={theme}
       locale={parseLocale(locale)}
+      saveLanguage={chooseLanguageAction}
       labels={{ menu: menu("label"), language: ui("label"), openMenu: menu("open"), closeMenu: menu("close") }}
     />
   );

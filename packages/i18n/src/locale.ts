@@ -11,6 +11,9 @@ export const DEFAULT_LOCALE: Locale = "en";
 export const LOCALE_COOKIE = "locale";
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
+/** The `locale` cookie's attributes when a server sets it (the switch's action, sign-in), as `localeCookie`'s. */
+export const LOCALE_COOKIE_OPTIONS = { path: "/", maxAge: ONE_YEAR, sameSite: "lax" } as const;
+
 /** Each language's name in itself, so anyone finds theirs whatever the page's language. */
 const NAMES: Record<Locale, string> = { en: "English", he: "עברית" };
 const DIRS: Record<Locale, "ltr" | "rtl"> = { en: "ltr", he: "rtl" };

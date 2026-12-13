@@ -10,6 +10,11 @@ type LanguageSwitchProps = {
   locale: Locale;
   /** The group's accessible name, translated by the caller (`ui.languageSwitch.label`). */
   label: string;
+  /**
+   * Saves the choice for the signed-in user (task 095: a server action, which also sets the cookie). The page
+   * reloads once it is done; if it fails, this browser still switches.
+   */
+  save?: (locale: Locale) => Promise<unknown>;
   /** Renders the page again in the new language. A full reload, so every zone and island follows. */
   reload?: () => void;
   className?: string;
@@ -17,15 +22,17 @@ type LanguageSwitchProps = {
 
 /**
  * English / עברית (ADR-0011). Each language is named in itself and marked with its `lang`, so anyone finds
- * theirs. Stores the choice in the `locale` cookie every zone reads, then reloads: the server sets
- * `<html lang dir>` and picks the messages.
+ * theirs. Stores the choice in the `locale` cookie every zone reads (and with `save`, for the signed-in user),
+ * then reloads: the server sets `<html lang dir>` and picks the messages.
  */
-export function LanguageSwitch({ locale, label, reload = () => window.location.reload(), className }: LanguageSwitchProps) {
+export function LanguageSwitch({ locale, label, save, reload = () => window.location.reload(), className }: LanguageSwitchProps) {
   const name = React.useId();
 
-  function choose(next: Locale) {
+  async function choose(next: Locale) {
     if (next === locale) return;
     document.cookie = localeCookie(next);
+    // Not saved (offline, say): this browser still switches, and the next switch saves again.
+    await save?.(next).catch(() => undefined);
     reload();
   }
 
@@ -39,7 +46,7 @@ export function LanguageSwitch({ locale, label, reload = () => window.location.r
             value={option}
             lang={option}
             checked={locale === option}
-            onChange={() => choose(option)}
+            onChange={() => void choose(option)}
             // Transparent over its label, so the radio itself takes the click and the focus.
             className="peer absolute inset-0 cursor-pointer appearance-none opacity-0"
           />

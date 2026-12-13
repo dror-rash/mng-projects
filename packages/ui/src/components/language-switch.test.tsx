@@ -37,6 +37,29 @@ describe("LanguageSwitch", () => {
     expect(reload).toHaveBeenCalledOnce();
   });
 
+  it("saves the chosen language before it reloads the page", async () => {
+    const order: string[] = [];
+    const save = vi.fn(async (locale: string) => {
+      order.push(`save ${locale}`);
+    });
+    render(<LanguageSwitch locale="en" label="Language" save={save} reload={() => order.push("reload")} />);
+
+    await userEvent.click(screen.getByRole("radio", { name: "עברית" }));
+
+    await vi.waitFor(() => expect(order).toEqual(["save he", "reload"]));
+  });
+
+  it("still switches this browser when saving fails", async () => {
+    const reload = vi.fn();
+    const save = vi.fn().mockRejectedValue(new Error("offline"));
+    render(<LanguageSwitch locale="en" label="Language" save={save} reload={reload} />);
+
+    await userEvent.click(screen.getByRole("radio", { name: "עברית" }));
+
+    expect(document.cookie).toContain("locale=he");
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
+  });
+
   it("does nothing when the current language is chosen again", async () => {
     const reload = vi.fn();
     render(<LanguageSwitch locale="en" label="Language" reload={reload} />);
