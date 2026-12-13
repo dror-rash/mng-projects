@@ -3,6 +3,7 @@ export {
   type Locale,
   LOCALE_COOKIE,
   LOCALES,
+  localeAtSignIn,
   localeCookie,
   localeDir,
   localeFromAcceptLanguage,

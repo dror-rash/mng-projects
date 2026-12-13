@@ -53,3 +53,12 @@ export function localeFromRequest(cookie: string | undefined | null, acceptLangu
   const chosen = LOCALES.find((locale) => locale === cookie);
   return chosen ?? localeFromAcceptLanguage(acceptLanguage);
 }
+
+/**
+ * The language a person gets when they sign in (task 095): their saved choice, otherwise the browser's, never
+ * the `locale` cookie a previous person left on a shared computer. The saved value counts only if it names a
+ * language we have, like the cookie in `localeFromRequest`.
+ */
+export function localeAtSignIn(saved: string | undefined | null, acceptLanguage: string | undefined | null): Locale {
+  return localeFromRequest(saved, acceptLanguage);
+}
