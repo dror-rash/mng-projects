@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth";
 import { memoryAdapter } from "better-auth/adapters/memory";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { signInLanguage } from "./sign-in-language";
 
@@ -94,6 +94,22 @@ describe("signing in", () => {
 
     expect(status).toBe(200);
     expect(locale).toMatch(/^locale=he;/);
+  });
+
+  it("warns when the saved choice can't be read, without naming the person", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      const { userId, email, signIn } = await setUp({}, true);
+
+      await signIn({ "accept-language": "he-IL" });
+
+      expect(warn).toHaveBeenCalledOnce();
+      const logged = JSON.stringify(warn.mock.calls[0], (_key, value) => (value instanceof Error ? value.message : value));
+      expect(logged).not.toContain(userId);
+      expect(logged).not.toContain(email);
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it("leaves the cookie alone when the sign-in fails", async () => {
