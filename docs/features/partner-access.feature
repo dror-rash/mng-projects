@@ -294,3 +294,13 @@ Feature: Partner access: a partner's user sees only their own partner's work
     Then the auditor sees "NW Site"
     And the auditor sees "GX App"
     And the auditor sees no "New project" link
+
+  # Task 095: each user's language is saved for them alone. The cross-user rules are DB tests
+  # (user-preference.db.test.ts); this checks the app saves and reads my choice under my own user.
+  @wip @task:095
+  Scenario: My language choice doesn't become the admin's
+    When I open "/dashboard"
+    And I choose the "עברית" language
+    Then the page is right to left
+    When the admin opens "/dashboard"
+    Then the admin's page is left to right
