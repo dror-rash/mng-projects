@@ -5,3 +5,4 @@ The orchestrator adds a line when a review, QA or security finding is a *kind* o
 | Date | Task | Found by | Kind of mistake | Rule |
 |---|---|---|---|---|
 | 2026-12-11 | 130 | CI (#142, jsdom 31) | Screen-reader text that relies on a space *inside* an inline `sr-only` span (`Remove<span className="sr-only"> {name}</span>`): the accessible name loses the space where spans are inline. Put the space before the span. | |
+| 2026-12-13 | 132 | Owner (sign-up on production) | A Cloud Run service answers on two run.app URLs; auth trusted only the one in `status.url`, so the other loaded pages but refused every form post. Check sign-in on each URL a service exposes. | |

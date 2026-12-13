@@ -8,7 +8,8 @@
     "./client": "./src/client.ts",
     "./middleware": "./src/middleware.ts",
     "./components": "./src/components.tsx",
-    "./redirect": "./src/redirect.ts"
+    "./redirect": "./src/redirect.ts",
+    "./canonical-host": "./src/canonical-host.ts"
   },
   "scripts": {
     "lint": "eslint .",
@@ -19,7 +20,7 @@
   "dependencies": {
     "@repo/db": "workspace:*",
     "@repo/ui": "workspace:*",
-    "better-auth": "^1.7.26"
+    "better-auth": "^1.7.30"
   },
   "peerDependencies": {
     "next": "^15.0.0",
@@ -30,7 +31,7 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.3.3",
     "dotenv-cli": "^7.4.0",
-    "eslint": "^9.0.0",
+    "eslint": "^10.16.0",
     "next": "^15.5.29",
     "react": "^19.0.0",
     "typescript": "^6.0.0",

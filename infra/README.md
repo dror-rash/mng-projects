@@ -157,8 +157,11 @@ fails at "Migrate and check the database" with `preview_owner doesn't exist (run
 Without `APP_URL`, the origin is the shell's **`status.url`**: the URL printed by
 `gcloud run services describe shell --region <region> --format='value(status.url)'`. `deploy-service.sh` sets it as
 `BETTER_AUTH_URL` on every `main` revision. Cloud Run answers on a second `run.app` URL for the same service
-(`shell-<hash>-<region code>.a.run.app` and `shell-<project number>.<region>.run.app`); pages load on both, but
-sign-in only works on `status.url`, because Better Auth trusts only its base URL on `main`.
+(`shell-<hash>-<region code>.a.run.app` and `shell-<project number>.<region>.run.app`). Better Auth trusts only
+its base URL on `main`, so the shell's middleware sends a request on any other host to `BETTER_AUTH_URL` with a 307
+(task 132; off without an https `BETTER_AUTH_URL`, so local runs, CI and previews are unchanged). It compares the
+request's `Host` header: whatever fronts a custom domain (`APP_URL`) must pass the original `Host` through, or every
+request redirects to itself.
 
 ## Environments: main and PR previews
 Same project and Cloud SQL instance; nothing else is shared. `infra/scripts/environment.sh` is
@@ -388,7 +391,7 @@ and that Dependabot's runs skip the deploy and the preview cleanup. To test the 
 - Terraform generates the database passwords and the Better Auth secrets into Secret Manager. Values also sit in
   Terraform state, so keep the state bucket private.
 - Generate and commit migrations locally with `pnpm db:generate` whenever `packages/db/src/schema.ts` changes.
-- Behind a custom domain, set `APP_URL` so Better Auth's base URL and origin checks match.
+- Behind a custom domain, set `APP_URL` so Better Auth's base URL and origin checks match, and keep the original `Host` header (task 132's redirect compares it).
 
 ## Demo data
 A `main` deploy fills the demo account's workspace with demo data once (task 076), so a viewer of the deployed app

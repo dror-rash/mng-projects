@@ -19,7 +19,7 @@
     "@repo/db": "workspace:*",
     "@repo/storage": "workspace:*",
     "@types/node": "^22.0.0",
-    "eslint": "^9.0.0",
+    "eslint": "^10.16.0",
     "playwright-bdd": "^9.2.1",
     "typescript": "^6.0.0",
     "vitest": "^3.2.0"
