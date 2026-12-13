@@ -5,6 +5,12 @@ import { createAuthMiddleware, isAPIError } from "better-auth/api";
 
 const SIGN_IN_PATH = "/sign-in/email";
 
+/** What failed, for the log: the error's class and code, never its message (it can quote query values). */
+function errorName(error: unknown) {
+  const { name, code } = (error ?? {}) as { name?: unknown; code?: unknown };
+  return [name, code].filter((part) => typeof part === "string").join(" ") || "unknown error";
+}
+
 /** The language `userId` saved, or null: from `user_preference` as that user (row-level security, task 095). */
 async function readSaved(userId: string) {
   return withAccess(userId, () => savedInDatabase(userId));
@@ -29,7 +35,11 @@ export function signInLanguage(options: { savedLocale?: (userId: string) => Prom
             const userId = ctx.context.newSession?.user.id;
             if (!userId || isAPIError(ctx.context.returned)) return;
             // Without the saved choice (the database failed) the browser's language still replaces the old cookie.
-            const saved = await savedLocale(userId).catch(() => null);
+            // The warning names no one: no user id or email, only what failed.
+            const saved = await savedLocale(userId).catch((error: unknown) => {
+              console.warn("sign-in language: couldn't read the saved language; using the browser's", errorName(error));
+              return null;
+            });
             const locale = parseLocale(localeAtSignIn(saved, ctx.headers?.get("accept-language")));
             ctx.setCookie(LOCALE_COOKIE, locale, LOCALE_COOKIE_OPTIONS);
           }),
