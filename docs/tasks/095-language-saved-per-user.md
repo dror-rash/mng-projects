@@ -63,6 +63,7 @@ Resolved (owner, 2026-12-13):
 - 2026-12-13 – Started in lane 1 (`feat/language-saved-per-user`).
 - 2026-12-13 – Red: `@task:095` scenarios un-`@wip`ed with their steps; `user-preference.db.test.ts`; unit tests for `localeAtSignIn` (`@repo/i18n`) and `chooseLanguageAction` without a session (`apps/dashboard/features/language/actions.test.ts`).
 - 2026-12-13 – "Without a saved choice, the browser's language stays" now waits for the dashboard (`Then I am on the dashboard`) before the right-to-left check, which could otherwise pass on the login page before the redirect.
+- 2026-12-13 – Green: migration 0047 `user_preference` (own-row RLS, no delete, updates only `locale`/`updated_at`; pinned in `rls-pins.mjs`), `saveLocale`/`savedLocale` in `@repo/db`, `localeAtSignIn` in `@repo/i18n`, `chooseLanguageAction` wired to the switch through `LanguageSwitch`'s new `save`, and the `signInLanguage()` Better Auth plugin (after `/sign-in/email`) that sets the cookie in the sign-in response. The login form is unchanged (its redirect still goes through `safeNext`).
 
 ## Parking lot
 - Other per-user preferences (theme) in the same table.
