@@ -77,6 +77,12 @@
   --chart-track: #26292b; /* the menu step: the border tint would leave the fill at 2.1:1 */
 }
 
+/* Hebrew pages set --font-hebrew (Heebo from next/font, on <html> in the zones' root layouts; task 096); other pages
+   keep Tailwind's default stack. */
+@theme {
+  --font-sans: var(--font-hebrew, ui-sans-serif), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
