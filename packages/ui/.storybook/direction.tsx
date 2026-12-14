@@ -1,4 +1,48 @@
-import type { Decorator } from "@storybook/react-vite";
+import type { Decorator, Preview } from "@storybook/react-vite";
 
-/** Stub for the red test (task 135): renders the story as it is. */
-export const withDirection: Decorator = (Story) => <Story />;
+/** The toolbar's directions and languages (task 135). */
+const DIRECTIONS = ["ltr", "rtl"] as const;
+const LANGUAGES = ["en", "he"] as const;
+
+const pick = <T extends string>(values: readonly T[], value: unknown): T =>
+  values.find((option) => option === value) ?? values[0]!;
+
+export const directionGlobals = {
+  globalTypes: {
+    direction: {
+      description: "Text direction",
+      toolbar: {
+        title: "Direction",
+        icon: "transfer",
+        items: [{ value: "ltr", title: "Left to right" }, { value: "rtl", title: "Right to left" }],
+        dynamicTitle: true,
+      },
+    },
+    language: {
+      description: "Language of the page",
+      toolbar: {
+        title: "Language",
+        icon: "globe",
+        items: [{ value: "en", title: "English" }, { value: "he", title: "עברית (Hebrew)" }],
+        dynamicTitle: true,
+      },
+    },
+  },
+  initialGlobals: { direction: "ltr", language: "en" },
+} satisfies Pick<Preview, "globalTypes" | "initialGlobals">;
+
+/**
+ * Renders the story in the toolbar's direction and language. They go on the page's root too,
+ * because portals (the Sheet, tooltips) render outside the story.
+ */
+export const withDirection: Decorator = (Story, { globals }) => {
+  const dir = pick(DIRECTIONS, globals.direction);
+  const lang = pick(LANGUAGES, globals.language);
+  document.documentElement.dir = dir;
+  document.documentElement.lang = lang;
+  return (
+    <div dir={dir} lang={lang}>
+      <Story />
+    </div>
+  );
+};
