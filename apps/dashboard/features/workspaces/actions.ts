@@ -3,11 +3,19 @@
 import { resolvePublicOrigin } from "@repo/auth/redirect";
 import { getSession } from "@repo/auth/server";
 import { and, type Db, eq, getDb, isNull, schema, sql, withAccess } from "@repo/db";
+import { log } from "@repo/log/server";
 import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 
 import { isAdmin } from "@/features/access/require-change";
-import { keepsAnAdmin, parseRoleChoice, type RoleChoice, roleChoiceLabel, roleChoiceValue } from "@/features/access/roles";
+import {
+  keepsAnAdmin,
+  normalizeWorkspaceRole,
+  parseRoleChoice,
+  type RoleChoice,
+  roleChoiceLabel,
+  roleChoiceValue,
+} from "@/features/access/roles";
 import { type FormState, invalid } from "@/features/forms/form-state";
 import { redirectFromAction } from "@/features/navigation/redirect-from-action";
 
@@ -80,14 +88,14 @@ async function revokeOpenInvites(tx: Db, workspaceId: string) {
  * acting) must still be an admin under that lock. A changed role or partner clears, in the same
  * transaction, the assignments on tasks they can no longer see (design rule 8d). `revokeInvites` also
  * revokes the workspace's open invite links when someone is removed. Runs as `adminId`, or as the member
- * themself when they leave.
+ * themself when they leave. `fromRole` is the role they had, when something changed (for the log).
  */
 async function changeMembership(
   workspaceId: string,
   change: { userId: string; role: null } | ({ userId: string } & RoleChoice),
   adminId?: string,
   { revokeInvites = false }: { revokeInvites?: boolean } = {},
-): Promise<MembershipResult> {
+): Promise<{ result: MembershipResult; fromRole?: string }> {
   return withAccess(adminId ?? change.userId, async () => {
     const tx = getDb();
     // Row-level security returns (and locks) the row only for admins; a non-admin leaving can't remove the last admin anyway.
@@ -101,21 +109,21 @@ async function changeMembership(
       .from(schema.workspaceMember)
       .where(eq(schema.workspaceMember.workspaceId, workspaceId));
     if (adminId && members.find((m) => m.userId === adminId)?.role !== "admin") {
-      return "not-an-admin";
+      return { result: "not-an-admin" };
     }
     const current = members.find((m) => m.userId === change.userId);
     if (!current) {
-      return "not-a-member";
+      return { result: "not-a-member" };
     }
     if (!keepsAnAdmin(members, change)) {
-      return "last-admin";
+      return { result: "last-admin" };
     }
     if (change.role) {
       if (change.partnerId && !(await workspacePartner(tx, workspaceId, change.partnerId))) {
-        return "unknown-partner";
+        return { result: "unknown-partner" };
       }
       if (current.role === change.role && current.partnerId === change.partnerId) {
-        return "done";
+        return { result: "done" };
       }
       // A check constraint ties partner_id to the role: set for a partner's user, null otherwise.
       await tx
@@ -131,7 +139,7 @@ async function changeMembership(
         await revokeOpenInvites(tx, workspaceId);
       }
     }
-    return "done";
+    return { result: "done", fromRole: normalizeWorkspaceRole(current.role) };
   });
 }
 
@@ -180,6 +188,12 @@ export async function createInviteAction(_prev: InviteState, formData: FormData)
   if (!roleLabel) {
     return invalid("Choose a partner of this workspace", formData, "role");
   }
+  log.info("Workspace invite created", {
+    event: "workspace.invite.created",
+    feature: "workspaces",
+    workspace_id: workspace.id,
+    role: choice.role,
+  });
   revalidatePath("/workspace");
   return {
     link: new URL(`/dashboard/invite/${token}`, await publicOrigin()).toString(),
@@ -209,6 +223,7 @@ export async function revokeInviteAction(_prev: FormState, formData: FormData): 
   if (revoked.length === 0) {
     return { error: "This invite link was already revoked" };
   }
+  log.info("Workspace invite revoked", { event: "workspace.invite.revoked", feature: "workspaces", workspace_id: context.workspace.id });
   revalidatePath("/workspace");
   return {};
 }
@@ -223,9 +238,20 @@ export async function changeRoleAction(_prev: FormState, formData: FormData): Pr
     return { error: "Unknown role" };
   }
   const userId = String(formData.get("userId") ?? "");
-  const error = membershipError(await changeMembership(context.workspace.id, { userId, ...choice }, context.session.user.id));
+  const change = await changeMembership(context.workspace.id, { userId, ...choice }, context.session.user.id);
+  const error = membershipError(change.result);
   if (error) {
     return { error };
+  }
+  // Without a from role, it already was that role: nothing changed.
+  if (change.fromRole) {
+    log.info("Workspace member role changed", {
+      event: "workspace.member.role.changed",
+      feature: "workspaces",
+      workspace_id: context.workspace.id,
+      from_role: change.fromRole,
+      to_role: choice.role,
+    });
   }
   revalidatePath("/workspace");
   return {};
@@ -238,22 +264,35 @@ export async function removeMemberAction(_prev: FormState, formData: FormData): 
   }
   const userId = String(formData.get("userId") ?? "");
   const revokeInvites = formData.get("revokeInvites") === "on";
-  const error = membershipError(
-    await changeMembership(context.workspace.id, { userId, role: null }, context.session.user.id, { revokeInvites }),
-  );
+  const change = await changeMembership(context.workspace.id, { userId, role: null }, context.session.user.id, { revokeInvites });
+  const error = membershipError(change.result);
   if (error) {
     return { error };
   }
+  log.info("Workspace member removed", {
+    event: "workspace.member.removed",
+    feature: "workspaces",
+    workspace_id: context.workspace.id,
+    from_role: change.fromRole,
+    invites_revoked: revokeInvites,
+  });
   revalidatePath("/workspace");
   return {};
 }
 
 export async function leaveWorkspaceAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const { session, workspace } = await requireWorkspaceForAction(formData);
-  const error = membershipError(await changeMembership(workspace.id, { userId: session.user.id, role: null }));
+  const change = await changeMembership(workspace.id, { userId: session.user.id, role: null });
+  const error = membershipError(change.result);
   if (error) {
     return { error };
   }
+  log.info("Workspace member left", {
+    event: "workspace.member.left",
+    feature: "workspaces",
+    workspace_id: workspace.id,
+    from_role: change.fromRole,
+  });
   (await cookies()).delete(WORKSPACE_COOKIE);
   return redirectFromAction("/");
 }
@@ -296,6 +335,12 @@ export async function joinWorkspaceAction(_prev: FormState, _formData: FormData)
   if (rows[0]?.result === "member") {
     return { error: ALREADY_A_MEMBER };
   }
+  log.info("Workspace member joined", {
+    event: "workspace.member.joined",
+    feature: "workspaces",
+    workspace_id: invite.workspaceId,
+    role: normalizeWorkspaceRole(invite.role),
+  });
   clearInviteToken(jar);
   await useWorkspace(invite.workspaceId);
   return redirectFromAction("/");
@@ -326,6 +371,7 @@ export async function createWorkspaceAction(_prev: FormState, formData: FormData
     return invalid(name.error, formData, "name");
   }
   const id = await createWorkspace(session.user.id, name.value);
+  log.info("Workspace created", { event: "workspace.created", feature: "workspaces", workspace_id: id });
   await useWorkspace(id);
   return redirectFromAction("/");
 }

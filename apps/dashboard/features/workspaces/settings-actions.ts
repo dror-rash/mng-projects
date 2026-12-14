@@ -1,6 +1,7 @@
 "use server";
 
 import { and, type Db, eq, getDb, schema, withAccess } from "@repo/db";
+import { log } from "@repo/log/server";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
@@ -52,6 +53,7 @@ export async function renameWorkspaceAction(_prev: FormState, formData: FormData
   if (!renamed) {
     return { error: ADMINS_ONLY };
   }
+  log.info("Workspace renamed", { event: "workspace.renamed", feature: "workspaces", workspace_id: workspace.id });
   revalidatePath("/", "layout");
   return {};
 }
@@ -87,6 +89,7 @@ export async function deleteWorkspaceAction(_prev: FormState, formData: FormData
   if (result === "wrong-name") {
     return invalid(WRONG_NAME, formData, "confirmName");
   }
+  log.info("Workspace deleted", { event: "workspace.deleted", feature: "workspaces", workspace_id: result.deletedId });
   await removeWorkspaceFiles(result.deletedId);
   (await cookies()).delete(WORKSPACE_COOKIE);
   return redirectFromAction("/");
