@@ -11,7 +11,8 @@ import "./globals.css";
 
 // Hebrew text is set in Heebo (ADR-0011, task 096): downloaded at build time and served from this app, so a page
 // makes no request to Google. Its variable starts the `font-sans` stack (theme.css) only when the page is in Hebrew.
-const heebo = Heebo({ subsets: ["hebrew", "latin"], variable: "--font-hebrew", display: "swap" });
+// Not preloaded, so English pages never download it; Hebrew pages load it from the CSS (display: swap).
+const heebo = Heebo({ subsets: ["hebrew", "latin"], variable: "--font-hebrew", display: "swap", preload: false });
 
 export const metadata: Metadata = { title: "Waypoint Dashboard" };
 
