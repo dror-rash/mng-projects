@@ -102,3 +102,16 @@ describe("formatNumber", () => {
     }
   });
 });
+
+describe("date strings", () => {
+  it("reads a UTC timestamp string like the Date it names", () => {
+    expect(formatDateTime("2026-11-18T14:05:00Z", "he")).toBe("18.11.2026, 14:05");
+    expect(formatDay("2026-11-18T23:55:00.000Z", "en")).toBe("Nov 18, 2026");
+  });
+
+  it("refuses a string that isn't a calendar day or a UTC timestamp, so no server time zone can creep in", () => {
+    for (const value of ["2026-11-18T14:05:00", "11/18/2026", "18.11.2026", "2026-1-5", "", "tomorrow"]) {
+      expect(() => formatDay(value, "en")).toThrow(RangeError);
+    }
+  });
+});
