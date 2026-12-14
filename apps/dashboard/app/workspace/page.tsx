@@ -15,7 +15,6 @@ import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
 export const dynamic = "force-dynamic";
 
-
 export default async function WorkspacePage() {
   const { session, workspace } = await requireWorkspace("/workspace");
   const isAdmin = workspace.role === "admin";
