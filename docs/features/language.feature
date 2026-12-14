@@ -102,7 +102,7 @@ Feature: Hebrew and English
     And every chart runs from the right
     And the page does not scroll sideways
 
-  @wip @task:136
+  @task:136
   Scenario: Dates follow the language
     Given I am signed in with an existing account
     And I have a project named "Panel upgrade"

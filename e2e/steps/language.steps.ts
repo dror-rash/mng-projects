@@ -69,3 +69,17 @@ When("the teammate logs out", async ({ page }) => {
   await page.getByRole("button", { name: "Log out" }).click();
   await page.waitForURL((url) => url.pathname === "/login", { waitUntil: "load" });
 });
+
+// Dates by language (task 136). The expected text is worked out here from the UTC calendar day, not with Intl,
+// so the check doesn't share the formatter it tests: he-IL writes a day as DD.MM.YYYY.
+Then(
+  "the task {string} shows the due date {int} days from today written day.month.year",
+  async ({ page }, title: string, days: number) => {
+    await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
+    const date = new Date();
+    date.setUTCDate(date.getUTCDate() + days);
+    const due = date.toISOString().slice(0, 10);
+    const [year, month, day] = due.split("-");
+    await expect(page.locator(`time[datetime="${due}"]`)).toHaveText(`${day}.${month}.${year}`);
+  },
+);

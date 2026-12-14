@@ -64,8 +64,18 @@ Given(
   },
 );
 
+// Opens the task an earlier step kept, or else my task with that title, with a full page load.
 When("I open the {string} task", async ({ page, state }, title: string) => {
-  await page.goto(state.keptUrl!);
+  if (!state.keptUrl) {
+    const [task] = await getMaintenanceDb()
+      .select({ id: schema.task.id, projectId: schema.task.projectId })
+      .from(schema.task)
+      .innerJoin(schema.project, eq(schema.project.id, schema.task.projectId))
+      .where(and(eq(schema.task.title, title), inArray(schema.project.workspaceId, workspacesOf(await userId(page)))));
+    expect(task).toBeDefined();
+    state.keptUrl = `/dashboard/projects/${task!.projectId}/tasks/${task!.id}`;
+  }
+  await page.goto(state.keptUrl);
   await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
 });
 

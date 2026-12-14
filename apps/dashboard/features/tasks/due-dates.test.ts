@@ -21,12 +21,22 @@ describe("todayUtc", () => {
 
 describe("formatDueDate", () => {
   it("shows the calendar day itself, never shifted by the server's time zone", () => {
-    expect(formatDueDate("2026-01-01")).toBe("Jan 1, 2026");
+    expect(formatDueDate("2026-01-01", "en")).toBe("Jan 1, 2026");
   });
 
   it("leaves the year out of the short form only when it's the current year", () => {
-    expect(formatDueDate("2026-11-02", "short", today)).toBe("Nov 2");
-    expect(formatDueDate("2027-01-05", "short", today)).toBe("Jan 5, 2027");
+    expect(formatDueDate("2026-11-02", "en", "short", today)).toBe("Nov 2");
+    expect(formatDueDate("2027-01-05", "en", "short", today)).toBe("Jan 5, 2027");
+  });
+
+  it("writes the day as day.month.year in Hebrew", () => {
+    expect(formatDueDate("2026-01-01", "he")).toBe("01.01.2026");
+    expect(formatDueDate("2026-11-18", "he", "long", today)).toBe("18.11.2026");
+  });
+
+  it("leaves the year out of the Hebrew short form only when it's the current year", () => {
+    expect(formatDueDate("2026-11-02", "he", "short", today)).toBe("02.11");
+    expect(formatDueDate("2027-01-05", "he", "short", today)).toBe("05.01.2027");
   });
 });
 
