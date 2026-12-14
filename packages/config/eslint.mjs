@@ -18,6 +18,67 @@ export function restrictedImports({ allowMaintenance = false } = {}) {
   return { "no-restricted-imports": ["error", { patterns: allowMaintenance ? [zones] : [zones, maintenance] }] };
 }
 
+/**
+ * A physical Tailwind utility (task 135, ADR-0011): one class with its variants removed,
+ * e.g. `ml-2`, `-mr-1`, `text-right`, `rounded-tl-md`. `rounded-lg` and `border-lime-500` don't match.
+ */
+export const PHYSICAL_CLASS =
+  /^!?-?(?:(?:scroll-m[lr]|inset-[lr]|m[lr]|p[lr]|left|right)-|(?:text|float)-(?:left|right)(?![\w-])|(?:border|rounded)-[lr](?![\w])|rounded-[tb][lr](?![\w]))/;
+
+/** The logical form of each physical prefix, longest first. */
+const LOGICAL = [
+  ["scroll-ml-", "scroll-ms-"], ["scroll-mr-", "scroll-me-"], ["inset-l-", "start-"], ["inset-r-", "end-"],
+  ["ml-", "ms-"], ["mr-", "me-"], ["pl-", "ps-"], ["pr-", "pe-"], ["left-", "start-"], ["right-", "end-"],
+  ["text-left", "text-start"], ["text-right", "text-end"], ["float-left", "float-start"], ["float-right", "float-end"],
+  ["border-l", "border-s"], ["border-r", "border-e"], ["rounded-tl", "rounded-ss"], ["rounded-tr", "rounded-se"],
+  ["rounded-bl", "rounded-es"], ["rounded-br", "rounded-ee"], ["rounded-l", "rounded-s"], ["rounded-r", "rounded-e"],
+];
+
+/** Calls whose string arguments are class strings. */
+const CLASS_FUNCTIONS = new Set(["cn", "cva", "clsx", "twMerge"]);
+
+/** The class's logical form, or undefined when it is not physical (or sits after `rtl:` / `ltr:`). */
+function logicalForm(token) {
+  const parts = token.split(":");
+  const utility = parts.pop() ?? "";
+  if (parts.some((variant) => variant === "rtl" || variant === "ltr") || !PHYSICAL_CLASS.test(utility)) return undefined;
+  const [, sign, rest] = /^(!?-?)(.*)$/.exec(utility) ?? [];
+  const [physical, logical] = LOGICAL.find(([prefix]) => rest.startsWith(prefix)) ?? [rest, rest];
+  return [...parts, `${sign}${logical}${rest.slice(physical.length)}`].join(":");
+}
+
+/** True when a string literal is a class string: inside a `className` attribute or a cn/cva/clsx/twMerge call. */
+function isClassString(node, sourceCode) {
+  if (node.parent?.type === "Property" && node.parent.key === node && !node.parent.computed) return false;
+  return sourceCode.getAncestors(node).some((ancestor) =>
+    (ancestor.type === "JSXAttribute" && ancestor.name.name === "className") ||
+    (ancestor.type === "CallExpression" && ancestor.callee.type === "Identifier" && CLASS_FUNCTIONS.has(ancestor.callee.name)));
+}
+
+const logicalCss = {
+  meta: {
+    type: "problem",
+    docs: { description: "Class strings use logical Tailwind utilities only, so layouts mirror in right-to-left pages" },
+    messages: {
+      physical: '"{{physical}}" is a physical class; use "{{logical}}" so it mirrors in right-to-left pages (logical CSS only, ADR-0011). A physical class is allowed after rtl: or ltr:.',
+    },
+    schema: [],
+  },
+  create(context) {
+    const check = (node, text) => {
+      if (typeof text !== "string" || !isClassString(node, context.sourceCode)) return;
+      for (const token of text.split(/\s+/)) {
+        const logical = token && logicalForm(token);
+        if (logical) context.report({ node, messageId: "physical", data: { physical: token, logical } });
+      }
+    };
+    return {
+      Literal: (node) => check(node, node.value),
+      TemplateElement: (node) => check(node, node.value.cooked),
+    };
+  },
+};
+
 /** Shared flat config. Apps/packages: `export { default } from "@repo/config/eslint.mjs"` */
 export default tseslint.config(
   { ignores: [
@@ -43,5 +104,11 @@ export default tseslint.config(
     // App code must not use the maintenance connection, which bypasses row-level security (ADR-0006).
     files: ["apps/**/*.{ts,tsx}", "**/*.{ts,tsx}"],
     rules: restrictedImports(),
+  },
+  {
+    // Logical CSS only (task 135): `ms-2`, not `ml-2`, so every layout mirrors in Hebrew.
+    files: ["**/*.{js,jsx,mjs,ts,tsx}"],
+    plugins: { repo: { rules: { "logical-css": logicalCss } } },
+    rules: { "repo/logical-css": "error" },
   },
 );
