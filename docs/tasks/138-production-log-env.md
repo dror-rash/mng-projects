@@ -30,11 +30,11 @@ link, and the log level can't differ between `main` and previews.
   Terraform won't revert or fight these variables.
 
 ## Acceptance criteria
-- [ ] A `main` deploy sets `GOOGLE_CLOUD_PROJECT`, `APP_ENV=production`, `RELEASE`, `LOG_LEVEL=INFO` (test-deploy-service.sh)
-- [ ] A preview deploy sets `GOOGLE_CLOUD_PROJECT`, `APP_ENV=preview`, `RELEASE`, `LOG_LEVEL=DEBUG` (test-deploy-service.sh)
-- [ ] `deploy-service.sh` deploys nothing without `RELEASE` or with a malformed one (test-deploy-service.sh)
-- [ ] `environment.sh` gives `APP_ENV` and `LOG_LEVEL` per environment (test-environment.sh)
-- [ ] `deploy.yml` sets `RELEASE` from `GITHUB_SHA` before the first deploy (test-workflows.sh)
+- [x] A `main` deploy sets `GOOGLE_CLOUD_PROJECT`, `APP_ENV=production`, `RELEASE`, `LOG_LEVEL=INFO` (test-deploy-service.sh)
+- [x] A preview deploy sets `GOOGLE_CLOUD_PROJECT`, `APP_ENV=preview`, `RELEASE`, `LOG_LEVEL=DEBUG` (test-deploy-service.sh)
+- [x] `deploy-service.sh` deploys nothing without `RELEASE` or with a malformed one (test-deploy-service.sh)
+- [x] `environment.sh` gives `APP_ENV` and `LOG_LEVEL` per environment (test-environment.sh)
+- [x] `deploy.yml` sets `RELEASE` from `GITHUB_SHA` before the first deploy (test-workflows.sh)
 
 ## Security notes
 No data, roles, identities or secrets change. The new values are not secret: the commit SHA is already in the public
@@ -59,6 +59,7 @@ other environment's values.
 
 ## Progress log
 - 2026-12-14 – task file; tests red, then implementation.
+- 2026-12-14 – green: test-deploy-service 24/24, test-environment 57/57, test-workflows 153/153; lint and typecheck pass. Not deployed: merging to `main` deploys production.
 
 ## Parking lot
 - Cloud Run also sets `K_REVISION`; the logger could add it as a field if a revision name is ever wanted.

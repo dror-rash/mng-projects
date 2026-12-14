@@ -61,7 +61,7 @@ RELEASE=main run false deploy-service.sh shell "${DIGEST/dashboard/shell}" >/dev
 check "refuses a RELEASE that isn't a 7-character short SHA" sh -c "! grep -q '^run deploy' '$TMP/log'"
 
 : > "$TMP/log"
-check "refuses an image without a digest"                  sh -c "! PATH='$TMP/bin:$PATH' GCLOUD_LOG='$TMP/log' PROJECT=demo REGION=me-west1 CLOUDSQL_CONNECTION=x IS_PR=false bash '$DIR/deploy-service.sh' shell me-west1-docker.pkg.dev/demo/images/shell:abc"
+check "refuses an image without a digest"                  sh -c "! PATH='$TMP/bin:$PATH' GCLOUD_LOG='$TMP/log' PROJECT=demo REGION=me-west1 CLOUDSQL_CONNECTION=x IS_PR=false RELEASE=abc1234 bash '$DIR/deploy-service.sh' shell me-west1-docker.pkg.dev/demo/images/shell:abc"
 check "and deploys nothing then"                           sh -c "! grep -q '^run deploy' '$TMP/log'"
 
 check "a preview's URL is the pr-<N> tag of shell-preview" test "$(run true service-url.sh shell 2>/dev/null)" = "https://pr-7---shell-preview-abc.a.run.app"
