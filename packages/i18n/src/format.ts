@@ -38,9 +38,18 @@ function dateFormatter(locale: Locale, style: DateStyle): Intl.DateTimeFormat {
   return formatter;
 }
 
-/** A `Date`, or a calendar day "YYYY-MM-DD" read as midnight UTC. */
+const CALENDAR_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const UTC_STAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z$/;
+
+/**
+ * A `Date`; a calendar day "YYYY-MM-DD", read as midnight UTC; or a UTC timestamp ending in "Z". Any other
+ * string throws: one without a zone would be read in the server's time zone.
+ */
 function toDate(value: Date | string): Date {
-  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00Z`) : new Date(value);
+  if (typeof value !== "string") return value;
+  if (CALENDAR_DAY.test(value)) return new Date(`${value}T00:00:00Z`);
+  if (UTC_STAMP.test(value)) return new Date(value);
+  throw new RangeError(`Not a calendar day or a UTC timestamp: "${value}"`);
 }
 
 /** For tables and fields: "18.11.2026" / "Nov 18, 2026". */
