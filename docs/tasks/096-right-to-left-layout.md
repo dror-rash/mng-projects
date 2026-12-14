@@ -1,6 +1,6 @@
 # Task 096: Right-to-left layout: the Hebrew font, typed text in its own direction, the board and charts from the right
 
-- **Status:** todo
+- **Status:** in-progress
 - **Type:** feature
 - **Milestone:** M14 Hebrew and English
 - **Epic:** none
@@ -67,6 +67,7 @@ None. Answered by the owner on 2026-12-14:
 - 2026-11-11 – Drafted with `language.feature` (`@wip`).
 - 2026-12-14 – Split (tech lead): lint rule, sweep and Storybook toggle → task 135; formatters → task 136. Scope here: font, `dir="auto"` (with task 119's menu item), board and charts from the right. Scenario "In Hebrew the layout mirrors and fits a phone" gains the font, board and chart lines; "Dates follow the language" moved to `@task:136`.
 - 2026-12-14 – Owner: ship Heebo (confirmed on the preview, no comparison step); the home page charts run right to left in Hebrew too.
+- 2026-12-14 – Started in lane 1 (`feat/right-to-left-layout`), on main with 135 and 136 merged.
 
 ## Parking lot
 - Hebrew calendar dates alongside Gregorian ones.
