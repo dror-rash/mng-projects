@@ -7,6 +7,7 @@ import { deleteAttachmentAction } from "@/features/attachments/actions";
 import { AttachmentUploader } from "@/features/attachments/attachment-uploader";
 import { AttachmentsSection } from "@/features/attachments/attachments-section";
 import { listVisitAttachments } from "@/features/attachments/queries";
+import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
 import { recordWorkspace } from "@/features/layout/record-workspace";
 import { projectTabPath } from "@/features/projects/project-tabs";
@@ -33,10 +34,11 @@ export default async function VisitPage({ params }: { params: Promise<{ projectI
   if (!project || !visit) {
     notFound();
   }
-  const [site, attachments, readings] = await Promise.all([
+  const [site, attachments, readings, locale] = await Promise.all([
     getSiteForUser(session.user.id, project.siteId),
     listVisitAttachments(session.user.id, project.id, visit.id),
     listVisitReadings(session.user.id, visit.id),
+    pageLocale(),
   ]);
 
   return (
@@ -48,7 +50,7 @@ export default async function VisitPage({ params }: { params: Promise<{ projectI
       <section className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold tracking-tight">
-            Visit on <time dateTime={visit.visitedOn}>{formatDueDate(visit.visitedOn)}</time>
+            Visit on <time dateTime={visit.visitedOn}>{formatDueDate(visit.visitedOn, locale)}</time>
           </h1>
           <p className="text-sm text-muted-foreground">
             {site ? (
@@ -106,12 +108,14 @@ export default async function VisitPage({ params }: { params: Promise<{ projectI
         projectId={project.id}
         readings={readings}
         showVisitDates={false}
+        locale={locale}
         addHref={project.canWork ? `/projects/${project.id}/visits/${visit.id}/readings/new` : undefined}
       />
       <AttachmentsSection
         projectId={project.id}
         items={attachments}
         showVisits={false}
+        locale={locale}
         uploader={project.canWork ? <AttachmentUploader visitId={visit.id} /> : undefined}
         deleteAction={project.canWork ? deleteAttachmentAction : undefined}
       />

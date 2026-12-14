@@ -1,3 +1,4 @@
+import type { Locale } from "@repo/i18n";
 import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import Link from "next/link";
@@ -16,11 +17,13 @@ export function ReadingsSection({
   readings,
   showVisitDates,
   addHref,
+  locale,
 }: {
   projectId: string;
   readings: ReadingRow[];
   showVisitDates: boolean;
   addHref?: string;
+  locale: Locale;
 }) {
   return (
     <section aria-labelledby="readings-heading">
@@ -46,7 +49,7 @@ export function ReadingsSection({
                   <span className="text-muted-foreground">
                     {showVisitDates && (
                       <>
-                        Visit on <time dateTime={reading.visitedOn}>{formatDueDate(reading.visitedOn)}</time>
+                        Visit on <time dateTime={reading.visitedOn}>{formatDueDate(reading.visitedOn, locale)}</time>
                         {reading.authorName && " · "}
                       </>
                     )}

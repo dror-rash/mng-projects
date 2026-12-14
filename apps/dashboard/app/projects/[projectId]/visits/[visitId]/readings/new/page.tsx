@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { pageLocale } from "@/features/language/page-locale";
 import { getProjectForUser } from "@/features/projects/queries";
 import { createReadingAction } from "@/features/readings/actions";
 import { getOpenForm, listOpenForms } from "@/features/readings/queries";
@@ -36,6 +37,7 @@ export default async function NewReadingPage({ params, searchParams }: { params:
   const chosen = formId ? await getOpenForm(session.user.id, project.workspaceId, formId) : null;
   const forms = chosen ? [] : await listOpenForms(session.user.id, project.workspaceId);
   const visitHref = `/projects/${project.id}/visits/${visit.id}`;
+  const locale = await pageLocale();
 
   return (
     <main className="mx-auto flex min-h-screen max-w-lg items-center p-6">
@@ -45,7 +47,7 @@ export default async function NewReadingPage({ params, searchParams }: { params:
             <h1>Add a reading</h1>
           </CardTitle>
           <p className="text-sm text-muted-foreground">
-            {project.name} · Visit on <time dateTime={visit.visitedOn}>{formatDueDate(visit.visitedOn)}</time>
+            {project.name} · Visit on <time dateTime={visit.visitedOn}>{formatDueDate(visit.visitedOn, locale)}</time>
           </p>
         </CardHeader>
         <CardContent className="space-y-4">

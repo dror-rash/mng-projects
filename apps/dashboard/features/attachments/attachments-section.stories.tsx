@@ -12,7 +12,7 @@ const meta = {
   title: "Dashboard/AttachmentsSection",
   component: AttachmentsSection,
   parameters: { layout: "padded" },
-  args: { projectId: "p1", items, showVisits: true, deleteAction: () => {} },
+  args: { projectId: "p1", items, showVisits: true, deleteAction: () => {}, locale: "en" },
 } satisfies Meta<typeof AttachmentsSection>;
 
 export default meta;

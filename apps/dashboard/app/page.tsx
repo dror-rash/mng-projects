@@ -1,9 +1,11 @@
+import { formatNumber } from "@repo/i18n";
 import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@repo/ui/card";
 import { StackedBar } from "@repo/ui/stacked-bar";
 import Link from "next/link";
 
 import { canSeeCustomers } from "@/features/access/scope";
+import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
 import { listChecklistTicksForProjects } from "@/features/projects/checklist-queries";
 import { needsActionSection } from "@/features/projects/needs-action-data";
@@ -25,10 +27,11 @@ const RECENT_PROJECTS = 5;
 
 export default async function DashboardPage() {
   const { session, workspace } = await requireWorkspace("/");
-  const [allProjects, overviewCounts, projectCounts] = await Promise.all([
+  const [allProjects, overviewCounts, projectCounts, locale] = await Promise.all([
     listProjects(session.user.id, workspace.id),
     countWorkspaceOverview(session.user.id, workspace.id, overviewWindow(new Date())),
     countTasksByProjectAndStatus(session.user.id, workspace.id),
+    pageLocale(),
   ]);
   const projectCount = allProjects.length;
   const recentProjects = allProjects.slice(0, RECENT_PROJECTS);
@@ -42,16 +45,18 @@ export default async function DashboardPage() {
   const needsAction = await needsActionSection(open, ticks, changedAt, todayUtc());
   const { summary: overall, overdue, dueSoon, thisWeek, byStatus } = summarizeOverview(overviewCounts);
 
+  // Counts in the page's language (task 136); the words around them are translated later (tasks 097–100).
+  const n = (value: number) => formatNumber(value, locale);
   const stats = [
-    { id: "total-projects", label: "Total Projects", value: String(projectCount), hint: "Active in your workspace" },
-    { id: "open-tasks", label: "Open Tasks", value: String(overall.open), hint: "To do or in progress" },
-    { id: "completion-rate", label: "Completion Rate", value: `${overall.completionRate}%`, hint: `${overall.done} of ${overall.total} tasks done` },
-    { id: "overdue", label: "Overdue", value: String(overdue), hint: "Open tasks past their due date" },
-    { id: "due-this-week", label: "Due This Week", value: String(dueSoon), hint: "Open tasks due within seven days, including today" },
+    { id: "total-projects", label: "Total Projects", value: n(projectCount), hint: "Active in your workspace" },
+    { id: "open-tasks", label: "Open Tasks", value: n(overall.open), hint: "To do or in progress" },
+    { id: "completion-rate", label: "Completion Rate", value: `${n(overall.completionRate)}%`, hint: `${n(overall.done)} of ${n(overall.total)} tasks done` },
+    { id: "overdue", label: "Overdue", value: n(overdue), hint: "Open tasks past their due date" },
+    { id: "due-this-week", label: "Due This Week", value: n(dueSoon), hint: "Open tasks due within seven days, including today" },
   ];
   const weekStats = [
-    { id: "created-this-week", label: "Created", value: thisWeek.created, hint: "New tasks, last seven days" },
-    { id: "completed-this-week", label: "Completed", value: thisWeek.completed, hint: "Moved to Done, last seven days" },
+    { id: "created-this-week", label: "Created", value: n(thisWeek.created), hint: "New tasks, last seven days" },
+    { id: "completed-this-week", label: "Completed", value: n(thisWeek.completed), hint: "Moved to Done, last seven days" },
   ];
 
   return (
@@ -123,6 +128,7 @@ export default async function DashboardPage() {
             projects={recentProjects}
             progress={summarizeProjectStatusCounts(projectCounts)}
             linkCustomers={canSeeCustomers(workspace.role)}
+            locale={locale}
           />
         )}
       </section>

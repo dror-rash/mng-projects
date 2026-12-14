@@ -1,3 +1,5 @@
+import type { Locale } from "@repo/i18n";
+
 import { cleanText } from "@/features/forms/clean-text";
 import { parseFieldType } from "@/features/reading-forms/field-type";
 import { formatDueDate, parseDueDate } from "@/features/tasks/due-dates";
@@ -88,14 +90,14 @@ export function isFilledIn(value: unknown): boolean {
 }
 
 /** How a stored value shows on a reading: "230 V", "Yes", "Nov 2, 2026", or "Not filled in". */
-export function readingValueText(field: ReadingField, value: unknown): string {
+export function readingValueText(field: ReadingField, value: unknown, locale: Locale): string {
   if (!isFilledIn(value)) return NOT_FILLED_IN;
   const type = parseFieldType(field.type);
   if (type === "number" && typeof value === "number") return field.unit ? `${value} ${field.unit}` : String(value);
   if (type === "yes_no" && typeof value === "boolean") return YES_NO.find((option) => option.stored === value)!.label;
   if (type === "date" && typeof value === "string") {
     const day = parseDueDate(value);
-    if (day.ok && day.value) return formatDueDate(day.value);
+    if (day.ok && day.value) return formatDueDate(day.value, locale);
   }
   return String(value);
 }

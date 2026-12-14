@@ -11,7 +11,7 @@ const meta = {
   title: "Dashboard/ReadingsSection",
   component: ReadingsSection,
   parameters: { layout: "padded" },
-  args: { projectId: "p1", readings, showVisitDates: true },
+  args: { projectId: "p1", readings, showVisitDates: true, locale: "en" },
 } satisfies Meta<typeof ReadingsSection>;
 
 export default meta;

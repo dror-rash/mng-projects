@@ -1,3 +1,4 @@
+import type { Locale } from "@repo/i18n";
 import { getTranslations } from "next-intl/server";
 
 import { formatDueDate } from "@/features/tasks/due-dates";
@@ -9,10 +10,10 @@ import { checklistFor, whoseMove, whoseMoveLabelKey } from "./stage-checklist";
 
 /**
  * The "Next step" card's text in the request's language (ADR-0011, task 120): the current stage's items with
- * their party and who ticked them, whose move it is and "N of M done", and "Move to <next stage>" (task 121; none
+ * their party and who ticked them (the day in `locale`), whose move it is and "N of M done", and "Move to <next stage>" (task 121; none
  * at Closed). `ticks` are the project's, every stage's.
  */
-export async function nextStep(stage: string, ticks: ChecklistTick[]) {
+export async function nextStep(stage: string, ticks: ChecklistTick[], locale: Locale) {
   const t = await getTranslations("stageChecklist");
   const stages = await getTranslations("projectStage");
   const next = nextStage(stage);
@@ -26,7 +27,7 @@ export async function nextStep(stage: string, ticks: ChecklistTick[]) {
       done: Boolean(tick),
       tickedBy: tick?.tickedByName ?? null,
       tickedOn: tick?.tickedOn ?? null,
-      tickedOnText: tick ? formatDueDate(tick.tickedOn) : null,
+      tickedOnText: tick ? formatDueDate(tick.tickedOn, locale) : null,
     };
   });
   const move = whoseMove(stage, ticks.map((tick) => tick.item));

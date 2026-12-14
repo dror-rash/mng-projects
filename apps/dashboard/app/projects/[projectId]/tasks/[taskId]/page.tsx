@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
 import { recordWorkspace } from "@/features/layout/record-workspace";
 import { listCustomerNames } from "@/features/organizations/customer-names";
@@ -31,10 +32,11 @@ export default async function TaskPage({ params }: { params: Promise<{ projectId
 
   // A partner's project offers only the partner's customers (rule 7a) and assignees (rule 7). The task's
   // customer is a link only for those who can open customer pages; partners see its name only.
-  const [customers, members, customerPage] = await Promise.all([
+  const [customers, members, customerPage, locale] = await Promise.all([
     listCustomerNames(session.user.id, project.workspaceId, project.partnerId),
     listAssigneeOptions(session.user.id, project),
     task.organizationId && task.customerName ? getOrganizationForUser(session.user.id, task.organizationId, "customer") : null,
+    pageLocale(),
   ]);
   const status = TASK_STATUSES.find((s) => s.status === (parseTaskStatus(task.status) ?? "todo"))!;
   // Only the fields the edit form uses cross to the client. A customer that isn't one of the choices (a
@@ -72,7 +74,7 @@ export default async function TaskPage({ params }: { params: Promise<{ projectId
           <span>{task.assigneeName ? `Assigned to ${task.assigneeName}` : "Unassigned"}</span>
           {task.dueDate ? (
             <span>
-              Due <time dateTime={task.dueDate}>{formatDueDate(task.dueDate)}</time>{" "}
+              Due <time dateTime={task.dueDate}>{formatDueDate(task.dueDate, locale)}</time>{" "}
               {dueState(task.dueDate, task.status, todayUtc()) === "overdue" && (
                 <span className="ml-2 font-medium text-destructive">Overdue</span>
               )}

@@ -1,3 +1,4 @@
+import { formatDay, type Locale } from "@repo/i18n";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@repo/ui/card";
 import { Meter } from "@repo/ui/meter";
 import Link from "next/link";
@@ -20,6 +21,7 @@ export function ProjectList({
   progress,
   showCustomer = true,
   linkCustomers = true,
+  locale,
 }: {
   projects: Project[];
   progress: Map<string, TaskSummary>;
@@ -27,6 +29,8 @@ export function ProjectList({
   showCustomer?: boolean;
   /** Off for a partner's users, who see customer names but no customer pages. */
   linkCustomers?: boolean;
+  /** The page's language, for the start date (UTC). */
+  locale: Locale;
 }) {
   return (
     <ul className="grid gap-4 md:grid-cols-2">
@@ -58,7 +62,7 @@ export function ProjectList({
               <CardContent className="space-y-2">
                 <Meter label={`${project.name} progress`} value={summary.completionRate} />
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>Started {new Date(project.createdAt).toLocaleDateString()}</span>
+                  <span>Started {formatDay(project.createdAt, locale)}</span>
                   <span className="font-medium text-foreground">
                     {summary.total === 0 ? "No tasks yet" : `${summary.done} of ${summary.total} ${summary.total === 1 ? "task" : "tasks"} done`}
                   </span>

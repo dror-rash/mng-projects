@@ -13,7 +13,7 @@ afterEach(cleanup);
 
 describe("ReadingsSection", () => {
   it("lists readings in the order given, each a link to its page, with the visit's day and who filled it", () => {
-    render(<ReadingsSection projectId="p1" readings={readings} showVisitDates />);
+    render(<ReadingsSection projectId="p1" readings={readings} showVisitDates locale="en" />);
 
     const region = screen.getByRole("region", { name: "Readings" });
     const items = within(region).getAllByRole("listitem");
@@ -25,22 +25,22 @@ describe("ReadingsSection", () => {
   });
 
   it("leaves out the visit's day on the visit's own page", () => {
-    render(<ReadingsSection projectId="p1" readings={readings} showVisitDates={false} />);
+    render(<ReadingsSection projectId="p1" readings={readings} showVisitDates={false} locale="en" />);
     expect(screen.getByRole("region", { name: "Readings" }).textContent).not.toContain("Nov 3, 2026");
   });
 
   it("says when there are none", () => {
-    render(<ReadingsSection projectId="p1" readings={[]} showVisitDates />);
+    render(<ReadingsSection projectId="p1" readings={[]} showVisitDates locale="en" />);
     const region = screen.getByRole("region", { name: "Readings" });
     expect(region.textContent).toContain("No readings yet.");
     expect(within(region).queryAllByRole("listitem")).toHaveLength(0);
   });
 
   it("offers Add a reading only with its address", () => {
-    render(<ReadingsSection projectId="p1" readings={[]} showVisitDates={false} addHref="/projects/p1/visits/v1/readings/new" />);
+    render(<ReadingsSection projectId="p1" readings={[]} showVisitDates={false} addHref="/projects/p1/visits/v1/readings/new" locale="en" />);
     expect(screen.getByRole("link", { name: "Add a reading" }).getAttribute("href")).toBe("/projects/p1/visits/v1/readings/new");
     cleanup();
-    render(<ReadingsSection projectId="p1" readings={[]} showVisitDates={false} />);
+    render(<ReadingsSection projectId="p1" readings={[]} showVisitDates={false} locale="en" />);
     expect(screen.queryByRole("link", { name: "Add a reading" })).toBeNull();
   });
 });

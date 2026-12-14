@@ -2,6 +2,7 @@ import { Badge } from "@repo/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import Link from "next/link";
 
+import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
 import { dueState, formatDueDate, todayUtc } from "@/features/tasks/due-dates";
 import { byDueThenPriority } from "@/features/tasks/my-tasks";
@@ -16,6 +17,7 @@ export default async function MyTasksPage() {
   const { session, workspace } = await requireWorkspace("/my-tasks");
   const tasks = (await listMyOpenTasks(session.user.id)).sort(byDueThenPriority);
   const today = todayUtc();
+  const locale = await pageLocale();
 
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} workspaceName={workspace.name} className="max-w-4xl space-y-6 p-6">
@@ -48,7 +50,7 @@ export default async function MyTasksPage() {
                       <span>{priorityLabel(t.priority)} priority</span>
                       {t.dueDate && (
                         <span>
-                          Due <time dateTime={t.dueDate}>{formatDueDate(t.dueDate, "short", today)}</time>{" "}
+                          Due <time dateTime={t.dueDate}>{formatDueDate(t.dueDate, locale, "short", today)}</time>{" "}
                           {dueState(t.dueDate, t.status, today) === "overdue" && (
                             <span className="font-medium text-destructive">Overdue</span>
                           )}

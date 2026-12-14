@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { canChange } from "@/features/access/scope";
+import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
 import { recordWorkspace } from "@/features/layout/record-workspace";
 import { ContactForm } from "@/features/organizations/contacts/contact-form";
@@ -45,11 +46,12 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
   }
   // Starting a project here: whoever may create projects, at one of their site choices (a partner: their customers').
   const partnerId = workspace.role === "partner" ? workspace.partnerId : null;
-  const [contacts, projects, projectCounts, canStart] = await Promise.all([
+  const [contacts, projects, projectCounts, canStart, locale] = await Promise.all([
     listSiteContacts(session.user.id, site.id),
     listSiteProjects(session.user.id, site.id),
     countTasksByProjectAndStatus(session.user.id, site.workspaceId),
     canChange(workspace.role) ? canStartProjectAt(session.user.id, workspace.id, partnerId, site.id) : false,
+    pageLocale(),
   ]);
   const maps = mapsLink(site);
 
@@ -133,6 +135,7 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
         projects={projects}
         progress={summarizeProjectStatusCounts(projectCounts)}
         canStart={canStart}
+        locale={locale}
       />
 
       <SiteContactsSection

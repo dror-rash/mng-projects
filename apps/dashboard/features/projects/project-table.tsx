@@ -1,3 +1,4 @@
+import { formatDay, type Locale } from "@repo/i18n";
 import { Badge } from "@repo/ui/badge";
 import { Meter } from "@repo/ui/meter";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, TableSortIndicator } from "@repo/ui/table";
@@ -30,6 +31,7 @@ export function ProjectTable({
   sort,
   sortHref,
   linkCustomers = true,
+  locale,
 }: {
   projects: Project[];
   progress: Map<string, TaskSummary>;
@@ -38,6 +40,8 @@ export function ProjectTable({
   sortHref: (sort: ProjectSort) => string;
   /** Off for a partner's users, who see customer names but no customer pages. */
   linkCustomers?: boolean;
+  /** The page's language, for the start date (UTC). */
+  locale: Locale;
 }) {
   return (
     <Table>
@@ -101,7 +105,7 @@ export function ProjectTable({
                 )}
               </TableCell>
               <TableCell className="whitespace-nowrap text-muted-foreground">
-                {new Date(project.createdAt).toLocaleDateString()}
+                {formatDay(project.createdAt, locale)}
               </TableCell>
             </TableRow>
           );

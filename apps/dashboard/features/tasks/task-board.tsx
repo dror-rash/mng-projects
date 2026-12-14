@@ -15,6 +15,7 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
+import type { Locale } from "@repo/i18n";
 import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import { cn } from "@repo/ui/lib/utils";
@@ -43,6 +44,8 @@ type TaskBoardProps = {
   /** In the order each column lists them (most urgent first). */
   tasks: BoardTask[];
   today: string;
+  /** The page's language, for the due dates. */
+  locale: Locale;
   /** Saves a task's status: `projectId`, `taskId`, `status`. Also the "Move to" forms' action, so they work without JavaScript. */
   moveAction: TaskAction;
   /** Without it, no Delete task (workers move and edit tasks but don't delete them, task 056). */
@@ -108,7 +111,7 @@ function useInteractive() {
 }
 
 /** The project board: drag a card to another column, or use its "Move to" buttons. */
-export function TaskBoard({ projectId, tasks, today, moveAction, deleteAction, readOnly = false }: TaskBoardProps) {
+export function TaskBoard({ projectId, tasks, today, locale, moveAction, deleteAction, readOnly = false }: TaskBoardProps) {
   const [shownTasks, showMove] = useOptimistic(tasks, (current, move: { taskId: string; status: TaskStatus }) =>
     current.map((t) => (t.id === move.taskId ? { ...t, status: move.status } : t)),
   );
@@ -169,6 +172,7 @@ export function TaskBoard({ projectId, tasks, today, moveAction, deleteAction, r
                     status={column.status}
                     projectId={projectId}
                     today={today}
+                    locale={locale}
                     draggable={interactive && !readOnly}
                     readOnly={readOnly}
                     moveAction={moveAction}
@@ -206,13 +210,14 @@ type BoardCardProps = {
   status: TaskStatus;
   projectId: string;
   today: string;
+  locale: Locale;
   draggable: boolean;
   readOnly: boolean;
   moveAction: TaskAction;
   deleteAction?: TaskAction;
 };
 
-function BoardCard({ task, status, projectId, today, draggable, readOnly, moveAction, deleteAction }: BoardCardProps) {
+function BoardCard({ task, status, projectId, today, locale, draggable, readOnly, moveAction, deleteAction }: BoardCardProps) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, isDragging } = useDraggable({
     id: task.id,
     data: { title: task.title, status } satisfies DragData,
@@ -250,7 +255,7 @@ function BoardCard({ task, status, projectId, today, draggable, readOnly, moveAc
           )}
           {task.dueDate && (
             <p className="text-xs text-muted-foreground">
-              Due <time dateTime={task.dueDate}>{formatDueDate(task.dueDate, "short", today)}</time>{" "}
+              Due <time dateTime={task.dueDate}>{formatDueDate(task.dueDate, locale, "short", today)}</time>{" "}
               {dueState(task.dueDate, task.status, today) === "overdue" && (
                 <span className="ml-2 font-medium text-destructive">Overdue</span>
               )}
