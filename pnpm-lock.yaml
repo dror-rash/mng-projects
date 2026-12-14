@@ -275,6 +275,9 @@ importers:
       '@repo/i18n':
         specifier: workspace:*
         version: link:../i18n
+      '@repo/log':
+        specifier: workspace:*
+        version: link:../log
       '@repo/ui':
         specifier: workspace:*
         version: link:../ui
