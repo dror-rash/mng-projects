@@ -1,6 +1,6 @@
 # Task 096: Right-to-left layout: the Hebrew font, typed text in its own direction, the board and charts from the right
 
-- **Status:** in-progress
+- **Status:** in-review
 - **Type:** feature
 - **Milestone:** M14 Hebrew and English
 - **Epic:** none
@@ -71,6 +71,7 @@ None. Answered by the owner on 2026-12-14:
 - 2026-12-14 – Red (spec-writer): `@wip` off both scenarios; steps for the font, the board, the charts and the note; RTL tests in `task-board.test.tsx` and `sidebar-menu.test.tsx`; RTL stories for `Meter`, `StackedBar` and the task board. Red on the font and the note; with the font step bypassed, the rest of the mirrors scenario (360 px, board, menu, charts) already passes, so those steps guard.
 - 2026-12-14 – Green (implementer): side menu workspace name and email `dir="auto"`; board arrow keys by reading direction (`board-keys.ts`, Node unit test red first); `dir="auto"` / `<bdi>` sweep of typed text (dashboard pages and components, `ContactRow`); Heebo via `next/font/google` in both root layouts with `--font-hebrew` in the `font-sans` stack. No `next.config.*` change, no new package. Both `@task:096` scenarios pass; production builds serve the font from `/_next/static/media/` (shell) and `/dashboard/_next/static/media/` (dashboard).
 - 2026-12-14 – Fix round 1 (implementer): `dir="auto"` on visit notes, crew names, task description, site access notes, addresses, form description, visit names and typed reading labels and choices; `<bdi>` for names inside sentences; table values wrapped instead of the `<th>`; Heebo `preload: false` (the font step still sees it loaded); board direction selector without the `i` flag; theme.css notes the stack copies Tailwind 4.3.5's default.
+- 2026-12-14 – QA PASS (lane 1): @task:096 2/2; lint, typecheck and node units green; production build serves Heebo from `/_next/static/media` with no Google request (live check on the shell), no preload on English pages. The orchestrator ran the Meter, StackedBar and TaskBoard RightToLeft play functions on the built Storybook: all finished, no axe violations. Full e2e and jsdom tests on CI. In review.
 
 ## Parking lot
 - Hebrew calendar dates alongside Gregorian ones.

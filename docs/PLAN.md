@@ -250,3 +250,4 @@ Owner decisions (2026-11-11):
 - 2026-12-14 – Task 135 in review (lane 1): `repo/logical-css` lint rule, the 8-place sweep, Storybook direction and language toolbar.
 - 2026-12-14 – Task 135 done (PR #166). Task 136 in review (lane 2): `@repo/i18n` date and number formatters; every date in the dashboard follows the page's language.
 - 2026-12-14 – Task 136 done (PR #167). Task 096 started (lane 1).
+- 2026-12-14 – Task 096 in review (lane 1): Heebo for Hebrew (self-hosted), typed text in its own direction, the board's arrow keys follow the reading direction.
