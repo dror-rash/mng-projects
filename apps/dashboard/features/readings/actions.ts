@@ -1,6 +1,7 @@
 "use server";
 
 import { getDb, schema, withAccess } from "@repo/db";
+import { log } from "@repo/log/server";
 import { revalidatePath } from "next/cache";
 
 import { requireActionSession } from "@/features/auth/require-session";
@@ -60,10 +61,22 @@ export async function createReadingAction(_prev: FormState, formData: FormData):
       // same form was sent twice at once, and the other send recorded it.)
       throw new Error("Not found");
     }
-    return done;
+    return { ...done, created: inserted.length > 0 ? { workspaceId: project.workspaceId, versionId: version.versionId } : null };
   });
   if (!("readingId" in result)) {
     return result;
+  }
+  // Only the send that recorded it: one sent again records nothing new.
+  if ("created" in result && result.created) {
+    log.info("Reading created", {
+      event: "reading.created",
+      feature: "readings",
+      reading_id: result.readingId,
+      visit_id: result.visitId,
+      project_id: result.projectId,
+      workspace_id: result.created.workspaceId,
+      form_version_id: result.created.versionId,
+    });
   }
   revalidatePath(`/projects/${result.projectId}`, "layout");
   return redirectFromAction(`/projects/${result.projectId}/visits/${result.visitId}/readings/${result.readingId}`);
