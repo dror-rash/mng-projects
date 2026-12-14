@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq, getDb, isNull, schema, withAccess } from "@repo/db";
+import { log } from "@repo/log/server";
 import { revalidatePath } from "next/cache";
 
 import { requireSiteChange } from "@/features/access/require-change";
@@ -28,6 +29,11 @@ async function requireSite(userId: string, formData: FormData) {
   return site;
 }
 
+/** The business event of a saved site change: the site's ids, never its name, address or contacts. */
+function logSiteEvent(message: string, event: string, site: { id: string; organizationId: string; workspaceId: string }) {
+  log.info(message, { event, feature: "sites", site_id: site.id, customer_id: site.organizationId, workspace_id: site.workspaceId });
+}
+
 /** Sites show on their page and on their customer's (and its parent's) page. */
 function revalidateSite(siteId: string) {
   revalidatePath(`/sites/${siteId}`);
@@ -46,11 +52,12 @@ export async function createSiteAction(_prev: FormState, formData: FormData): Pr
     await getDb()
       .insert(schema.site)
       .values({ id, workspaceId: customer.workspaceId, organizationId: customer.id, createdBy: session.user.id, ...input.value });
-    return { id };
+    return { id, organizationId: customer.id, workspaceId: customer.workspaceId };
   });
   if (!("id" in result)) {
     return result;
   }
+  logSiteEvent("Site created", "site.created", result);
   revalidateSite(result.id);
   return redirectFromAction(`/sites/${result.id}`);
 }
@@ -67,11 +74,12 @@ export async function updateSiteAction(_prev: FormState, formData: FormData): Pr
       .update(schema.site)
       .set({ ...input.value, updatedAt: new Date() })
       .where(eq(schema.site.id, site.id));
-    return { id: site.id };
+    return site;
   });
   if (!("id" in result)) {
     return result;
   }
+  logSiteEvent("Site updated", "site.updated", result);
   revalidateSite(result.id);
   return redirectFromAction(`/sites/${result.id}`);
 }
@@ -95,6 +103,7 @@ export async function deleteSiteAction(formData: FormData) {
       .where(eq(schema.site.id, found.id));
     return found;
   });
+  logSiteEvent("Site deleted", "site.deleted", site);
   revalidateSite(site.id);
   return redirectFromAction(`/customers/${site.organizationId}`);
 }
@@ -117,12 +126,13 @@ export async function addSiteContactAction(_prev: FormState, formData: FormData)
       return invalid(input.error, formData, input.field);
     }
     await getDb().insert(schema.siteContact).values({ id: crypto.randomUUID(), siteId: site.id, ...input.value });
-    return { siteId: site.id };
+    return { site };
   });
-  if (!("siteId" in result)) {
+  if (!("site" in result)) {
     return result;
   }
-  revalidateSite(result.siteId);
+  logSiteEvent("Site contact created", "site.contact.created", result.site);
+  revalidateSite(result.site.id);
   return {};
 }
 
@@ -142,25 +152,27 @@ export async function updateSiteContactAction(_prev: FormState, formData: FormDa
     if (updated.length === 0) {
       return invalid("This contact no longer exists", formData);
     }
-    return { siteId: site.id };
+    return { site };
   });
-  if (!("siteId" in result)) {
+  if (!("site" in result)) {
     return result;
   }
-  revalidateSite(result.siteId);
-  return redirectFromAction(`/sites/${result.siteId}`);
+  logSiteEvent("Site contact updated", "site.contact.updated", result.site);
+  revalidateSite(result.site.id);
+  return redirectFromAction(`/sites/${result.site.id}`);
 }
 
 /** Soft delete: an admin restores the contact from the Deleted page. */
 export async function removeSiteContactAction(formData: FormData) {
   const session = await requireActionSession();
-  const siteId = await withAccess(session.user.id, async () => {
-    const site = await requireSite(session.user.id, formData);
+  const site = await withAccess(session.user.id, async () => {
+    const found = await requireSite(session.user.id, formData);
     await getDb()
       .update(schema.siteContact)
       .set({ deletedAt: new Date(), deletedBy: session.user.id })
-      .where(contactOf(formData, site.id));
-    return site.id;
+      .where(contactOf(formData, found.id));
+    return found;
   });
-  revalidateSite(siteId);
+  logSiteEvent("Site contact deleted", "site.contact.deleted", site);
+  revalidateSite(site.id);
 }
