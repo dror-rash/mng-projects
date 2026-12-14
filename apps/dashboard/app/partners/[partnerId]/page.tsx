@@ -26,7 +26,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ partne
       <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
         <Link href="/partners" className="hover:underline">Partners</Link>
       </nav>
-      <h1 className="text-2xl font-bold tracking-tight">{partner.name}</h1>
+      <h1 dir="auto" className="text-2xl font-bold tracking-tight">{partner.name}</h1>
 
       <section aria-labelledby="customers-heading">
         <Card>
@@ -40,7 +40,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ partne
               <ul className="divide-y">
                 {partner.customers.map((customer) => (
                   <li key={customer.id} className="flex items-center justify-between gap-3 py-2 text-sm first:pt-0">
-                    <Link href={`/customers/${customer.id}`} className="font-medium hover:underline">
+                    <Link href={`/customers/${customer.id}`} dir="auto" className="font-medium hover:underline">
                       {customer.label}
                     </Link>
                     {partner.canChange && <UnassignCustomerForm partnerId={partner.id} customer={customer} />}
@@ -70,8 +70,8 @@ export default async function PartnerPage({ params }: { params: Promise<{ partne
               <ul className="divide-y">
                 {partner.users.map((user) => (
                   <li key={user.userId} className="py-2 text-sm first:pt-0">
-                    <div className="font-medium">{user.name}</div>
-                    <div className="text-muted-foreground">{user.email}</div>
+                    <div dir="auto" className="font-medium">{user.name}</div>
+                    <div dir="auto" className="text-muted-foreground">{user.email}</div>
                   </li>
                 ))}
               </ul>

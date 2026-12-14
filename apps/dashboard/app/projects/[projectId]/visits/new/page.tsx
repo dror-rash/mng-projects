@@ -29,7 +29,7 @@ export default async function NewVisitPage({ params }: { params: Promise<{ proje
           <CardTitle>
             <h1>Record a visit</h1>
           </CardTitle>
-          <p className="text-sm text-muted-foreground">{project.name}</p>
+          <p dir="auto" className="text-sm text-muted-foreground">{project.name}</p>
         </CardHeader>
         <CardContent>
           <VisitForm

@@ -40,8 +40,8 @@ export function NotesSection({
                     <time dateTime={note.createdAt.toISOString()} className="text-xs text-muted-foreground">
                       {formatDateTime(note.createdAt, locale)} UTC
                     </time>
-                    {note.authorName && <span className="text-xs text-muted-foreground"> · by {note.authorName}</span>}
-                    <p className="whitespace-pre-wrap text-sm">{note.body}</p>
+                    {note.authorName && <span className="text-xs text-muted-foreground"> · by <bdi>{note.authorName}</bdi></span>}
+                    <p dir="auto" className="whitespace-pre-wrap text-sm">{note.body}</p>
                   </div>
                   {!readOnly && (
                     <form action={deleteNoteAction}>

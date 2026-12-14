@@ -69,27 +69,27 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
       <section className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight">{project.name}</h1>
+            <h1 dir="auto" className="text-2xl font-bold tracking-tight">{project.name}</h1>
             {canceled && <Badge variant="outline">{projectLifecycleLabel(project.lifecycle)}</Badge>}
           </div>
-          {project.description && <p className="text-muted-foreground">{project.description}</p>}
+          {project.description && <p dir="auto" className="text-muted-foreground">{project.description}</p>}
           {/* Every project has a customer (task 071); its name shows to whoever may see it. */}
           {project.customerName && (
             <p className="text-sm text-muted-foreground">
               Customer:{" "}
               {customerPage ? (
-                <Link href={`/customers/${customerPage.id}`} className="font-medium text-foreground hover:underline">
+                <Link href={`/customers/${customerPage.id}`} dir="auto" className="font-medium text-foreground hover:underline">
                   {project.customerName}
                 </Link>
               ) : (
-                <span className="font-medium text-foreground">{project.customerName}</span>
+                <span dir="auto" className="font-medium text-foreground">{project.customerName}</span>
               )}
             </p>
           )}
           {copiedFrom && (
             <p className="text-sm text-muted-foreground">
               Copied from{" "}
-              <Link href={`/projects/${copiedFrom.id}`} className="font-medium text-foreground hover:underline">
+              <Link href={`/projects/${copiedFrom.id}`} dir="auto" className="font-medium text-foreground hover:underline">
                 {copiedFrom.name}
               </Link>
             </p>

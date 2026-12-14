@@ -65,11 +65,11 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
 
       <section className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold tracking-tight">{customer.name}</h1>
+          <h1 dir="auto" className="text-2xl font-bold tracking-tight">{customer.name}</h1>
           {customer.parentId && customer.parentName && (
             <p className="text-sm text-muted-foreground">
               Part of{" "}
-              <Link href={`/customers/${customer.parentId}`} className="font-medium text-foreground hover:underline">
+              <Link href={`/customers/${customer.parentId}`} dir="auto" className="font-medium text-foreground hover:underline">
                 {customer.parentName}
               </Link>
             </p>
@@ -77,7 +77,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
           <div className="flex flex-wrap items-center gap-2">
             <Badge>{organizationStatusLabel(customer.status)}</Badge>
             {customer.tags.map((t) => (
-              <Badge key={t} variant="outline">{t}</Badge>
+              <Badge key={t} variant="outline" dir="auto">{t}</Badge>
             ))}
           </div>
         </div>
@@ -100,7 +100,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
         <CardContent>
           <dl className="grid gap-4 sm:grid-cols-2">
             <Detail label="Email">
-              {customer.email ? <a href={`mailto:${customer.email}`} className="hover:underline">{customer.email}</a> : missing}
+              {customer.email ? <a href={`mailto:${customer.email}`} dir="auto" className="hover:underline">{customer.email}</a> : missing}
             </Detail>
             <Detail label="Phone">
               {customer.phone ? <a href={`tel:${customer.phone.replace(/[^\d+]/g, "")}`} className="hover:underline">{customer.phone}</a> : missing}
@@ -173,11 +173,11 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
               <ul className="divide-y">
                 {openTasks.map((t) => (
                   <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
-                    <Link href={`/projects/${t.projectId}/tasks/${t.id}`} className="text-sm font-medium hover:underline">
+                    <Link href={`/projects/${t.projectId}/tasks/${t.id}`} dir="auto" className="text-sm font-medium hover:underline">
                       {t.title}
                     </Link>
                     <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                      {t.projectName}
+                      <bdi>{t.projectName}</bdi>
                       <Badge variant="outline">
                         {TASK_STATUSES.find((s) => s.status === t.status)?.label ?? "To do"}
                       </Badge>

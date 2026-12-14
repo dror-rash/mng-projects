@@ -52,12 +52,12 @@ export default async function DeletedPage() {
           <TableBody>
             {items.map((item) => (
               <TableRow key={`${item.kind}:${item.id}`}>
-                <TableHead scope="row" className="font-medium">{item.name}</TableHead>
+                <TableHead scope="row" dir="auto" className="font-medium">{item.name}</TableHead>
                 <TableCell>{deletedKindLabel(item.kind)}</TableCell>
                 <TableCell className="text-muted-foreground">{item.where ?? "—"}</TableCell>
                 <TableCell className="text-muted-foreground">
                   <time dateTime={item.deletedAt.toISOString()}>{formatDateTime(item.deletedAt, locale)} UTC</time>
-                  {item.deletedByName && <span> · by {item.deletedByName}</span>}
+                  {item.deletedByName && <span> · by <bdi>{item.deletedByName}</bdi></span>}
                 </TableCell>
                 {restore && (
                   <TableCell className="text-end">

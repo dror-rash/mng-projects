@@ -48,10 +48,10 @@ export function ReportsSection({
               {reports.map((report) => (
                 <li key={report.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                   <div className="space-y-0.5">
-                    <a href={`/dashboard/attachments/${report.id}`} className="font-medium hover:underline">{report.fileName}</a>
+                    <a href={`/dashboard/attachments/${report.id}`} dir="auto" className="font-medium hover:underline">{report.fileName}</a>
                     <div className="text-xs text-muted-foreground">
                       {formatSize(report.sizeBytes)}
-                      {report.uploaderName && <> · {report.uploaderName}</>}
+                      {report.uploaderName && <> · <bdi>{report.uploaderName}</bdi></>}
                       {" · "}
                       <time dateTime={report.uploadedAt.toISOString()}>{formatDay(report.uploadedAt, locale)}</time>
                     </div>

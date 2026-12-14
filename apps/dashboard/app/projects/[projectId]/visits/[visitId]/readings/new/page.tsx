@@ -47,15 +47,15 @@ export default async function NewReadingPage({ params, searchParams }: { params:
             <h1>Add a reading</h1>
           </CardTitle>
           <p className="text-sm text-muted-foreground">
-            {project.name} · Visit on <time dateTime={visit.visitedOn}>{formatDueDate(visit.visitedOn, locale)}</time>
+            <bdi>{project.name}</bdi> · Visit on <time dateTime={visit.visitedOn}>{formatDueDate(visit.visitedOn, locale)}</time>
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
           {chosen ? (
             <>
               <div className="space-y-1">
-                <h2 className="text-lg font-semibold">{chosen.name}</h2>
-                {chosen.description && <p className="text-sm text-muted-foreground">{chosen.description}</p>}
+                <h2 dir="auto" className="text-lg font-semibold">{chosen.name}</h2>
+                {chosen.description && <p dir="auto" className="text-sm text-muted-foreground">{chosen.description}</p>}
               </div>
               <ReadingForm
                 action={createReadingAction}
@@ -74,10 +74,10 @@ export default async function NewReadingPage({ params, searchParams }: { params:
                 <ul className="divide-y text-sm">
                   {forms.map((form) => (
                     <li key={form.id} className="space-y-1 py-2 first:pt-0">
-                      <Link href={`${path}?form=${encodeURIComponent(form.id)}`} className="font-medium hover:underline">
+                      <Link href={`${path}?form=${encodeURIComponent(form.id)}`} dir="auto" className="font-medium hover:underline">
                         {form.name}
                       </Link>
-                      {form.description && <p className="text-muted-foreground">{form.description}</p>}
+                      {form.description && <p dir="auto" className="text-muted-foreground">{form.description}</p>}
                     </li>
                   ))}
                 </ul>

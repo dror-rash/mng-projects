@@ -87,16 +87,16 @@ export function StageBoard({
 function BoardCard({ card, linkCustomers, longWaitText }: { card: StageBoardCard; linkCustomers: boolean; longWaitText: string }) {
   return (
     <Card className="flex flex-col gap-2 p-3 text-sm">
-      <Link href={`/projects/${card.id}`} className="font-medium hover:underline">
+      <Link href={`/projects/${card.id}`} dir="auto" className="font-medium hover:underline">
         {card.name}
       </Link>
       {card.customerName &&
         (linkCustomers ? (
-          <Link href={`/customers/${card.organizationId}`} className="text-xs text-muted-foreground hover:underline">
+          <Link href={`/customers/${card.organizationId}`} dir="auto" className="text-xs text-muted-foreground hover:underline">
             {card.customerName}
           </Link>
         ) : (
-          <span className="text-xs text-muted-foreground">{card.customerName}</span>
+          <span dir="auto" className="text-xs text-muted-foreground">{card.customerName}</span>
         ))}
       <div className="flex flex-wrap items-center justify-between gap-2">
         {card.move ? <WhoseMoveBadge move={card.move} label={card.moveLabel} /> : <Badge variant="outline">{card.moveLabel}</Badge>}

@@ -65,17 +65,17 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
 
       <section className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight">{site.name}</h1>
+          <h1 dir="auto" className="text-2xl font-bold tracking-tight">{site.name}</h1>
           {/* Partners see the site of their project (task 055), and its customer's name only. */}
           {site.customerName && (
             <p className="text-sm text-muted-foreground">
               Site of{" "}
               {site.canSeeCustomer ? (
-                <Link href={`/customers/${site.organizationId}`} className="font-medium text-foreground hover:underline">
+                <Link href={`/customers/${site.organizationId}`} dir="auto" className="font-medium text-foreground hover:underline">
                   {site.customerName}
                 </Link>
               ) : (
-                <span className="font-medium text-foreground">{site.customerName}</span>
+                <span dir="auto" className="font-medium text-foreground">{site.customerName}</span>
               )}
             </p>
           )}

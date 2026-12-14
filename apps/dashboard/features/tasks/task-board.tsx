@@ -237,7 +237,7 @@ function BoardCard({ task, status, projectId, today, locale, draggable, readOnly
         <CardHeader className="pb-2">
           <div className="flex items-start justify-between gap-2">
             <CardTitle className="text-sm font-medium">
-              <Link href={`/projects/${projectId}/tasks/${task.id}`} className="hover:underline">
+              <Link href={`/projects/${projectId}/tasks/${task.id}`} dir="auto" className="hover:underline">
                 {task.title}
               </Link>
             </CardTitle>
@@ -265,8 +265,8 @@ function BoardCard({ task, status, projectId, today, locale, draggable, readOnly
               )}
             </p>
           )}
-          {task.assigneeName && <p className="text-xs text-muted-foreground">Assigned to {task.assigneeName}</p>}
-          {task.customerName && <p className="text-xs text-muted-foreground">For {task.customerName}</p>}
+          {task.assigneeName && <p className="text-xs text-muted-foreground">Assigned to <bdi>{task.assigneeName}</bdi></p>}
+          {task.customerName && <p className="text-xs text-muted-foreground">For <bdi>{task.customerName}</bdi></p>}
         </CardHeader>
         {!readOnly && (
           <CardContent className="flex flex-wrap gap-1">

@@ -35,7 +35,7 @@ export default async function WorkspacesPage() {
                 return (
                   <li key={m.workspaceId} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0">
                     <div className="flex flex-wrap items-center gap-2 text-sm">
-                      <span className="font-medium">{m.name}</span>
+                      <span dir="auto" className="font-medium">{m.name}</span>
                       <span id={detailsId} className="text-muted-foreground">
                         {workspaceDetails({ role: m.role, memberCount: counts.get(m.workspaceId) ?? 1 })}
                       </span>

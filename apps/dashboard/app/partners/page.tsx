@@ -53,7 +53,7 @@ export default async function PartnersPage() {
             {partners.map((partner) => (
               <TableRow key={partner.id}>
                 <TableHead scope="row">
-                  <Link href={`/partners/${partner.id}`} className="hover:underline">
+                  <Link href={`/partners/${partner.id}`} dir="auto" className="hover:underline">
                     {partner.name}
                   </Link>
                 </TableHead>

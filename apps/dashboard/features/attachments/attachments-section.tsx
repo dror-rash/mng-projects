@@ -44,7 +44,7 @@ export function AttachmentsSection({
   const files = items.filter((i) => i.kind !== "photo");
   const from = (item: Item) =>
     showVisits && item.visitId && item.visitedOn ? (
-      <Link href={`/projects/${projectId}/visits/${item.visitId}`} className="hover:underline">
+      <Link href={`/projects/${projectId}/visits/${item.visitId}`} dir="auto" className="hover:underline">
         {visitName(item.visitNotes, item.visitedOn, locale)}
       </Link>
     ) : null;
@@ -81,7 +81,7 @@ export function AttachmentsSection({
                       </a>
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 text-xs text-muted-foreground">
-                          <span className="block truncate text-foreground">{photo.fileName}</span>
+                          <span dir="auto" className="block truncate text-foreground">{photo.fileName}</span>
                           {from(photo)}
                         </div>
                         {remove(photo)}
@@ -95,7 +95,7 @@ export function AttachmentsSection({
                   {files.map((file) => (
                     <li key={file.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                       <div className="space-y-0.5">
-                        <a href={`/dashboard/attachments/${file.id}`} className="font-medium hover:underline">{file.fileName}</a>
+                        <a href={`/dashboard/attachments/${file.id}`} dir="auto" className="font-medium hover:underline">{file.fileName}</a>
                         <div className="text-xs text-muted-foreground">
                           {formatSize(file.sizeBytes)}
                           {from(file) && <> · {from(file)}</>}
