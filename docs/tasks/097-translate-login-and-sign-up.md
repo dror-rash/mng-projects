@@ -4,7 +4,7 @@
 - **Milestone:** M14 Hebrew and English
 - **Zone / package:** `apps/shell`, `packages/auth` (`SignOutButton` text only), `packages/ui`, `e2e`
 - **Feature file:** `docs/features/language.feature` (`@task:097`)
-- **Depends on:** tasks 094 and 096
+- **Depends on:** tasks 094, 135 (logical CSS lint rule) and 136 (dates by language); task 096 (font, `dir="auto"`) can run alongside (split 2026-12-14)
 
 ## Why
 The first screens a Hebrew-speaking user meets are the login and sign-up pages.

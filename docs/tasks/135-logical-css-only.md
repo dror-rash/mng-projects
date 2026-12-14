@@ -1,0 +1,55 @@
+# Task 135: Logical CSS only: a lint rule, the sweep, and a Storybook direction toggle
+
+- **Status:** todo
+- **Type:** refactor
+- **Milestone:** M14 Hebrew and English
+- **Epic:** none
+- **Security review:** no (lint config and Storybook config only; no runtime dependency)
+- **Zone / package:** `packages/config` (`eslint.mjs`, a unit test), `packages/ui` (`.storybook/preview.ts`, `table`, `stacked-bar`), `apps/shell`, `apps/dashboard` (8 places in all)
+- **Feature file:** none (no scenario changes; the rule has a unit test)
+- **Depends on:** task 094 (done). Can run alongside task 136. Task 096 and the translation tasks 097–100 start after it.
+
+Split from task 096 on 2026-12-14 (tech lead).
+
+## Why
+Every layout class has to mirror on its own in Hebrew. Task 119's side menu already uses logical classes only; a lint rule keeps every new screen (M14's translations, M15) that way without a reviewer having to spot `ml-2`.
+
+## Scope
+- **Lint rule** in `packages/config/eslint.mjs`, applied by every app and package: a class string (string literals and template literals in JSX `className`, `cn(…)`, `cva(…)`) may not contain the physical Tailwind forms `ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`, `inset-l-`, `inset-r-`, `text-left`, `text-right`, `border-l`, `border-r`, `rounded-l`, `rounded-r`, `rounded-tl`, `rounded-tr`, `rounded-bl`, `rounded-br`, `scroll-ml-`, `scroll-mr-`, `float-left`, `float-right` (with or without a `-` prefix or variant such as `md:`). Allowed after an `rtl:` or `ltr:` variant. The message names the logical form (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`, `border-s`, `border-e`, `rounded-s`, `rounded-e`, …).
+- **Sweep:** the physical classes in the code today (8 places): `apps/shell/app/login/page.tsx` (`ml-1`), `apps/dashboard/app/projects/[projectId]/tasks/[taskId]/page.tsx` and `features/tasks/task-board.tsx` (`ml-2` before "Overdue"), `features/crews/crew-section.stories.tsx` (`ml-2`), `app/deleted/page.tsx` and `features/reading-forms/form-fields-section.tsx` (`text-right` on the actions cell), `packages/ui/src/components/table.tsx` (`text-left` on the header cell) and `packages/ui/src/components/stacked-bar.tsx` (`first:rounded-l last:rounded-r`: in Hebrew the chart's rounded ends are on the wrong side today), plus whatever else the rule finds.
+- **Icons that point:** none do today (the menu's up-down chevron doesn't flip). The convention for new ones is in `docs/ARCHITECTURE.md` (added with this split): an icon that points left or right (chevron, arrow, "back") gets `rtl:-scale-x-100`. The reviewer checks it.
+- **Storybook toolbar:** two globals in `packages/ui/.storybook/preview.ts`: direction (`ltr` / `rtl`) and language (`en` / `he`). A decorator sets `dir` and `lang` on the story's root and on `document.documentElement` (portals such as the `Sheet` render outside the root). Stories that set their own `dir="rtl"` wrapper today (task 119's) may keep it or drop it for the global; either is fine.
+
+## Out of scope
+- The Hebrew font, `dir="auto"`, the board and charts (task 096).
+- Date and number formatting (task 136).
+- Inline `style={{ left: … }}` and CSS files: none exist today outside `packages/ui/src/styles.css`, which has no physical properties; not covered by the rule.
+
+## Acceptance criteria
+- [ ] The rule refuses `ml-2`, `-mr-1`, `md:pl-4`, `left-0`, `text-right`, `border-l` and `rounded-tr-md` in a component, and allows `ms-2`, `start-0`, `text-start`, `rtl:ml-2`, `ltr:left-0`, and words that only contain the letters (`"html-left"` is not a class, but `"overflow-x-auto"` and `"ring-offset-2"` must not trip it) (`packages/config/eslint.test.ts`, Vitest + ESLint `Linter`).
+- [ ] `pnpm lint` passes on the whole repo with the rule on; no `eslint-disable` added for it.
+- [ ] Full unit and e2e suites: same counts before and after, plus the rule's tests.
+- [ ] Storybook has the direction and language toolbar; `build-storybook` builds; QA switches it to RTL and runs axe on every story: 0 violations (count of stories in the PR).
+
+## Security notes
+No data, roles or runtime code paths change. No new dependency: the rule uses ESLint's built-in `no-restricted-syntax` (or a small local rule in `eslint.mjs`), and the test uses the `vitest` version the other packages already use.
+
+## Approach (brief)
+- **Counts first** (the `refactor` pipeline): record `pnpm test` and e2e counts on `main`.
+- **Rule test first:** `eslint.test.ts` lints small snippets with the exported config; it fails until the rule exists. Prefer `no-restricted-syntax` with selectors on `JSXAttribute[name.name="className"] Literal` / `TemplateElement` and on `cn`/`cva` call arguments, and one regex anchored to class boundaries (start, whitespace or `:`), so `ring-offset-2` or `max-w-prose` don't match. Export the regex too, so the test covers it directly.
+- **Then** turn the rule on and fix what it finds (one commit), then the Storybook decorator (one commit).
+- No ADR: ADR-0011 already decides logical CSS only, and `docs/ARCHITECTURE.md` already states the convention.
+- Reviewers: `reviewer` only.
+
+## Test plan
+- **Acceptance:** none new; the full suite must stay green with the same counts.
+- **Unit:** `packages/config/eslint.test.ts` (add a `test` script to `packages/config`, so `pnpm test` runs it in CI).
+- **Storybook:** every story in RTL with axe (QA).
+
+## Open questions
+None.
+
+## Progress log
+- 2026-12-14 – Split from task 096 (tech lead).
+
+## Parking lot
