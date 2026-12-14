@@ -38,11 +38,11 @@ export default async function MyTasksPage() {
                 {tasks.map((t) => (
                   <li key={t.id} className="flex flex-wrap items-start justify-between gap-3 py-3 first:pt-0">
                     <div className="space-y-0.5 text-sm">
-                      <Link href={`/projects/${t.projectId}/tasks/${t.id}`} className="font-medium hover:underline">
+                      <Link href={`/projects/${t.projectId}/tasks/${t.id}`} dir="auto" className="font-medium hover:underline">
                         {t.title}
                       </Link>
                       <div className="text-muted-foreground">
-                        {t.projectName} · {t.workspaceName}
+                        <bdi>{t.projectName}</bdi> · <bdi>{t.workspaceName}</bdi>
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">

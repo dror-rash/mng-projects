@@ -30,7 +30,7 @@ export default async function WorkspacePage() {
 
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} workspaceName={workspace.name} className="max-w-3xl space-y-6 p-6">
-      <h1 className="text-2xl font-bold tracking-tight">{workspace.name}</h1>
+      <h1 dir="auto" className="text-2xl font-bold tracking-tight">{workspace.name}</h1>
 
       <section aria-labelledby="members-heading">
         <Card>
@@ -47,10 +47,10 @@ export default async function WorkspacePage() {
                   <li key={m.userId} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0">
                     <div className="text-sm">
                       <div className="font-medium">
-                        {m.name}
+                        <bdi>{m.name}</bdi>
                         {isMe && <span className="text-muted-foreground"> (you)</span>}
                       </div>
-                      <div className="text-muted-foreground">{m.email}</div>
+                      <div dir="auto" className="text-muted-foreground">{m.email}</div>
                     </div>
                     <div className="flex flex-wrap items-start gap-2">
                       <Badge>{roleChoiceLabel(m.role, m.partnerName)}</Badge>

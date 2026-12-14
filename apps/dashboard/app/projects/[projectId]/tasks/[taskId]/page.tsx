@@ -59,19 +59,19 @@ export default async function TaskPage({ params }: { params: Promise<{ projectId
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} {...await recordWorkspace(session.user.id, workspace, project.workspaceId)} className="max-w-3xl space-y-6 p-6">
       <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-        <Link href={projectTabPath(project.id, "overview")} className="hover:underline">
+        <Link href={projectTabPath(project.id, "overview")} dir="auto" className="hover:underline">
           {project.name}
         </Link>
       </nav>
 
       <section className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight">{task.title}</h1>
+        <h1 dir="auto" className="text-2xl font-bold tracking-tight">{task.title}</h1>
         <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
           <span className="inline-block rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">
             {status.label}
           </span>
           <span>{priorityLabel(task.priority)} priority</span>
-          <span>{task.assigneeName ? `Assigned to ${task.assigneeName}` : "Unassigned"}</span>
+          <span>{task.assigneeName ? <>Assigned to <bdi>{task.assigneeName}</bdi></> : "Unassigned"}</span>
           {task.dueDate ? (
             <span>
               Due <time dateTime={task.dueDate}>{formatDueDate(task.dueDate, locale)}</time>{" "}
@@ -86,11 +86,11 @@ export default async function TaskPage({ params }: { params: Promise<{ projectId
             <span>
               Customer:{" "}
               {customerPage ? (
-                <Link href={`/customers/${customerPage.id}`} className="font-medium text-foreground hover:underline">
+                <Link href={`/customers/${customerPage.id}`} dir="auto" className="font-medium text-foreground hover:underline">
                   {task.customerName}
                 </Link>
               ) : (
-                <span className="font-medium text-foreground">{task.customerName}</span>
+                <span dir="auto" className="font-medium text-foreground">{task.customerName}</span>
               )}
             </span>
           ) : (
@@ -98,7 +98,7 @@ export default async function TaskPage({ params }: { params: Promise<{ projectId
           )}
         </div>
         {task.description ? (
-          <p className="whitespace-pre-wrap pt-2 text-muted-foreground">{task.description}</p>
+          <p dir="auto" className="whitespace-pre-wrap pt-2 text-muted-foreground">{task.description}</p>
         ) : (
           <p className="pt-2 text-sm text-muted-foreground">No description yet.</p>
         )}

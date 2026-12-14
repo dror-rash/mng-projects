@@ -43,4 +43,23 @@ describe("SidebarMenu", () => {
 
     expect(screen.getByRole("complementary", { name: "Menu" })).toBeInTheDocument();
   });
+
+  // Typed text keeps its own direction (task 096): in Hebrew an English workspace name or email would otherwise
+  // be cut by the ellipsis at the wrong end.
+  it("shows the workspace name in its own direction, in the switcher and the top bar", () => {
+    render(<SidebarMenu {...props} />);
+
+    expect(within(switcher("Acme Solar")).getByText("Acme Solar")).toHaveAttribute("dir", "auto");
+    const names = screen.getAllByText("Acme Solar");
+    expect(names.length).toBeGreaterThanOrEqual(2);
+    for (const name of names) expect(name).toHaveAttribute("dir", "auto");
+  });
+
+  it("shows my email in its own direction", () => {
+    render(<SidebarMenu {...props} />);
+
+    const emails = screen.getAllByText("ada@example.com");
+    expect(emails.length).toBeGreaterThanOrEqual(1);
+    for (const email of emails) expect(email).toHaveAttribute("dir", "auto");
+  });
 });

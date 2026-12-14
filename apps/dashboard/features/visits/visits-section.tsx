@@ -42,12 +42,12 @@ export function VisitsSection({
             <ul className="divide-y">
               {visits.map((visit) => (
                 <li key={visit.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2 first:pt-0">
-                  <Link href={`/projects/${projectId}/visits/${visit.id}`} className="font-medium hover:underline">
+                  <Link href={`/projects/${projectId}/visits/${visit.id}`} dir="auto" className="font-medium hover:underline">
                     {visitName(visit.notes, visit.visitedOn, locale)}
                   </Link>
                   <span className="text-muted-foreground">
                     <time dateTime={visit.visitedOn}>{formatDueDate(visit.visitedOn, locale)}</time>
-                    {visit.memberNames && <> · {visit.memberNames}</>}
+                    {visit.memberNames && <> · <bdi>{visit.memberNames}</bdi></>}
                   </span>
                 </li>
               ))}

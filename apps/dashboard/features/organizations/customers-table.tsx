@@ -64,7 +64,7 @@ export function CustomersTable({
         {customers.map((c) => (
           <TableRow key={c.id}>
             <TableHead scope="row" className="h-auto py-2 whitespace-normal">
-              <Link href={`/customers/${c.id}`} className="hover:underline">
+              <Link href={`/customers/${c.id}`} dir="auto" className="hover:underline">
                 {c.name}
               </Link>
               {c.tags.length > 0 && (

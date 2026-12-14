@@ -1,11 +1,18 @@
 import { localeDir, parseLocale } from "@repo/i18n";
+import { cn } from "@repo/ui/lib/utils";
 import { parseTheme, systemThemeScript, THEME_COOKIE, themeClass } from "@repo/ui/theme";
 import type { Metadata } from "next";
+import { Heebo } from "next/font/google";
 import { getLocale } from "next-intl/server";
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 
 import "./globals.css";
+
+// Hebrew text is set in Heebo (ADR-0011, task 096): downloaded at build time and served from this app, so a page
+// makes no request to Google. Its variable starts the `font-sans` stack (theme.css) only when the page is in Hebrew.
+// Not preloaded, so English pages never download it; Hebrew pages load it from the CSS (display: swap).
+const heebo = Heebo({ subsets: ["hebrew", "latin"], variable: "--font-hebrew", display: "swap", preload: false });
 
 export const metadata: Metadata = { title: "Waypoint Dashboard" };
 
@@ -16,7 +23,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
   return (
     // "system" is resolved by the inline script before paint, so the class may differ from the server's.
-    <html lang={locale} dir={localeDir(locale)} className={themeClass(theme)} suppressHydrationWarning>
+    <html lang={locale} dir={localeDir(locale)} className={cn(themeClass(theme), locale === "he" && heebo.variable)} suppressHydrationWarning>
       <head>
         {theme === "system" && <script dangerouslySetInnerHTML={{ __html: systemThemeScript }} />}
       </head>

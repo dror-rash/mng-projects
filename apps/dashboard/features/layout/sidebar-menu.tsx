@@ -63,7 +63,7 @@ export function SidebarMenu({ email, name, role, workspaceName, otherWorkspace =
     >
       <Mark />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-sm font-semibold">{workspaceName}</span>
+        <span dir="auto" className="truncate text-sm font-semibold">{workspaceName}</span>
         {otherWorkspace && <span className="truncate text-xs text-sidebar-muted">in another workspace</span>}
         {/* My role is the current workspace's; on another workspace's record it would mislabel that one. */}
         {!otherWorkspace && <span className="text-xs text-sidebar-muted">{workspaceRoleLabel(role)}</span>}
@@ -81,7 +81,7 @@ export function SidebarMenu({ email, name, role, workspaceName, otherWorkspace =
         >
           {initials(name, email)}
         </span>
-        <span className="min-w-0 truncate text-sm text-sidebar-muted" title={email}>
+        <span dir="auto" className="min-w-0 truncate text-sm text-sidebar-muted" title={email}>
           {email}
         </span>
       </div>
@@ -107,7 +107,7 @@ export function SidebarMenu({ email, name, role, workspaceName, otherWorkspace =
           {panel}
         </SidebarDrawer>
         <Mark />
-        <span className="min-w-0 truncate text-sm font-semibold">{workspaceName}</span>
+        <span dir="auto" className="min-w-0 truncate text-sm font-semibold">{workspaceName}</span>
       </SidebarTopBar>
     </>
   );

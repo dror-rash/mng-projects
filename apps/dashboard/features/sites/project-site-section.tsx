@@ -32,13 +32,13 @@ export function ProjectSiteSection({ site }: { site: Site }) {
         </CardHeader>
         <CardContent className="space-y-4 text-sm">
           <div className="space-y-1">
-            <Link href={`/sites/${site.id}`} className="font-medium hover:underline">{site.name}</Link>
-            {site.address && <p className="whitespace-pre-wrap text-muted-foreground">{site.address}</p>}
+            <Link href={`/sites/${site.id}`} dir="auto" className="font-medium hover:underline">{site.name}</Link>
+            {site.address && <p dir="auto" className="whitespace-pre-wrap text-muted-foreground">{site.address}</p>}
           </div>
           {site.accessNotes && (
             <div className="space-y-1">
               <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Access notes</h3>
-              <p className="whitespace-pre-wrap">{site.accessNotes}</p>
+              <p dir="auto" className="whitespace-pre-wrap">{site.accessNotes}</p>
             </div>
           )}
           <div className="space-y-1">

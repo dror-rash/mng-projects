@@ -41,20 +41,20 @@ export function ProjectList({
             <Card>
               <CardHeader>
                 <CardTitle className="text-lg">
-                  <Link href={`/projects/${project.id}`} className="hover:underline">
+                  <Link href={`/projects/${project.id}`} dir="auto" className="hover:underline">
                     {project.name}
                   </Link>
                 </CardTitle>
-                {project.description && <CardDescription>{project.description}</CardDescription>}
+                {project.description && <CardDescription dir="auto">{project.description}</CardDescription>}
                 {showCustomer && project.organizationId && project.customerName && (
                   <p className="text-xs text-muted-foreground">
                     For{" "}
                     {linkCustomers ? (
-                      <Link href={`/customers/${project.organizationId}`} className="font-medium text-foreground hover:underline">
+                      <Link href={`/customers/${project.organizationId}`} dir="auto" className="font-medium text-foreground hover:underline">
                         {project.customerName}
                       </Link>
                     ) : (
-                      <span className="font-medium text-foreground">{project.customerName}</span>
+                      <span dir="auto" className="font-medium text-foreground">{project.customerName}</span>
                     )}
                   </p>
                 )}

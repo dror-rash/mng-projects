@@ -43,7 +43,7 @@ export function ReadingsSection({
             <ul className="divide-y">
               {readings.map((reading) => (
                 <li key={reading.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2 first:pt-0">
-                  <Link href={`/projects/${projectId}/visits/${reading.visitId}/readings/${reading.id}`} className="font-medium hover:underline">
+                  <Link href={`/projects/${projectId}/visits/${reading.visitId}/readings/${reading.id}`} dir="auto" className="font-medium hover:underline">
                     {reading.formName}
                   </Link>
                   <span className="text-muted-foreground">
@@ -53,7 +53,7 @@ export function ReadingsSection({
                         {reading.authorName && " · "}
                       </>
                     )}
-                    {reading.authorName}
+                    <bdi>{reading.authorName}</bdi>
                   </span>
                 </li>
               ))}

@@ -65,3 +65,16 @@ export const Empty: Story = {
     emptyText: "No tasks yet",
   },
 };
+
+/** Right to left (task 096): the first segment (To do) and the first legend item start at the right. */
+export const RightToLeft: Story = {
+  globals: { direction: "rtl", language: "he" },
+  play: async ({ canvas }) => {
+    const left = (el: Element) => el.getBoundingClientRect().left;
+    const segments = canvas.getAllByRole("img");
+    await expect(segments).toHaveLength(3);
+    await expect(left(segments[0]!)).toBeGreaterThan(left(segments[2]!));
+    const legend = canvas.getAllByRole("listitem");
+    await expect(left(legend[0]!)).toBeGreaterThan(left(legend[2]!));
+  },
+};

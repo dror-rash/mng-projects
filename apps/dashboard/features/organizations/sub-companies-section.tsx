@@ -43,12 +43,12 @@ export function SubCompaniesSection({
               {subCompanies.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
                   <span className="flex items-center gap-2">
-                    <Link href={`/customers/${c.id}`} className="text-sm font-medium hover:underline">{c.name}</Link>
+                    <Link href={`/customers/${c.id}`} dir="auto" className="text-sm font-medium hover:underline">{c.name}</Link>
                     <Badge variant="outline">{organizationStatusLabel(c.status)}</Badge>
                   </span>
                   <span className="flex items-center gap-3 text-xs text-muted-foreground">
                     <span>{siteCountLabel(c.siteCount)}</span>
-                    {c.primaryContactName && <span>{c.primaryContactName}</span>}
+                    {c.primaryContactName && <span dir="auto">{c.primaryContactName}</span>}
                   </span>
                 </li>
               ))}

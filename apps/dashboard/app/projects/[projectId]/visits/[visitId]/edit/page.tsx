@@ -28,7 +28,7 @@ export default async function EditVisitPage({ params }: { params: Promise<{ proj
           <CardTitle>
             <h1>Edit visit</h1>
           </CardTitle>
-          <p className="text-sm text-muted-foreground">{project.name}</p>
+          <p dir="auto" className="text-sm text-muted-foreground">{project.name}</p>
         </CardHeader>
         <CardContent>
           {/* Only the fields the form uses cross to the client. Someone who was there but can no longer be

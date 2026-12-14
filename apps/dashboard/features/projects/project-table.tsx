@@ -70,14 +70,14 @@ export function ProjectTable({
           return (
             <TableRow key={project.id}>
               <TableHead scope="row">
-                <Link href={`/projects/${project.id}`} className="hover:underline">
+                <Link href={`/projects/${project.id}`} dir="auto" className="hover:underline">
                   {project.name}
                 </Link>
               </TableHead>
               <TableCell>
                 {project.customerName ? (
                   linkCustomers ? (
-                    <Link href={`/customers/${project.organizationId}`} className="hover:underline">
+                    <Link href={`/customers/${project.organizationId}`} dir="auto" className="hover:underline">
                       {project.customerName}
                     </Link>
                   ) : (

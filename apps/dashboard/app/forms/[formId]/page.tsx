@@ -36,10 +36,10 @@ export default async function ReadingFormPage({ params }: { params: Promise<{ fo
       </nav>
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-bold tracking-tight">{form.name}</h1>
+          <h1 dir="auto" className="text-2xl font-bold tracking-tight">{form.name}</h1>
           <Badge variant="outline">{formStatusLabel(form.status)}</Badge>
         </div>
-        {form.description && <p className="whitespace-pre-line text-sm text-muted-foreground">{form.description}</p>}
+        {form.description && <p dir="auto" className="whitespace-pre-line text-sm text-muted-foreground">{form.description}</p>}
       </div>
 
       <FormFieldsSection

@@ -44,7 +44,7 @@ export default async function VisitPage({ params }: { params: Promise<{ projectI
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} {...await recordWorkspace(session.user.id, workspace, project.workspaceId)} className="max-w-3xl space-y-6 p-6">
       <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-        <Link href={projectTabPath(project.id, "work")} className="hover:underline">{project.name}</Link>
+        <Link href={projectTabPath(project.id, "work")} dir="auto" className="hover:underline">{project.name}</Link>
       </nav>
 
       <section className="flex flex-wrap items-start justify-between gap-4">
@@ -54,11 +54,11 @@ export default async function VisitPage({ params }: { params: Promise<{ projectI
           </h1>
           <p className="text-sm text-muted-foreground">
             {site ? (
-              <>At <Link href={`/sites/${site.id}`} className="font-medium text-foreground hover:underline">{site.name}</Link></>
+              <>At <Link href={`/sites/${site.id}`} dir="auto" className="font-medium text-foreground hover:underline">{site.name}</Link></>
             ) : (
               "No site"
             )}
-            {visit.authorName && <> · Recorded by {visit.authorName}</>}
+            {visit.authorName && <> · Recorded by <bdi>{visit.authorName}</bdi></>}
           </p>
         </div>
         {visit.canChange && (
@@ -85,7 +85,7 @@ export default async function VisitPage({ params }: { params: Promise<{ projectI
           ) : (
             <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
               {visit.members.map((m) => (
-                <li key={m.userId}>{m.name}</li>
+                <li key={m.userId} dir="auto">{m.name}</li>
               ))}
             </ul>
           )}
@@ -98,7 +98,7 @@ export default async function VisitPage({ params }: { params: Promise<{ projectI
         </CardHeader>
         <CardContent>
           {visit.notes ? (
-            <p className="whitespace-pre-wrap text-sm">{visit.notes}</p>
+            <p dir="auto" className="whitespace-pre-wrap text-sm">{visit.notes}</p>
           ) : (
             <p className="text-sm text-muted-foreground">No notes.</p>
           )}

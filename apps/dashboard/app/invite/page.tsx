@@ -29,7 +29,7 @@ export default async function InvitePage() {
           <>
             <CardHeader>
               <CardTitle>You&apos;re already a member of this workspace</CardTitle>
-              <CardDescription>Nothing has changed: ask an admin of {invite.workspaceName} if you need another role.</CardDescription>
+              <CardDescription>Nothing has changed: ask an admin of <bdi>{invite.workspaceName}</bdi> if you need another role.</CardDescription>
             </CardHeader>
             <CardContent>
               <Button asChild variant="outline">
@@ -40,7 +40,7 @@ export default async function InvitePage() {
         ) : valid ? (
           <>
             <CardHeader>
-              <CardTitle>Join {invite.workspaceName}</CardTitle>
+              <CardTitle>Join <bdi>{invite.workspaceName}</bdi></CardTitle>
               <CardDescription>You&apos;ll see its projects, tasks and customers, and can work on them.</CardDescription>
             </CardHeader>
             <CardContent>

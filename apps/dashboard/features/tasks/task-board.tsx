@@ -22,6 +22,7 @@ import { cn } from "@repo/ui/lib/utils";
 import Link from "next/link";
 import { startTransition, useOptimistic, useState, useSyncExternalStore } from "react";
 
+import { columnStep, directionAt } from "./board-keys";
 import { dueState, formatDueDate } from "./due-dates";
 import { DEFAULT_PRIORITY, normalizeTaskPriority, priorityLabel } from "./task-priority";
 import { groupTasksByStatus, parseTaskStatus, TASK_STATUSES, type TaskStatus } from "./task-status";
@@ -65,9 +66,12 @@ const columnCollisions: CollisionDetection = (args) => {
   return underPointer.length > 0 ? underPointer : rectIntersection(args);
 };
 
-/** Arrow keys jump the card to the next or previous column (Right/Down and Left/Up), whatever the layout. */
+/**
+ * Arrow keys jump the card to the next or previous column, the way the page reads: Down/Up always, and Right/Left
+ * swapped right to left, where the columns start at the right (task 096).
+ */
 const columnKeyboardCoordinates: KeyboardCoordinateGetter = (event, { context }) => {
-  const step = ["ArrowRight", "ArrowDown"].includes(event.code) ? 1 : ["ArrowLeft", "ArrowUp"].includes(event.code) ? -1 : 0;
+  const step = columnStep(event.code, directionAt(event.target));
   const card = context.collisionRect;
   const current = context.over?.id ?? dragData(context.active?.data)?.status;
   const index = TASK_STATUSES.findIndex((s) => s.status === current);
@@ -233,7 +237,7 @@ function BoardCard({ task, status, projectId, today, locale, draggable, readOnly
         <CardHeader className="pb-2">
           <div className="flex items-start justify-between gap-2">
             <CardTitle className="text-sm font-medium">
-              <Link href={`/projects/${projectId}/tasks/${task.id}`} className="hover:underline">
+              <Link href={`/projects/${projectId}/tasks/${task.id}`} dir="auto" className="hover:underline">
                 {task.title}
               </Link>
             </CardTitle>
@@ -261,8 +265,8 @@ function BoardCard({ task, status, projectId, today, locale, draggable, readOnly
               )}
             </p>
           )}
-          {task.assigneeName && <p className="text-xs text-muted-foreground">Assigned to {task.assigneeName}</p>}
-          {task.customerName && <p className="text-xs text-muted-foreground">For {task.customerName}</p>}
+          {task.assigneeName && <p className="text-xs text-muted-foreground">Assigned to <bdi>{task.assigneeName}</bdi></p>}
+          {task.customerName && <p className="text-xs text-muted-foreground">For <bdi>{task.customerName}</bdi></p>}
         </CardHeader>
         {!readOnly && (
           <CardContent className="flex flex-wrap gap-1">
