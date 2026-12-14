@@ -31,7 +31,7 @@ export function StateMatrix<Row extends string>({
               <th
                 key={state}
                 scope="col"
-                className="text-left font-mono text-xs font-normal text-muted-foreground"
+                className="text-start font-mono text-xs font-normal text-muted-foreground"
               >
                 {state}
               </th>
@@ -43,7 +43,7 @@ export function StateMatrix<Row extends string>({
             <tr key={row}>
               <th
                 scope="row"
-                className="pr-4 text-left font-mono text-xs font-normal text-muted-foreground"
+                className="pe-4 text-start font-mono text-xs font-normal text-muted-foreground"
               >
                 {row}
               </th>
