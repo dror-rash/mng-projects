@@ -61,3 +61,20 @@ export const MoveFailed: Story = {
 export const ReadOnly: Story = {
   args: { readOnly: true },
 };
+
+/**
+ * Right to left (task 096): the grid puts To do on the right (from the `md` width up; the acceptance test checks
+ * the positions), and ArrowLeft takes a picked-up card to the next column, the way it reads.
+ */
+export const RightToLeft: Story = {
+  args: { locale: "he" },
+  globals: { direction: "rtl", language: "he" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    canvas.getByRole("button", { name: "Drag Write homepage copy" }).focus();
+    await userEvent.keyboard(" ");
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(within(document.body).getByRole("status")).toHaveTextContent("Write homepage copy is over In progress.");
+    await userEvent.keyboard("{Escape}");
+  },
+};

@@ -68,6 +68,7 @@ None. Answered by the owner on 2026-12-14:
 - 2026-12-14 – Split (tech lead): lint rule, sweep and Storybook toggle → task 135; formatters → task 136. Scope here: font, `dir="auto"` (with task 119's menu item), board and charts from the right. Scenario "In Hebrew the layout mirrors and fits a phone" gains the font, board and chart lines; "Dates follow the language" moved to `@task:136`.
 - 2026-12-14 – Owner: ship Heebo (confirmed on the preview, no comparison step); the home page charts run right to left in Hebrew too.
 - 2026-12-14 – Started in lane 1 (`feat/right-to-left-layout`), on main with 135 and 136 merged.
+- 2026-12-14 – Red (spec-writer): `@wip` off both scenarios; steps for the font, the board, the charts and the note; RTL tests in `task-board.test.tsx` and `sidebar-menu.test.tsx`; RTL stories for `Meter`, `StackedBar` and the task board. Red on the font and the note; with the font step bypassed, the rest of the mirrors scenario (360 px, board, menu, charts) already passes, so those steps guard.
 
 ## Parking lot
 - Hebrew calendar dates alongside Gregorian ones.

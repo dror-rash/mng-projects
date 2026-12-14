@@ -45,7 +45,7 @@ Given("the customer has a contact {string}", async ({ page }, name: string) => {
   await expect(page.getByRole("region", { name: "Contacts" })).toContainText(name);
 });
 
-function notesSection(page: Page) {
+export function notesSection(page: Page) {
   return page.getByRole("region", { name: "Notes", exact: true });
 }
 

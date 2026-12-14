@@ -83,7 +83,7 @@ Feature: Hebrew and English
     And I log in with my email and password
     Then the page is right to left
 
-  @wip @task:096
+  @task:096
   Scenario: In Hebrew the layout mirrors and fits a phone
     Given I am signed in with an existing account
     And my language cookie is set to "he"
@@ -112,7 +112,7 @@ Feature: Hebrew and English
     When I open the "Replace breaker" task
     Then the task "Replace breaker" shows the due date 7 days from today written day.month.year
 
-  @wip @task:096
+  @task:096
   Scenario: Text people write keeps its own direction
     Given I am signed in with an existing account
     And I have a customer "Acme Ltd" with status "Active" and tags "retail"
