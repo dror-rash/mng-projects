@@ -1,6 +1,7 @@
 "use server";
 
 import { alias, and, eq, getDb, inArray, isNotNull, schema, sql, withAccess } from "@repo/db";
+import { log } from "@repo/log/server";
 import { revalidatePath } from "next/cache";
 
 import { hasWorkspaceRole } from "@/features/access/predicates";
@@ -174,6 +175,8 @@ export async function restoreAction(_prev: FormState, formData: FormData): Promi
   if (error) {
     return invalid(error, formData);
   }
+  // The id is the restored record's: `restore` found it as deleted, or threw.
+  log.info("Record restored", { event: "record.restored", feature: "deleted", kind, record_id: id });
   // A restored item shows up again on lists, record pages and in names everywhere in the zone.
   revalidatePath("/", "layout");
   return {};
