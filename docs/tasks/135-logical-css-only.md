@@ -1,6 +1,6 @@
 # Task 135: Logical CSS only: a lint rule, the sweep, and a Storybook direction toggle
 
-- **Status:** todo
+- **Status:** in-progress
 - **Type:** refactor
 - **Milestone:** M14 Hebrew and English
 - **Epic:** none
@@ -51,5 +51,6 @@ None.
 
 ## Progress log
 - 2026-12-14 – Split from task 096 (tech lead).
+- 2026-12-14 – Started in lane 1 (`refactor/logical-css-only`). Runs alongside 135/136: `app/deleted/page.tsx`, the task page and `task-board.tsx` are touched by both, a line or two apart, so the second to merge rebases.
 
 ## Parking lot
