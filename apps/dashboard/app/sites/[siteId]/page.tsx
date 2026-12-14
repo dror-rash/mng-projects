@@ -104,7 +104,7 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
         <CardContent>
           <dl className="grid gap-4 sm:grid-cols-2">
             <Detail label="Address">
-              {site.address ? <span className="whitespace-pre-wrap">{site.address}</span> : missing}
+              {site.address ? <span dir="auto" className="whitespace-pre-wrap">{site.address}</span> : missing}
             </Detail>
             <Detail label="Coordinates">
               {site.latitude !== null && site.longitude !== null
@@ -121,7 +121,7 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
         </CardHeader>
         <CardContent>
           {site.accessNotes ? (
-            <p className="whitespace-pre-wrap text-sm">{site.accessNotes}</p>
+            <p dir="auto" className="whitespace-pre-wrap text-sm">{site.accessNotes}</p>
           ) : (
             <p className="text-sm text-muted-foreground">
               {site.canChange ? <>Nothing yet. Use &ldquo;Edit site&rdquo; to add gate codes, hours or safety notes.</> : "Nothing yet."}

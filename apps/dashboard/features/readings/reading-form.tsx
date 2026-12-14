@@ -74,7 +74,7 @@ function ReadingInput({ field, state }: { field: ReadingField; state: FormState 
   if (parseFieldType(field.type) === "yes_no") {
     return (
       <fieldset className="space-y-2" aria-describedby={describedBy} aria-invalid={invalid}>
-        <legend className="text-sm font-medium">{field.label}</legend>
+        <legend dir="auto" className="text-sm font-medium">{field.label}</legend>
         <div key={value} className="flex gap-6">
           {YES_NO.map((option) => (
             <div key={option.value} className="flex items-center gap-2 text-sm">
@@ -112,7 +112,7 @@ function ReadingInput({ field, state }: { field: ReadingField; state: FormState 
         <NativeSelect key={value} {...common}>
           <option value="">Not filled in</option>
           {(field.options ?? []).map((option) => (
-            <option key={option} value={option}>{option}</option>
+            <option key={option} value={option} dir="auto">{option}</option>
           ))}
         </NativeSelect>
       );
@@ -125,7 +125,7 @@ function ReadingInput({ field, state }: { field: ReadingField; state: FormState 
   }
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="text-sm font-medium">{field.label}</label>
+      <label htmlFor={id} dir="auto" className="text-sm font-medium">{field.label}</label>
       {input}
       {required}
       <FieldError id={errorId} message={error} />

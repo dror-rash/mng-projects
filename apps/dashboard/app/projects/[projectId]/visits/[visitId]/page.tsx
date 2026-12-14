@@ -85,7 +85,7 @@ export default async function VisitPage({ params }: { params: Promise<{ projectI
           ) : (
             <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
               {visit.members.map((m) => (
-                <li key={m.userId}>{m.name}</li>
+                <li key={m.userId} dir="auto">{m.name}</li>
               ))}
             </ul>
           )}
@@ -98,7 +98,7 @@ export default async function VisitPage({ params }: { params: Promise<{ projectI
         </CardHeader>
         <CardContent>
           {visit.notes ? (
-            <p className="whitespace-pre-wrap text-sm">{visit.notes}</p>
+            <p dir="auto" className="whitespace-pre-wrap text-sm">{visit.notes}</p>
           ) : (
             <p className="text-sm text-muted-foreground">No notes.</p>
           )}

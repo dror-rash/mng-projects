@@ -114,7 +114,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
             </Detail>
             <Detail label="Company / tax ID">{customer.companyId ?? missing}</Detail>
             <Detail label="Address">
-              {customer.address ? <span className="whitespace-pre-wrap">{customer.address}</span> : missing}
+              {customer.address ? <span dir="auto" className="whitespace-pre-wrap">{customer.address}</span> : missing}
             </Detail>
           </dl>
         </CardContent>

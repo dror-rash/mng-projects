@@ -98,7 +98,7 @@ export default async function TaskPage({ params }: { params: Promise<{ projectId
           )}
         </div>
         {task.description ? (
-          <p className="whitespace-pre-wrap pt-2 text-muted-foreground">{task.description}</p>
+          <p dir="auto" className="whitespace-pre-wrap pt-2 text-muted-foreground">{task.description}</p>
         ) : (
           <p className="pt-2 text-sm text-muted-foreground">No description yet.</p>
         )}

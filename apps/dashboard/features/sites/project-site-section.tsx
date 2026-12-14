@@ -38,7 +38,7 @@ export function ProjectSiteSection({ site }: { site: Site }) {
           {site.accessNotes && (
             <div className="space-y-1">
               <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Access notes</h3>
-              <p className="whitespace-pre-wrap">{site.accessNotes}</p>
+              <p dir="auto" className="whitespace-pre-wrap">{site.accessNotes}</p>
             </div>
           )}
           <div className="space-y-1">
