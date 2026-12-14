@@ -52,7 +52,7 @@ function StackedBar({ label, segments, emptyText = "No data yet", className, ...
                   aria-label={text}
                   tabIndex={0}
                   className={cn(
-                    "h-full first:rounded-l last:rounded-r focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                    "h-full first:rounded-s last:rounded-e focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                     segmentColor(segment, i),
                   )}
                   style={{ flexGrow: segment.value }}

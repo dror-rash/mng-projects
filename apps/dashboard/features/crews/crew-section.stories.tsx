@@ -26,7 +26,7 @@ export const ForAnAdmin: Story = {
       <form className="flex items-end gap-2">
         <label className="text-sm font-medium">
           Worker to add{" "}
-          <select className="ml-2 rounded border px-2 py-1">
+          <select className="ms-2 rounded border px-2 py-1">
             <option>Dana Levi</option>
           </select>
         </label>

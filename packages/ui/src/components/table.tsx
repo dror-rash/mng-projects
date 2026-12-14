@@ -29,7 +29,7 @@ function TableHead({ className, scope = "col", ...props }: React.ComponentProps<
     <th
       scope={scope}
       className={cn(
-        "h-10 whitespace-nowrap px-3 text-left align-middle",
+        "h-10 whitespace-nowrap px-3 text-start align-middle",
         scope === "col" ? "font-medium text-muted-foreground" : "font-medium",
         className,
       )}
