@@ -16,8 +16,8 @@ function lint(code: string) {
 const inClassName = (classes: string) => `export const A = () => <div className="${classes}" />;\n`;
 
 describe("the physical-class pattern", () => {
-  it.each(["ml-2", "-mr-1", "pl-4", "pr-0", "left-0", "right-2", "-left-1", "inset-l-0", "inset-r-0", "scroll-ml-2",
-    "scroll-mr-2", "text-left", "text-right", "border-l", "border-r-2", "rounded-l", "rounded-r-md", "rounded-tl",
+  it.each(["ml-2", "-mr-1", "pl-4", "pr-0", "left-0", "right-2", "-left-1", "scroll-ml-2", "scroll-mr-2",
+    "scroll-pl-2", "scroll-pr-4", "text-left", "text-right", "border-l", "border-r-2", "rounded-l", "rounded-r-md", "rounded-tl",
     "rounded-tr-md", "rounded-bl-lg", "rounded-br", "float-left", "float-right"])("matches %s", (utility) => {
     expect(shared.PHYSICAL_CLASS).toBeInstanceOf(RegExp);
     expect(shared.PHYSICAL_CLASS.test(utility)).toBe(true);
@@ -47,6 +47,19 @@ describe("the logical-css lint rule", () => {
     expect(lint(inClassName("md:rounded-tl-md")).at(0)?.message).toContain('"md:rounded-ss-md"');
   });
 
+  it("names scroll-ps and scroll-pe for scroll padding", () => {
+    expect(lint(inClassName("scroll-pl-2")).at(0)?.message).toContain('"scroll-ps-2"');
+    expect(lint(inClassName("scroll-pr-4")).at(0)?.message).toContain('"scroll-pe-4"');
+  });
+
+  it("points centering with left-1/2 or right-1/2 to inset-x-0 mx-auto or an ltr:/rtl: pair", () => {
+    for (const centering of ["left-1/2", "-right-1/2"]) {
+      const message = lint(inClassName(centering)).at(0)?.message;
+      expect(message).toContain("inset-x-0 mx-auto");
+      expect(message).toContain("ltr:/rtl: pair");
+    }
+  });
+
   it("refuses one message per physical class", () => {
     expect(lint(inClassName("ml-2 text-right md:rounded-tl-md"))).toHaveLength(3);
   });
@@ -59,6 +72,11 @@ describe("the logical-css lint rule", () => {
   it("refuses physical classes in cn() arguments, including conditional ones", () => {
     const code = `import { cn } from "@repo/ui/lib/utils";\nexport const A = ({ on }: { on: boolean }) => <div className={cn("ml-2", on && "pr-1")} />;\n`;
     expect(lint(code)).toHaveLength(2);
+  });
+
+  it("refuses physical classes in cn() and clsx() object keys, where the key is the class", () => {
+    const code = `import { cn } from "@repo/ui/lib/utils";\nexport const A = ({ on }: { on: boolean }) => <div className={cn({ "ml-2": on, "ms-1": !on })} />;\n`;
+    expect(lint(code)).toHaveLength(1);
   });
 
   it("refuses physical classes in a template literal className", () => {
