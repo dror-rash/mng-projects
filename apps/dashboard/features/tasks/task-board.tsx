@@ -22,6 +22,7 @@ import { cn } from "@repo/ui/lib/utils";
 import Link from "next/link";
 import { startTransition, useOptimistic, useState, useSyncExternalStore } from "react";
 
+import { columnStep, directionAt } from "./board-keys";
 import { dueState, formatDueDate } from "./due-dates";
 import { DEFAULT_PRIORITY, normalizeTaskPriority, priorityLabel } from "./task-priority";
 import { groupTasksByStatus, parseTaskStatus, TASK_STATUSES, type TaskStatus } from "./task-status";
@@ -65,9 +66,12 @@ const columnCollisions: CollisionDetection = (args) => {
   return underPointer.length > 0 ? underPointer : rectIntersection(args);
 };
 
-/** Arrow keys jump the card to the next or previous column (Right/Down and Left/Up), whatever the layout. */
+/**
+ * Arrow keys jump the card to the next or previous column, the way the page reads: Down/Up always, and Right/Left
+ * swapped right to left, where the columns start at the right (task 096).
+ */
 const columnKeyboardCoordinates: KeyboardCoordinateGetter = (event, { context }) => {
-  const step = ["ArrowRight", "ArrowDown"].includes(event.code) ? 1 : ["ArrowLeft", "ArrowUp"].includes(event.code) ? -1 : 0;
+  const step = columnStep(event.code, directionAt(event.target));
   const card = context.collisionRect;
   const current = context.over?.id ?? dragData(context.active?.data)?.status;
   const index = TASK_STATUSES.findIndex((s) => s.status === current);
