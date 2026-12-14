@@ -1,6 +1,7 @@
 "use server";
 
 import { eq, getDb, schema, withAccess } from "@repo/db";
+import { log } from "@repo/log/server";
 import { revalidatePath } from "next/cache";
 
 import { requireAdmin } from "@/features/access/require-change";
@@ -41,11 +42,18 @@ export async function createCustomerAction(_prev: FormState, formData: FormData)
     await getDb()
       .insert(schema.organization)
       .values({ id, kind: "customer", ownerId: session.user.id, workspaceId: workspace.id, ...input.value });
-    return { id };
+    return { id, status: input.value.status };
   });
   if (!("id" in result)) {
     return result;
   }
+  log.info("Customer created", {
+    event: "customer.created",
+    feature: "organizations",
+    customer_id: result.id,
+    workspace_id: workspace.id,
+    status: result.status,
+  });
   revalidateCustomerNames();
   return redirectFromAction(`/customers/${result.id}`);
 }
@@ -78,11 +86,18 @@ export async function updateCustomerAction(_prev: FormState, formData: FormData)
       .update(schema.organization)
       .set({ ...input.value, updatedAt: new Date() })
       .where(eq(schema.organization.id, customer.id));
-    return { id: customer.id };
+    return { id: customer.id, workspaceId: customer.workspaceId, status: input.value.status };
   });
   if (!("id" in result)) {
     return result;
   }
+  log.info("Customer updated", {
+    event: "customer.updated",
+    feature: "organizations",
+    customer_id: result.id,
+    workspace_id: result.workspaceId,
+    status: result.status,
+  });
   revalidateCustomerNames();
   return redirectFromAction(`/customers/${result.id}`);
 }
@@ -95,7 +110,7 @@ export async function updateCustomerAction(_prev: FormState, formData: FormData)
  */
 export async function deleteCustomerAction(formData: FormData) {
   const session = await requireActionSession();
-  const blocked = await withAccess(session.user.id, async () => {
+  const result = await withAccess(session.user.id, async () => {
     const customer = await requireOrganizationAccess(session.user.id, String(formData.get("customerId") ?? ""), "customer");
     // Lock the customer and its sites first. A project (for it or at one of its sites) or a sub-company
     // being added holds a key-share lock on one of these rows (its foreign key) until it commits, so the
@@ -112,21 +127,27 @@ export async function deleteCustomerAction(formData: FormData) {
       .where(eq(schema.site.organizationId, customer.id))
       .for("update");
     if ((await listSubCompanies(session.user.id, customer.workspaceId, customer.id)).length > 0) {
-      return customer.id;
+      return { blocked: customer.id };
     }
     // The delete page offers no button for a customer in use (task 071) and says why.
     if ((await listProjectsOfCustomer(session.user.id, customer.id)).length > 0) {
-      return customer.id;
+      return { blocked: customer.id };
     }
     await getDb()
       .update(schema.organization)
       .set({ deletedAt: new Date(), deletedBy: session.user.id })
       .where(eq(schema.organization.id, customer.id));
-    return null;
+    return { deleted: customer };
   });
-  if (blocked) {
-    return redirectFromAction(`/customers/${blocked}/delete`);
+  if ("blocked" in result) {
+    return redirectFromAction(`/customers/${result.blocked}/delete`);
   }
+  log.info("Customer deleted", {
+    event: "customer.deleted",
+    feature: "organizations",
+    customer_id: result.deleted.id,
+    workspace_id: result.deleted.workspaceId,
+  });
   revalidateCustomerNames();
   return redirectFromAction("/customers");
 }
