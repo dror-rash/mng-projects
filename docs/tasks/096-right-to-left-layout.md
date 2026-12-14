@@ -69,6 +69,7 @@ None. Answered by the owner on 2026-12-14:
 - 2026-12-14 – Owner: ship Heebo (confirmed on the preview, no comparison step); the home page charts run right to left in Hebrew too.
 - 2026-12-14 – Started in lane 1 (`feat/right-to-left-layout`), on main with 135 and 136 merged.
 - 2026-12-14 – Red (spec-writer): `@wip` off both scenarios; steps for the font, the board, the charts and the note; RTL tests in `task-board.test.tsx` and `sidebar-menu.test.tsx`; RTL stories for `Meter`, `StackedBar` and the task board. Red on the font and the note; with the font step bypassed, the rest of the mirrors scenario (360 px, board, menu, charts) already passes, so those steps guard.
+- 2026-12-14 – Green (implementer): side menu workspace name and email `dir="auto"`; board arrow keys by reading direction (`board-keys.ts`, Node unit test red first); `dir="auto"` / `<bdi>` sweep of typed text (dashboard pages and components, `ContactRow`); Heebo via `next/font/google` in both root layouts with `--font-hebrew` in the `font-sans` stack. No `next.config.*` change, no new package. Both `@task:096` scenarios pass; production builds serve the font from `/_next/static/media/` (shell) and `/dashboard/_next/static/media/` (dashboard).
 
 ## Parking lot
 - Hebrew calendar dates alongside Gregorian ones.
