@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { loginUrl, safeNext } from "./redirect";
+import { loginUrl, resolvePublicOrigin, safeNext } from "./redirect";
 
 const BASE = "https://app.invalid";
 
@@ -117,5 +117,22 @@ describe("safeNext", () => {
 describe("loginUrl", () => {
   it("encodes the page the visitor wanted", () => {
     expect(loginUrl("/example/account?tab=1")).toBe("/login?next=%2Fexample%2Faccount%3Ftab%3D1");
+  });
+});
+
+describe("resolvePublicOrigin", () => {
+  it("falls back to the request's origin for a malformed configured URL, and warns once without the value", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const input = { configured: "not a url secret-ish", fallbackOrigin: "https://fallback.invalid" };
+      expect(resolvePublicOrigin(input)).toBe("https://fallback.invalid");
+      expect(resolvePublicOrigin(input)).toBe("https://fallback.invalid");
+
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0]?.[0])).toContain("BETTER_AUTH_URL");
+      expect(JSON.stringify(warn.mock.calls)).not.toContain("secret-ish");
+    } finally {
+      warn.mockRestore();
+    }
   });
 });
