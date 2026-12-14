@@ -12,4 +12,8 @@ describe("visitName", () => {
     expect(visitName(null, "2026-10-30", "en")).toBe("Visit on Oct 30, 2026");
     expect(visitName("   ", "2026-10-30", "en")).toBe("Visit on Oct 30, 2026");
   });
+
+  it("writes the date in the page's language (the words are translated later, tasks 097–100)", () => {
+    expect(visitName(null, "2026-10-30", "he")).toBe("Visit on 30.10.2026");
+  });
 });

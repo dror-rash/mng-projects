@@ -116,6 +116,10 @@ describe("readingValueText", () => {
     expect(readingValueText(checkedOn, "2026-11-02", "en")).toBe("Nov 2, 2026");
   });
 
+  it("writes a date as day.month.year in Hebrew", () => {
+    expect(readingValueText(checkedOn, "2026-11-02", "he")).toBe("02.11.2026");
+  });
+
   it("shows an empty field as not filled in", () => {
     for (const field of fields) {
       expect(readingValueText(field, undefined, "en")).toBe("Not filled in");

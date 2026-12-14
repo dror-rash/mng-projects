@@ -43,6 +43,11 @@ describe("nextStep", () => {
     expect(next.items[0]!.tickedOnText).toMatch(/2026/);
   });
 
+  it("writes the day an item was ticked in the page's language", async () => {
+    const next = await nextStep("quote", [tick("quote.costed")], "he");
+    expect(next.items[0]!.tickedOnText).toBe("10.11.2026");
+  });
+
   it("calls a Closed project with its item ticked complete", async () => {
     const next = await nextStep("closed", [tick("closed.completion_report")], "en");
     expect([next.move, next.moveLabel, next.progress]).toEqual(["complete", "Job complete", "1 of 1 done"]);
