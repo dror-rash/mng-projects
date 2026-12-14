@@ -257,7 +257,7 @@ function BoardCard({ task, status, projectId, today, locale, draggable, readOnly
             <p className="text-xs text-muted-foreground">
               Due <time dateTime={task.dueDate}>{formatDueDate(task.dueDate, locale, "short", today)}</time>{" "}
               {dueState(task.dueDate, task.status, today) === "overdue" && (
-                <span className="ml-2 font-medium text-destructive">Overdue</span>
+                <span className="ms-2 font-medium text-destructive">Overdue</span>
               )}
             </p>
           )}
