@@ -1,12 +1,12 @@
 # Task 137: Structured JSON logging
 
-- **Status:** in progress
+- **Status:** ready for review
 - **Type:** infra
 - **Milestone:** POC follow-up
 - **Epic:** none
 - **Security review:** yes (logs must carry no personal data; the logger redacts and the request context holds a role, never a user)
-- **Zone / package:** `packages/log` (new), `apps/shell`, `apps/dashboard`, `apps/example-zone` (`instrumentation.ts`)
-- **Feature file:** none (no user-visible behaviour; unit tests only)
+- **Zone / package:** `packages/log` (new), `packages/auth`, `apps/shell`, `apps/dashboard`, `apps/example-zone` (`instrumentation.ts`)
+- **Feature file:** none (no user-visible behaviour; unit tests and a manual check of a production build)
 
 Live progress (lane, step, blockers) is on the board: `python3 scripts/task.py show 137`.
 
@@ -28,11 +28,11 @@ Logs are free text today, so Cloud Logging can't filter them by field, Error Rep
 - Client-side (browser) error reporting.
 
 ## Acceptance criteria
-- [ ] The logger's tests pass under `pnpm test`.
-- [ ] Locally, every line a zone writes to stdout is one JSON object with `severity` and `message`.
-- [ ] An error thrown in a server action or route handler is logged once in Error Reporting's format, with its stack in `message`.
-- [ ] A request carrying an email address leaks it into no log line.
-- [ ] Every main flow writes its business event, and its fields hold ids, enums, counts or durations only.
+- [x] The logger's tests pass under `pnpm test`.
+- [x] Locally, every line a zone writes to stdout is one JSON object with `severity` and `message`.
+- [x] An error thrown in a server action or route handler is logged once in Error Reporting's format, with its stack in `message`.
+- [x] A request carrying an email address leaks it into no log line.
+- [x] Every main flow writes its business event, and its fields hold ids, enums, counts or durations only.
 
 ## Security notes
 Logs leave the app, going to Cloud Logging and then to `mng-ops`. The logger redacts emails, phone numbers, long digit runs, tokens and keys, and drops values of sensitive keys. The request context carries a role (`admin`, `auditor`, `worker`, `partner`), never a user. Invite tokens are in the path (task 028), so request paths are never logged in full: `route` is the route pattern, not the URL.
@@ -46,6 +46,14 @@ Next has no hand-written server entry point, so the start-up hook is `instrument
 
 ## Progress log
 - 2026-12-14 – Discovery done (`docs/ops/DISCOVERY.md`).
+- 2026-12-14 – Logger package, start-up in every zone, request context and role, global error handler, swallowed
+  errors logged (A1–A4).
+- 2026-12-14 – Business events: auth plugin, and 54 dashboard events (A5, `docs/ops/EVENTS.md`). Full suite green
+  on Node 22: lint 11/11, typecheck 11/11, tests (dashboard 108 files, 721 tests).
+- 2026-12-14 – Manual check (A7) on production builds of the shell and dashboard: Ready lines are JSON; sign-up,
+  failed and good sign-in, workspace and customer creation each wrote one INFO event; the customer event carried
+  `user_role: "admin"`; a throwing route wrote one ERROR line per request with `http.error`, route, trace and stack;
+  no email, name or password in any line.
 
 ## Parking lot
 - Report browser errors (`error.tsx`) to the server.

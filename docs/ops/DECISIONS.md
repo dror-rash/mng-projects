@@ -73,9 +73,32 @@ Events: `workspace.files.delete.failed`, `attachments.stale_cleanup.failed` (and
 `packages/auth/src/redirect.ts` also runs in edge middleware, where `@repo/log/server` can't load. In the Node runtime
 the patched console makes the warning a structured WARNING line. The value itself is never logged.
 
+### D13. Auth events come from a Better Auth plugin in `@repo/auth`
+
+Sign-up, sign-in and sign-out are Better Auth endpoints, not server actions, so the business events for them come
+from an `after` hook plugin (`packages/auth/src/auth-events.ts`), registered in `authOptions`. A failure logs
+`auth.<flow>.failed` with the HTTP status only. `@repo/auth` gains a dependency on `@repo/log`; the lockfile change is
+that one importer entry (as D5).
+
+### D14. Business events: names, fields, and what is left out
+
+- `event` is `<domain>.<thing>.<past-tense verb>` (`task.status.changed`), `feature` is the feature folder.
+- No user or person ids at all (the brief allows internal record ids; a user id is still *who*). Assignment is a
+  boolean (`assigned`), contacts log their customer's or site's id, and `partner_id` is a company record.
+- From/to values are logged only where the action already has them; no query was added for logging. Hence
+  `project.lifecycle.changed` has `to_lifecycle` only, and `task.updated` has `assigned` after the save.
+- To get those values without a query, a few actions now return more from their transaction
+  (`changeStageAction`, `changeMembership`, `deleteCustomerAction`), and the partner assign/unassign
+  insert/delete gained `.returning()`.
+- Business events are INFO; the full list is `docs/ops/EVENTS.md`.
+
 ## Open findings
 
 - **URL-encoded emails get past the given redactor.** `dana%40example.com` is not matched by the email pattern in
   `redact.ts`. No code here logs URLs or query strings, but Next or a library could. Suggested fix, a change to the
   given file: decode `%40` before matching, or add a pattern for `%40`. Not made without the owner's say.
 - Better Auth's own warnings arrive with ANSI colour codes in `message` (it formats for a terminal). Harmless.
+- **The given redactor can cut into ids.** It replaces any whole-word run of 9+ digits with `[REDACTED_NUM]`. A UUID
+  whose last 12-character group is all digits (about 1 in 300) loses that group in `*_id` fields. Suggested fix, a
+  change to the given file: skip UUID-shaped values. Not made without the owner's say.
+- **The redactor drops values of keys containing `address`, `session` or `auth`.** Event field names avoid them.
