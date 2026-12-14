@@ -1,6 +1,6 @@
 # Task 136: Dates and numbers by language (`@repo/i18n` formatters)
 
-- **Status:** todo
+- **Status:** in-progress
 - **Type:** feature
 - **Milestone:** M14 Hebrew and English
 - **Epic:** none
@@ -61,5 +61,6 @@ None. Owner accepted ADR-0011's default: "18.11.2026" in tables and fields, the 
 
 ## Progress log
 - 2026-12-14 – Split from task 096 (tech lead).
+- 2026-12-14 – Started in lane 2 (`feat/dates-and-numbers-by-language`). Runs alongside 135/136: `app/deleted/page.tsx`, the task page and `task-board.tsx` are touched by both, a line or two apart, so the second to merge rebases.
 
 ## Parking lot
