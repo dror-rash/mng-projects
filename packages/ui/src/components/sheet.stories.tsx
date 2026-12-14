@@ -5,23 +5,21 @@ import { expect, screen, userEvent } from "storybook/test";
 import { Button } from "./button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "./sheet";
 
-/** Sets the page's direction and theme on <html>, where the sheet's portal reads them. */
-type PageOptions = { dir?: "ltr" | "rtl"; dark?: boolean };
+/** Sets the page's theme on <html>, where the sheet's portal reads it. The direction comes from the toolbar (`globals`). */
+type PageOptions = { dark?: boolean };
 
 /** Story parameters for the page: `parameters: page({ dark: true })`. */
 const page = (options: PageOptions) => ({ page: options });
 
 function onPage(): Decorator {
   return function Page(Story, { parameters }) {
-    const { dir = "ltr", dark = false } = (parameters.page ?? {}) as PageOptions;
+    const { dark = false } = (parameters.page ?? {}) as PageOptions;
     React.useEffect(() => {
-      document.documentElement.dir = dir;
       document.documentElement.classList.toggle("dark", dark);
       return () => {
-        document.documentElement.dir = "ltr";
         document.documentElement.classList.remove("dark");
       };
-    }, [dir, dark]);
+    }, [dark]);
     return (
       <div className="min-h-64 bg-background p-6 text-foreground">
         <Story />
@@ -59,7 +57,7 @@ export const Open: Story = { args: { defaultOpen: true } };
 export const OpenDark: Story = { args: { defaultOpen: true }, parameters: page({ dark: true }) };
 
 /** In a right-to-left page the sheet opens from the right. */
-export const OpenRightToLeft: Story = { args: { defaultOpen: true }, parameters: page({ dir: "rtl" }) };
+export const OpenRightToLeft: Story = { args: { defaultOpen: true }, globals: { direction: "rtl" } };
 
 /** Escape closes the sheet and focus goes back to the button that opened it. */
 export const ClosesWithEscape: Story = {

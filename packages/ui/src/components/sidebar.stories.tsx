@@ -7,23 +7,21 @@ import { Button } from "./button";
 import { Sidebar, SidebarInset, SidebarLink, SidebarPanel, SidebarTopBar } from "./sidebar";
 import { SidebarDrawer } from "./sidebar-drawer";
 
-/** Sets the page's direction and theme on <html>, where the drawer's portal reads them too. */
-type PageOptions = { dir?: "ltr" | "rtl"; dark?: boolean };
+/** Sets the page's theme on <html>, where the drawer's portal reads it too. The direction comes from the toolbar (`globals`). */
+type PageOptions = { dark?: boolean };
 
 /** Story parameters for the page: `parameters: page({ dark: true })`. */
 const page = (options: PageOptions) => ({ page: options });
 
 function onPage(): Decorator {
   return function Page(Story, { parameters }) {
-    const { dir = "ltr", dark = false } = (parameters.page ?? {}) as PageOptions;
+    const { dark = false } = (parameters.page ?? {}) as PageOptions;
     React.useEffect(() => {
-      document.documentElement.dir = dir;
       document.documentElement.classList.toggle("dark", dark);
       return () => {
-        document.documentElement.dir = "ltr";
         document.documentElement.classList.remove("dark");
       };
-    }, [dir, dark]);
+    }, [dark]);
     return (
       <div className="bg-background text-foreground">
         <Story />
@@ -111,7 +109,7 @@ export const Light: Story = {};
 export const Dark: Story = { parameters: page({ dark: true }) };
 
 /** In Hebrew the menu is on the right; the logical classes mirror it. */
-export const RightToLeft: Story = { parameters: page({ dir: "rtl" }) };
+export const RightToLeft: Story = { globals: { direction: "rtl" } };
 
 /** On a record from another workspace, the switcher says so. */
 export const InAnotherWorkspace: Story = { render: () => <Frame otherWorkspace /> };
@@ -162,7 +160,7 @@ export const PhoneOpen: Story = { render: () => <TopBar open /> };
 export const PhoneOpenDark: Story = { render: () => <TopBar open />, parameters: page({ dark: true }) };
 
 /** In Hebrew the drawer opens from the right. */
-export const PhoneOpenRightToLeft: Story = { render: () => <TopBar open />, parameters: page({ dir: "rtl" }) };
+export const PhoneOpenRightToLeft: Story = { render: () => <TopBar open />, globals: { direction: "rtl" } };
 
 /** The menu button opens the drawer and Escape closes it. */
 export const PhoneOpensAndCloses: Story = {
