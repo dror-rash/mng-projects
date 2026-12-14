@@ -15,6 +15,6 @@ export function columnStep(code: string, dir: Direction): -1 | 0 | 1 {
 /** The reading direction at `node`: its closest `dir="ltr"`/`"rtl"` ancestor, else the document's. */
 export function directionAt(node: EventTarget | null): Direction {
   const element = node instanceof Element ? node : null;
-  const dir = element?.closest('[dir="rtl" i], [dir="ltr" i]')?.getAttribute("dir") ?? document.documentElement.dir;
-  return dir.toLowerCase() === "rtl" ? "rtl" : "ltr";
+  const dir = element?.closest('[dir="rtl"], [dir="ltr"]')?.getAttribute("dir") ?? document.documentElement.dir;
+  return dir === "rtl" ? "rtl" : "ltr";
 }
