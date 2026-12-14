@@ -1,0 +1,65 @@
+# Task 136: Dates and numbers by language (`@repo/i18n` formatters)
+
+- **Status:** todo
+- **Type:** feature
+- **Milestone:** M14 Hebrew and English
+- **Epic:** none
+- **Security review:** no
+- **Zone / package:** `packages/i18n` (new `format.ts` and its test), `apps/dashboard` (the 7 files below), `e2e`
+- **Feature file:** `docs/features/language.feature` (`@task:136`: "Dates follow the language")
+- **Depends on:** task 094 (done; the locale on every request); ADR-0011. Can run alongside tasks 135 and 096.
+
+Split from task 096 on 2026-12-14 (tech lead).
+
+## Why
+In Hebrew a due date has to read the Israeli way ("18.11.2026"). Today every date is formatted in English in place, and two lists use the server's own time zone (`toLocaleDateString()` with no options).
+
+## Scope
+- **Formatters in `@repo/i18n`**, each taking the value and the `Locale`, always `timeZone: "UTC"` (ADR-0007 pending, task 041), `he` → `he-IL`, `en` → `en-US`:
+  - `formatDay` for tables and fields: `he` "18.11.2026", `en` "Nov 18, 2026" (today's `dateStyle: "medium"`);
+  - `formatDayShort` for cards without the year: `he` "18.11", `en` "Nov 18";
+  - `formatDayLong` for headings: `he` "18 בנובמבר 2026", `en` "November 18, 2026";
+  - `formatDateTime` for stamps: `he` "18.11.2026, 14:05", `en` "Nov 18, 2026, 2:05 PM";
+  - `formatNumber` for counts and percentages (`he-IL` / `en-US` grouping).
+  They accept a `Date` or a calendar date string (`YYYY-MM-DD`, as `due-dates.ts` stores it) and cache one `Intl` formatter per locale and style.
+- **Call sites** (every `toLocaleDateString` / `Intl.DateTimeFormat` in the zones):
+  - `apps/dashboard/features/tasks/due-dates.ts` (`formatDueDate`: `LONG`, `SHORT`; it takes the locale and its callers pass it: the task page, My tasks, the board, the reading page);
+  - `apps/dashboard/app/workspace/page.tsx`, `app/deleted/page.tsx`;
+  - `features/organizations/notes/notes-section.tsx`, `features/attachments/reports-section.tsx`;
+  - `features/projects/project-list.tsx`, `features/projects/project-table.tsx` (`toLocaleDateString()` today: server time zone and locale);
+  - the overview's stat numbers through `formatNumber`.
+- Each server component reads the locale the way task 094's pages already do; client components get it from the provider or as a prop.
+
+## Out of scope
+- Time zones (task 041): dates stay in UTC.
+- Translating the words around the dates ("Due", "Started"): tasks 097–100.
+- Hebrew calendar dates.
+
+## Acceptance criteria
+- [ ] In Hebrew a task's due date shows as day.month.year. ("Dates follow the language")
+- [ ] Each formatter gives the forms above in both languages, from a `Date` and from a `YYYY-MM-DD` string, and a date near midnight UTC doesn't move a day (`packages/i18n/src/format.test.ts`).
+- [ ] `formatDueDate` passes the locale through (`features/tasks/due-dates.test.ts`).
+- [ ] No `toLocaleDateString`, `toLocaleString`, `toLocaleTimeString` or `new Intl.DateTimeFormat` / `Intl.NumberFormat` left in `apps/` (`git grep` in the PR; task 133's lint rule may enforce it later).
+- [ ] English pages show the same dates as before: every existing scenario passes unchanged.
+
+## Security notes
+No data, roles or access change.
+
+## Approach (brief)
+- **Red first:** remove `@wip` from "Dates follow the language", add the new step, show the red run; then `format.test.ts` red, then the formatters, then the call sites (one commit).
+- Keep `en` output identical to today's so no English scenario changes; the only change in English is that the two project lists format in UTC with `en-US` (they used the server's defaults).
+- No ADR: `Intl` with fixed locales and UTC is ADR-0011's plan. `docs/ARCHITECTURE.md`: one line under i18n ("dates and numbers through `@repo/i18n` formatters").
+- Reviewers: `reviewer` only.
+
+## Test plan
+- **Acceptance:** `language.feature` `@task:136`, reusing `the project has a task {string}`, `the task {string} is due {int} days from today`, `my language cookie is set to {string}` and `I open the {string} task`.
+- **New step:** `the task {string} shows the due date {int} days from today written day.month.year`: today + N in UTC, formatted `D.M.YYYY` with two-digit day and month (as `he-IL` prints it), found next to the task's due label.
+- **Unit:** `format.test.ts`; `due-dates.test.ts`.
+
+## Open questions
+None. Owner accepted ADR-0011's default: "18.11.2026" in tables and fields, the long form in headings.
+
+## Progress log
+- 2026-12-14 – Split from task 096 (tech lead).
+
+## Parking lot

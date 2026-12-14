@@ -4,7 +4,7 @@
 - **Milestone:** M14 Hebrew and English
 - **Zone / package:** `apps/dashboard` (`features/projects`, `features/tasks`, `features/layout`, `features/navigation`, `features/workspaces` header parts, home page), `e2e`
 - **Feature file:** `docs/features/language.feature` (`@task:098`)
-- **Depends on:** tasks 094 and 096
+- **Depends on:** tasks 094, 135 (logical CSS lint rule) and 136 (dates by language); task 096 (font, `dir="auto"`) can run alongside (split 2026-12-14)
 
 ## Why
 The overview, the projects table and the task board are where people spend their day.

@@ -4,7 +4,7 @@
 - **Milestone:** M14 Hebrew and English
 - **Zone / package:** `apps/dashboard` (`features/visits`, `features/attachments`, `features/reading-forms`, `features/readings`), `e2e`
 - **Feature file:** `docs/features/language.feature` (`@task:100`)
-- **Depends on:** tasks 094 and 096
+- **Depends on:** tasks 094, 135 (logical CSS lint rule) and 136 (dates by language); task 096 (font, `dir="auto"`) can run alongside (split 2026-12-14)
 
 ## Why
 Technicians record visits, photos and readings in the field; most of them will use Hebrew.

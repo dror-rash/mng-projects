@@ -88,16 +88,21 @@ Feature: Hebrew and English
     Given I am signed in with an existing account
     And my language cookie is set to "he"
     And I have a project named "Panel upgrade"
+    And the project has a task "Replace breaker"
     When my screen is 360 pixels wide
     And I am on the "Panel upgrade" project page
     Then the page is right to left
+    And the text is set in the "Heebo" font
     And the page does not scroll sideways
     When my screen is 1024 pixels wide
-    And I open "/dashboard"
+    And I am on the "Panel upgrade" project page
+    Then the board's first column is on the right
+    When I open "/dashboard"
     Then the menu is on the right
+    And every chart runs from the right
     And the page does not scroll sideways
 
-  @wip @task:096
+  @wip @task:136
   Scenario: Dates follow the language
     Given I am signed in with an existing account
     And I have a project named "Panel upgrade"

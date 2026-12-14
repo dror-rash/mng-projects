@@ -4,7 +4,7 @@
 - **Milestone:** M14 Hebrew and English
 - **Zone / package:** `apps/dashboard` (`features/organizations`, `features/sites`, `features/partners`, `features/workspaces`, `features/crews`, `features/deleted`), `e2e`
 - **Feature file:** `docs/features/language.feature` (`@task:099`)
-- **Depends on:** tasks 094 and 096
+- **Depends on:** tasks 094, 135 (logical CSS lint rule) and 136 (dates by language); task 096 (font, `dir="auto"`) can run alongside (split 2026-12-14)
 
 ## Why
 Customers and sites are the start of every job in the owner's flow.
