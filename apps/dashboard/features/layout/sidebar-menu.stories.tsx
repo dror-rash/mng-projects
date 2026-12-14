@@ -7,23 +7,21 @@ import { SidebarMenu } from "./sidebar-menu";
 const LABELS = { overview: "Overview", allProjects: "All projects", customers: "Customers" } as const;
 const items = (role: Parameters<typeof navFor>[0]) => navFor(role).map((item) => ({ ...item, label: LABELS[item.labelKey] }));
 
-/** Sets the page's direction and theme on <html>, where the drawer's portal reads them too. */
-type PageOptions = { dir?: "ltr" | "rtl"; dark?: boolean };
+/** Sets the page's theme on <html>, where the drawer's portal reads it too. The direction comes from the toolbar (`globals`). */
+type PageOptions = { dark?: boolean };
 
 /** Story parameters for the page: `parameters: page({ dark: true })`. */
 const page = (options: PageOptions) => ({ page: options });
 
 function onPage(): Decorator {
   return function Page(Story, { parameters }) {
-    const { dir = "ltr", dark = false } = (parameters.page ?? {}) as PageOptions;
+    const { dark = false } = (parameters.page ?? {}) as PageOptions;
     React.useEffect(() => {
-      document.documentElement.dir = dir;
       document.documentElement.classList.toggle("dark", dark);
       return () => {
-        document.documentElement.dir = "ltr";
         document.documentElement.classList.remove("dark");
       };
-    }, [dir, dark]);
+    }, [dark]);
     return (
       <div className="min-h-[560px] bg-background text-foreground">
         <Story />
@@ -74,5 +72,5 @@ export const Dark: Story = { args: { theme: "dark" }, parameters: page({ dark: t
 
 export const RightToLeft: Story = {
   args: { locale: "he", items: items("admin").map((item) => ({ ...item, label: { overview: "סקירה", allProjects: "כל הפרויקטים", customers: "לקוחות" }[item.labelKey] })) },
-  parameters: page({ dir: "rtl" }),
+  globals: { direction: "rtl", language: "he" },
 };

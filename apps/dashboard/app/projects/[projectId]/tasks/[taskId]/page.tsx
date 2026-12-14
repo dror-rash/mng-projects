@@ -74,7 +74,7 @@ export default async function TaskPage({ params }: { params: Promise<{ projectId
             <span>
               Due <time dateTime={task.dueDate}>{formatDueDate(task.dueDate)}</time>{" "}
               {dueState(task.dueDate, task.status, todayUtc()) === "overdue" && (
-                <span className="ml-2 font-medium text-destructive">Overdue</span>
+                <span className="ms-2 font-medium text-destructive">Overdue</span>
               )}
             </span>
           ) : (

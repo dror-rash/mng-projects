@@ -62,7 +62,7 @@ export function FormFieldsSection({
                     <TableCell>{field.options?.join(", ") ?? ""}</TableCell>
                     <TableCell>{field.required ? "Required" : "Optional"}</TableCell>
                     {removeAction && (
-                      <TableCell className="text-right">
+                      <TableCell className="text-end">
                         <FormActionButton action={removeAction} hidden={{ ...hidden, fieldId: field.id }} variant="ghost" size="sm">
                           Remove <span className="sr-only">{field.label}</span>
                         </FormActionButton>

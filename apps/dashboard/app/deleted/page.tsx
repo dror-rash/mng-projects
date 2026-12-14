@@ -59,7 +59,7 @@ export default async function DeletedPage() {
                   {item.deletedByName && <span> · by {item.deletedByName}</span>}
                 </TableCell>
                 {restore && (
-                  <TableCell className="text-right">
+                  <TableCell className="text-end">
                     <RestoreForm kind={item.kind} id={item.id} name={item.name} />
                   </TableCell>
                 )}
