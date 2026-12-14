@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { type Account, Given, origin, pacer, SIGN_IN_PATH, Then, When } from "./fixtures";
+import { daysFromToday } from "./project-tasks.steps";
 
 // Languages (task 094, ADR-0011). The choice is the `locale` cookie; without it the server reads Accept-Language.
 
@@ -76,10 +77,10 @@ Then(
   "the task {string} shows the due date {int} days from today written day.month.year",
   async ({ page }, title: string, days: number) => {
     await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
-    const date = new Date();
-    date.setUTCDate(date.getUTCDate() + days);
-    const due = date.toISOString().slice(0, 10);
+    const due = daysFromToday(days);
     const [year, month, day] = due.split("-");
-    await expect(page.locator(`time[datetime="${due}"]`)).toHaveText(`${day}.${month}.${year}`);
+    // The date next to the task's "Due" label, not any other date on the page.
+    const dueLine = page.locator("span").filter({ hasText: /^\s*Due\s/ });
+    await expect(dueLine.locator(`time[datetime="${due}"]`)).toHaveText(`${day}.${month}.${year}`);
   },
 );
