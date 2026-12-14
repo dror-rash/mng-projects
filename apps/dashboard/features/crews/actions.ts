@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq, getDb, schema, withAccess } from "@repo/db";
+import { log } from "@repo/log/server";
 import { revalidatePath } from "next/cache";
 
 import { requireAdmin } from "@/features/access/require-change";
@@ -47,6 +48,7 @@ export async function addCrewMemberAction(_prev: FormState, formData: FormData):
   if (!("projectId" in result)) {
     return result;
   }
+  log.info("Crew member added", { event: "crew.member.added", feature: "crews", project_id: result.projectId });
   revalidateCrew(result.projectId);
   return {};
 }
@@ -60,5 +62,6 @@ export async function removeCrewMemberAction(formData: FormData) {
       .where(and(eq(schema.projectWorker.projectId, project.id), eq(schema.projectWorker.userId, String(formData.get("userId") ?? ""))));
     return project.id;
   });
+  log.info("Crew member removed", { event: "crew.member.removed", feature: "crews", project_id: projectId });
   revalidateCrew(projectId);
 }
