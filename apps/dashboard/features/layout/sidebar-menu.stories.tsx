@@ -72,5 +72,5 @@ export const Dark: Story = { args: { theme: "dark" }, parameters: page({ dark: t
 
 export const RightToLeft: Story = {
   args: { locale: "he", items: items("admin").map((item) => ({ ...item, label: { overview: "סקירה", allProjects: "כל הפרויקטים", customers: "לקוחות" }[item.labelKey] })) },
-  globals: { direction: "rtl" },
+  globals: { direction: "rtl", language: "he" },
 };

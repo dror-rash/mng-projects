@@ -38,6 +38,8 @@ export const directionGlobals = {
 export const withDirection: Decorator = (Story, { globals }) => {
   const dir = pick(DIRECTIONS, globals.direction);
   const lang = pick(LANGUAGES, globals.language);
+  // Set on every story render, so <html> always matches the story on screen. An autodocs page renders several
+  // stories at once and they would race on it; autodocs is off today (no `tags: ["autodocs"]`).
   document.documentElement.dir = dir;
   document.documentElement.lang = lang;
   return (
