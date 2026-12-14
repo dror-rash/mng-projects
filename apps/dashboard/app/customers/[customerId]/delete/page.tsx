@@ -28,7 +28,7 @@ export default async function DeleteCustomerPage({ params }: { params: Promise<{
     <main className="mx-auto flex min-h-screen max-w-lg items-center p-6">
       <Card className="w-full">
         <CardHeader>
-          <CardTitle>Delete &ldquo;{customer.name}&rdquo;?</CardTitle>
+          <CardTitle>Delete &ldquo;<bdi>{customer.name}</bdi>&rdquo;?</CardTitle>
           <CardDescription>
             {subCompanies.length > 0 ? (
               <>Delete its sub-companies first: {subCompanies.map((c) => c.name).join(", ")}</>
@@ -42,7 +42,7 @@ export default async function DeleteCustomerPage({ params }: { params: Promise<{
         <CardContent>
           {blocked ? (
             <Button asChild variant="outline">
-              <Link href={`/customers/${customer.id}`}>Back to {customer.name}</Link>
+              <Link href={`/customers/${customer.id}`}>Back to <bdi>{customer.name}</bdi></Link>
             </Button>
           ) : (
             <form action={deleteCustomerAction} className="flex gap-2">

@@ -28,7 +28,7 @@ export default async function EditContactPage({
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} {...await recordWorkspace(session.user.id, workspace, customer.workspaceId)} className="max-w-2xl p-6">
       <Card>
         <CardHeader>
-          <CardTitle>Edit contact at {customer.name}</CardTitle>
+          <CardTitle>Edit contact at <bdi>{customer.name}</bdi></CardTitle>
         </CardHeader>
         <CardContent>
           <ContactForm owner={{ kind: "customer", id: customer.id }} contact={contact} />

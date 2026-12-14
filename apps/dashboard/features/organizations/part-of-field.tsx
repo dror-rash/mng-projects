@@ -40,7 +40,7 @@ export function PartOfField({
       </NativeSelect>
       {locked ? (
         <p id="parentId-hint" className="text-xs text-muted-foreground">
-          {name} has sub-companies, so it can&apos;t be part of another company.
+          <bdi>{name}</bdi> has sub-companies, so it can&apos;t be part of another company.
         </p>
       ) : (
         <p className="text-xs text-muted-foreground">Choose a company if this is one of its sub-companies or brands.</p>

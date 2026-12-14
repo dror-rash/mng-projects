@@ -25,7 +25,7 @@ export default async function DeleteSitePage({ params }: { params: Promise<{ sit
     <main className="mx-auto flex min-h-screen max-w-lg items-center p-6">
       <Card className="w-full">
         <CardHeader>
-          <CardTitle>Delete &ldquo;{site.name}&rdquo;?</CardTitle>
+          <CardTitle>Delete &ldquo;<bdi>{site.name}</bdi>&rdquo;?</CardTitle>
           <CardDescription>
             {projects.length > 0
               ? siteInUseMessage(projects)

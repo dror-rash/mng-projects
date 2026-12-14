@@ -83,7 +83,7 @@ export function CustomerSiteFields({
         </NativeSelect>
         {customer && options.length === 0 && (
           <p id="siteId-hint" className="text-xs text-muted-foreground">
-            {customer.name} has no sites yet.{" "}
+            <bdi>{customer.name}</bdi> has no sites yet.{" "}
             {canAddSite ? (
               <Link href={`/sites/new?customer=${customer.id}`} className="font-medium text-foreground underline">
                 Add a site

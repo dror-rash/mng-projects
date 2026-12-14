@@ -78,7 +78,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ partne
             )}
             {partner.canChange && (
               <p className="text-sm text-muted-foreground">
-                Invite people as users of {partner.name} from the{" "}
+                Invite people as users of <bdi>{partner.name}</bdi> from the{" "}
                 <Link href="/workspace" className="underline">members page</Link>.
               </p>
             )}
