@@ -1,6 +1,7 @@
 "use server";
 
 import { eq, getDb, recordStageChange, schema, withAccess } from "@repo/db";
+import { log } from "@repo/log/server";
 import { getTranslations } from "next-intl/server";
 
 import { requireActionSession } from "@/features/auth/require-session";
@@ -56,6 +57,7 @@ export async function changeStageAction(_prev: FormState, formData: FormData): P
     if (locked && locked.stage !== choice.value) {
       await db.update(schema.project).set({ stage: choice.value, updatedAt: new Date() }).where(eq(schema.project.id, project.id));
       await recordStageChange({ projectId: project.id, fromStage: locked.stage, toStage: choice.value, changedBy: session.user.id });
+      return { id: project.id, changed: { from: locked.stage, to: choice.value } };
     }
     return { id: project.id };
   });
@@ -65,6 +67,15 @@ export async function changeStageAction(_prev: FormState, formData: FormData): P
   }
   if (!("id" in result)) {
     return result;
+  }
+  if ("changed" in result && result.changed) {
+    log.info("Project stage changed", {
+      event: "project.stage.changed",
+      feature: "projects",
+      project_id: result.id,
+      from_stage: result.changed.from,
+      to_stage: result.changed.to,
+    });
   }
   revalidateOverviews();
   return redirectFromAction(`/projects/${result.id}`);

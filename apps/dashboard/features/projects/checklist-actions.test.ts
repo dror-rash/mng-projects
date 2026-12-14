@@ -1,4 +1,6 @@
 import type * as Db from "@repo/db";
+import { createLogger } from "@repo/log";
+import { useLogger } from "@repo/log/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // `toggleChecklistItemAction` with stand-ins around it: the session, the project access check (its own DB tests and
@@ -39,7 +41,10 @@ const post = (entries: Record<string, string>) => {
   return toggleChecklistItemAction(data);
 };
 
+let logged: Record<string, unknown>[];
 beforeEach(() => {
+  logged = [];
+  useLogger(createLogger({ write: (line) => void logged.push(JSON.parse(line)) }));
   db.transactions = 0;
   db.ticks = [];
   db.unticks = [];
@@ -103,5 +108,21 @@ describe("toggleChecklistItemAction", () => {
     await expect(post({ projectId: "someone-elses", item: "made_up", done: "true" })).rejects.toThrow("Not found");
     expect(db.ticks).toEqual([]);
     expect(db.unticks).toEqual([]);
+  });
+
+  it("logs project.checklist.item.toggled with the item key and done, once ticked or unticked", async () => {
+    await post({ projectId: "project-1", item: "quote.sent", done: "true" });
+    await post({ projectId: "project-1", item: "quote.sent", done: "false" });
+    expect(logged).toEqual([
+      expect.objectContaining({ severity: "INFO", event: "project.checklist.item.toggled", feature: "projects", project_id: "project-1", item: "quote.sent", done: true }),
+      expect.objectContaining({ event: "project.checklist.item.toggled", project_id: "project-1", item: "quote.sent", done: false }),
+    ]);
+  });
+
+  it("logs nothing when the item or the project is refused", async () => {
+    await expect(post({ projectId: "project-1", item: "made_up", done: "true" })).rejects.toThrow();
+    access.mockRejectedValue(new Error("Not found"));
+    await expect(post({ projectId: "someone-elses", item: "quote.sent", done: "true" })).rejects.toThrow("Not found");
+    expect(logged).toEqual([]);
   });
 });

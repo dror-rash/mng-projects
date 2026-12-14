@@ -1,6 +1,7 @@
 "use server";
 
 import { eq, getDb, schema, withAccess } from "@repo/db";
+import { log } from "@repo/log/server";
 
 import { requireActionSession } from "@/features/auth/require-session";
 import { type FormState, invalid } from "@/features/forms/form-state";
@@ -46,11 +47,12 @@ export async function createProjectAction(_prev: FormState, formData: FormData):
       .insert(schema.project)
       .values({ id, ...checked.value, ...owner, stage: value, ownerId: session.user.id, workspaceId: workspace.id });
     await recordFirstStage(id, value, session.user.id);
-    return { id };
+    return { id, stage: value };
   });
   if (!("id" in result)) {
     return result;
   }
+  log.info("Project created", { event: "project.created", feature: "projects", project_id: result.id, stage: result.stage });
   revalidateOverviews();
   return redirectFromAction(`/projects/${result.id}`);
 }
@@ -78,6 +80,7 @@ export async function updateProjectAction(_prev: FormState, formData: FormData):
   if (!("id" in result)) {
     return result;
   }
+  log.info("Project updated", { event: "project.updated", feature: "projects", project_id: result.id });
   revalidateOverviews();
   return redirectFromAction(`/projects/${result.id}`);
 }
@@ -100,6 +103,7 @@ export async function setProjectLifecycleAction(formData: FormData) {
       .where(eq(schema.project.id, project.id));
     return project.id;
   });
+  log.info("Project lifecycle changed", { event: "project.lifecycle.changed", feature: "projects", project_id: id, to_lifecycle: lifecycle });
   revalidateOverviews();
   return redirectFromAction(`/projects/${id}`);
 }
@@ -110,13 +114,15 @@ export async function setProjectLifecycleAction(formData: FormData) {
  */
 export async function deleteProjectAction(formData: FormData) {
   const session = await requireActionSession();
-  await withAccess(session.user.id, async () => {
+  const id = await withAccess(session.user.id, async () => {
     const project = await requireProjectAccess(session.user.id, String(formData.get("projectId") ?? ""));
     await getDb()
       .update(schema.project)
       .set({ deletedAt: new Date(), deletedBy: session.user.id })
       .where(eq(schema.project.id, project.id));
+    return project.id;
   });
+  log.info("Project deleted", { event: "project.deleted", feature: "projects", project_id: id });
   revalidateOverviews();
   return redirectFromAction("/");
 }
