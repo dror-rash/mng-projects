@@ -1,7 +1,9 @@
+import { formatDay } from "@repo/i18n";
 import { Badge } from "@repo/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 
 import { roleChoiceLabel } from "@/features/access/roles";
+import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
 import { listPartners } from "@/features/partners/queries";
 import { InviteForm } from "@/features/workspaces/invite-form";
@@ -13,15 +15,14 @@ import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
 export const dynamic = "force-dynamic";
 
-const DATE = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
-
 export default async function WorkspacePage() {
   const { session, workspace } = await requireWorkspace("/workspace");
   const isAdmin = workspace.role === "admin";
-  const [members, invites, partnerRows] = await Promise.all([
+  const [members, invites, partnerRows, locale] = await Promise.all([
     listMembers(session.user.id, workspace.id),
     isAdmin ? listOpenInvites(session.user.id, workspace.id) : Promise.resolve([]),
     isAdmin ? listPartners(session.user.id, workspace.id) : Promise.resolve([]),
+    pageLocale(),
   ]);
   // Only what the role selects need (the role choices are "partner:<id>").
   const partners = partnerRows.map((p) => ({ id: p.id, name: p.name }));
@@ -83,11 +84,11 @@ export default async function WorkspacePage() {
                     return (
                       <li key={invite.id} className="flex items-start justify-between gap-3 py-2 text-sm">
                         <span className="text-muted-foreground">
-                          Created {DATE.format(invite.createdAt)} ·{" "}
-                          {expired ? "expired" : `expires ${DATE.format(invite.expiresAt)}`} ·{" "}
+                          Created {formatDay(invite.createdAt, locale)} ·{" "}
+                          {expired ? "expired" : `expires ${formatDay(invite.expiresAt, locale)}`} ·{" "}
                           {roleChoiceLabel(invite.role, invite.partnerName)}
                         </span>
-                        <RevokeInviteForm workspaceId={workspace.id} inviteId={invite.id} created={DATE.format(invite.createdAt)} />
+                        <RevokeInviteForm workspaceId={workspace.id} inviteId={invite.id} created={formatDay(invite.createdAt, locale)} />
                       </li>
                     );
                   })}

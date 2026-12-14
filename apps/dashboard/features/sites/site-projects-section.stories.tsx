@@ -9,6 +9,7 @@ const meta = {
   args: {
     siteId: "haifa",
     canStart: true,
+    locale: "en",
     projects: [
       { id: "p1", name: "Forklift bay", description: "New charging points", createdAt: new Date("2026-10-20T00:00:00Z") },
       { id: "p2", name: "Store wiring", description: null, createdAt: new Date("2026-09-02T00:00:00Z") },

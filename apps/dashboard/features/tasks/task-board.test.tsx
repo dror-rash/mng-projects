@@ -33,7 +33,7 @@ function column(name: string) {
 
 function renderBoard(tasks: BoardTask[], moveAction: (formData: FormData) => Promise<void> = vi.fn(async () => {})) {
   return render(
-    <TaskBoard projectId="project-1" tasks={tasks} today="2026-10-30" moveAction={moveAction} deleteAction={vi.fn(async () => {})} />,
+    <TaskBoard projectId="project-1" tasks={tasks} today="2026-10-30" locale="en" moveAction={moveAction} deleteAction={vi.fn(async () => {})} />,
   );
 }
 
@@ -117,6 +117,7 @@ describe("TaskBoard", () => {
         projectId="project-1"
         tasks={[task()]}
         today="2026-10-30"
+        locale="en"
         moveAction={vi.fn(async () => {})}
         deleteAction={vi.fn(async () => {})}
         readOnly

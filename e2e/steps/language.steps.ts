@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { type Account, Given, origin, pacer, SIGN_IN_PATH, Then, When } from "./fixtures";
+import { daysFromToday } from "./project-tasks.steps";
 
 // Languages (task 094, ADR-0011). The choice is the `locale` cookie; without it the server reads Accept-Language.
 
@@ -69,3 +70,17 @@ When("the teammate logs out", async ({ page }) => {
   await page.getByRole("button", { name: "Log out" }).click();
   await page.waitForURL((url) => url.pathname === "/login", { waitUntil: "load" });
 });
+
+// Dates by language (task 136). The expected text is worked out here from the UTC calendar day, not with Intl,
+// so the check doesn't share the formatter it tests: he-IL writes a day as DD.MM.YYYY.
+Then(
+  "the task {string} shows the due date {int} days from today written day.month.year",
+  async ({ page }, title: string, days: number) => {
+    await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
+    const due = daysFromToday(days);
+    const [year, month, day] = due.split("-");
+    // The date next to the task's "Due" label, not any other date on the page.
+    const dueLine = page.locator("span").filter({ hasText: /^\s*Due\s/ });
+    await expect(dueLine.locator(`time[datetime="${due}"]`)).toHaveText(`${day}.${month}.${year}`);
+  },
+);

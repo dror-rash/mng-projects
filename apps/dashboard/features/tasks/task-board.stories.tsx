@@ -18,6 +18,7 @@ const meta = {
     projectId: "project-1",
     tasks,
     today: "2026-10-30",
+    locale: "en",
     moveAction: fn(async () => {}),
     deleteAction: fn(async () => {}),
   },

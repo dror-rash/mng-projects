@@ -1,6 +1,6 @@
 # Task 136: Dates and numbers by language (`@repo/i18n` formatters)
 
-- **Status:** todo
+- **Status:** in-review
 - **Type:** feature
 - **Milestone:** M14 Hebrew and English
 - **Epic:** none
@@ -61,5 +61,13 @@ None. Owner accepted ADR-0011's default: "18.11.2026" in tables and fields, the 
 
 ## Progress log
 - 2026-12-14 – Split from task 096 (tech lead).
+- 2026-12-14 – Started in lane 2 (`feat/dates-and-numbers-by-language`). Runs alongside 135/136: `app/deleted/page.tsx`, the task page and `task-board.tsx` are touched by both, a line or two apart, so the second to merge rebases.
+- 2026-12-14 – Red (spec-writer): `@wip` off "Dates follow the language", new step in `language.steps.ts` (fails: "Dec 21, 2026" instead of "21.12.2026"); `I open the {string} task` now finds my task by title when no earlier step kept its URL. `packages/i18n/src/format.test.ts` red (no `./format`), `due-dates.test.ts` red (`formatDueDate(date, locale, style, today)`).
+- 2026-12-14 – Green (implementer): `@repo/i18n` `format.ts` (`formatDay`, `formatDayShort`, `formatDayLong`, `formatDateTime`, `formatNumber`; Hebrew spells out 2-digit day/month and `h23`, English keeps `en-US` `dateStyle`). `formatDueDate(date, locale, style, today)`; the locale reaches every caller (also the visit and reading pages, `visitName`, `readingValueText`, `nextStep`, `listDeleted`) from `pageLocale()` (`features/language/page-locale.ts`) as a `locale` argument or prop. Overview counts through `formatNumber`. The two project lists now print `Nov 18, 2026` in UTC instead of the server's `toLocaleDateString()`. No `toLocale*String` / `Intl.DateTimeFormat` / `Intl.NumberFormat` left in `apps/`. `@task:136` passes locally; the full e2e suite runs on CI (owner decision, 2026-12-14).
+- 2026-12-14 – Fix round 1 (implementer): `I open the {string} task` reads the card's link from the board instead of the database and no longer writes `keptUrl`; the date check reuses `daysFromToday` and reads the date next to "Due"; Hebrew assertions for `visitName`, `readingValueText` and `nextStep`; the formatters refuse a date string that isn't `YYYY-MM-DD` or a UTC stamp ending in `Z`; nits; lesson added. `@task:136` and the task-details scenario that uses the step pass; the full suite runs on CI.
+- 2026-12-14 – QA PASS (lane 2): @task:136 and the open-task scenario pass, 70/70 English-date regression scenarios, units green, the grep is empty. Merged main (task 135); lint with `repo/logical-css` passes. Full e2e on CI (owner decision). In review.
 
 ## Parking lot
+- `pageLocale()` in `app/layout.tsx` and `features/layout/app-sidebar.tsx` (both still parse `getLocale()` themselves).
+- Hebrew stories for `TaskBoard` and `ReportsSection`.
+- Move the visit-name formatting out of `listDeleted` into the deleted page, so the query doesn't take a locale.

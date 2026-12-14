@@ -1,3 +1,4 @@
+import type { Locale } from "@repo/i18n";
 import { Button } from "@repo/ui/button";
 import { Card } from "@repo/ui/card";
 import Link from "next/link";
@@ -16,11 +17,13 @@ export function SiteProjectsSection({
   projects,
   progress,
   canStart,
+  locale,
 }: {
   siteId: string;
   projects: Project[];
   progress: Map<string, TaskSummary>;
   canStart: boolean;
+  locale: Locale;
 }) {
   return (
     <section aria-labelledby="site-projects-heading" className="space-y-3">
@@ -35,7 +38,7 @@ export function SiteProjectsSection({
       {projects.length === 0 ? (
         <Card className="border-dashed p-6 text-center text-sm text-muted-foreground">No projects at this site yet.</Card>
       ) : (
-        <ProjectList projects={projects} progress={progress} showCustomer={false} />
+        <ProjectList projects={projects} progress={progress} showCustomer={false} locale={locale} />
       )}
     </section>
   );

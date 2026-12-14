@@ -11,7 +11,7 @@ const meta = {
   title: "Dashboard/VisitsSection",
   component: VisitsSection,
   parameters: { layout: "padded" },
-  args: { projectId: "p1", visits, canRecord: true },
+  args: { projectId: "p1", visits, canRecord: true, locale: "en" },
 } satisfies Meta<typeof VisitsSection>;
 
 export default meta;

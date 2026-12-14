@@ -104,28 +104,32 @@ describe("parseReadingValues", () => {
 
 describe("readingValueText", () => {
   it("shows a number with its unit, or alone", () => {
-    expect(readingValueText(voltage, 230)).toBe("230 V");
-    expect(readingValueText({ ...voltage, unit: null }, 4.5)).toBe("4.5");
+    expect(readingValueText(voltage, 230, "en")).toBe("230 V");
+    expect(readingValueText({ ...voltage, unit: null }, 4.5, "en")).toBe("4.5");
   });
 
   it("shows Yes/no, choices, text and dates", () => {
-    expect(readingValueText(trips, true)).toBe("Yes");
-    expect(readingValueText(trips, false)).toBe("No");
-    expect(readingValueText(condition, "Worn")).toBe("Worn");
-    expect(readingValueText(remarks, "Looks fine")).toBe("Looks fine");
-    expect(readingValueText(checkedOn, "2026-11-02")).toBe("Nov 2, 2026");
+    expect(readingValueText(trips, true, "en")).toBe("Yes");
+    expect(readingValueText(trips, false, "en")).toBe("No");
+    expect(readingValueText(condition, "Worn", "en")).toBe("Worn");
+    expect(readingValueText(remarks, "Looks fine", "en")).toBe("Looks fine");
+    expect(readingValueText(checkedOn, "2026-11-02", "en")).toBe("Nov 2, 2026");
+  });
+
+  it("writes a date as day.month.year in Hebrew", () => {
+    expect(readingValueText(checkedOn, "2026-11-02", "he")).toBe("02.11.2026");
   });
 
   it("shows an empty field as not filled in", () => {
     for (const field of fields) {
-      expect(readingValueText(field, undefined)).toBe("Not filled in");
-      expect(readingValueText(field, null)).toBe("Not filled in");
+      expect(readingValueText(field, undefined, "en")).toBe("Not filled in");
+      expect(readingValueText(field, null, "en")).toBe("Not filled in");
     }
   });
 
   it("shows a stored value of an unexpected shape as text", () => {
-    expect(readingValueText(voltage, "230")).toBe("230");
-    expect(readingValueText(checkedOn, "not a date")).toBe("not a date");
+    expect(readingValueText(voltage, "230", "en")).toBe("230");
+    expect(readingValueText(checkedOn, "not a date", "en")).toBe("not a date");
   });
 });
 

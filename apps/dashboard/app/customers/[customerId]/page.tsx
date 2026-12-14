@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
 import { recordWorkspace } from "@/features/layout/record-workspace";
 import { ContactsSection } from "@/features/organizations/contacts/contacts-section";
@@ -45,7 +46,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
   // Starting a project for this customer: admins, like changing it (partners start their own with task 049).
   const canStartProjects = customer.canChange;
   const isTopLevel = customer.parentId === null;
-  const [contacts, notes, projects, projectCounts, openTasks, subCompanies, sites] = await Promise.all([
+  const [contacts, notes, projects, projectCounts, openTasks, subCompanies, sites, locale] = await Promise.all([
     listContacts(session.user.id, customer.id),
     listNotes(session.user.id, customer.id),
     listCustomerProjects(session.user.id, customer.workspaceId, customer.id),
@@ -53,6 +54,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
     listCustomerOpenTasks(session.user.id, customer.workspaceId, customer.id),
     isTopLevel ? listSubCompanies(session.user.id, customer.workspaceId, customer.id) : Promise.resolve([]),
     listCustomerSites(session.user.id, customer.id),
+    pageLocale(),
   ]);
 
   return (
@@ -155,7 +157,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
             )}
           </Card>
         ) : (
-          <ProjectList projects={projects} progress={summarizeProjectStatusCounts(projectCounts)} showCustomer={subCompanies.length > 0} />
+          <ProjectList projects={projects} progress={summarizeProjectStatusCounts(projectCounts)} showCustomer={subCompanies.length > 0} locale={locale} />
         )}
       </section>
 
@@ -194,7 +196,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
         primaryContactId={customer.primaryContactId}
         readOnly={!customer.canChange}
       />
-      <NotesSection customerId={customer.id} notes={notes} readOnly={!customer.canChange} />
+      <NotesSection customerId={customer.id} notes={notes} readOnly={!customer.canChange} locale={locale} />
     </AppFrame>
   );
 }

@@ -19,7 +19,7 @@ const meta = {
   title: "Dashboard/ReportsSection",
   component: ReportsSection,
   parameters: { layout: "padded" },
-  args: { projectId: "p1", reports, uploader, deleteAction: () => {} },
+  args: { projectId: "p1", reports, uploader, deleteAction: () => {}, locale: "en" },
 } satisfies Meta<typeof ReportsSection>;
 
 export default meta;

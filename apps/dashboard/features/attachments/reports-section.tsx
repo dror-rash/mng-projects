@@ -1,3 +1,4 @@
+import { formatDay, type Locale } from "@repo/i18n";
 import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import type { ReactNode } from "react";
@@ -13,8 +14,6 @@ type Report = {
   canDelete: boolean;
 };
 
-const STAMP = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
-
 /**
  * A project's uploaded reports (task 064): each by name (downloaded through `/attachments/<id>`, which
  * checks access), size, who uploaded it and when, newest first. The `uploader` (for those who can work on
@@ -25,11 +24,13 @@ export function ReportsSection({
   reports,
   uploader,
   deleteAction,
+  locale,
 }: {
   projectId: string;
   reports: Report[];
   uploader?: ReactNode;
   deleteAction?: (formData: FormData) => void | Promise<void>;
+  locale: Locale;
 }) {
   return (
     <section aria-labelledby="reports-heading">
@@ -52,7 +53,7 @@ export function ReportsSection({
                       {formatSize(report.sizeBytes)}
                       {report.uploaderName && <> · {report.uploaderName}</>}
                       {" · "}
-                      <time dateTime={report.uploadedAt.toISOString()}>{STAMP.format(report.uploadedAt)}</time>
+                      <time dateTime={report.uploadedAt.toISOString()}>{formatDay(report.uploadedAt, locale)}</time>
                     </div>
                   </div>
                   {deleteAction && report.canDelete && (

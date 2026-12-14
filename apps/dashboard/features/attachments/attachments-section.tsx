@@ -1,3 +1,4 @@
+import type { Locale } from "@repo/i18n";
 import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import Link from "next/link";
@@ -30,19 +31,21 @@ export function AttachmentsSection({
   showVisits,
   uploader,
   deleteAction,
+  locale,
 }: {
   projectId: string;
   items: Item[];
   showVisits: boolean;
   uploader?: ReactNode;
   deleteAction?: (formData: FormData) => void | Promise<void>;
+  locale: Locale;
 }) {
   const photos = items.filter((i) => i.kind === "photo");
   const files = items.filter((i) => i.kind !== "photo");
   const from = (item: Item) =>
     showVisits && item.visitId && item.visitedOn ? (
       <Link href={`/projects/${projectId}/visits/${item.visitId}`} className="hover:underline">
-        {visitName(item.visitNotes, item.visitedOn)}
+        {visitName(item.visitNotes, item.visitedOn, locale)}
       </Link>
     ) : null;
   const remove = (item: Item) =>

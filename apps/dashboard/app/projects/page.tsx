@@ -5,6 +5,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { canChange, canSeeCustomers } from "@/features/access/scope";
+import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
 import { firstParam, withParams } from "@/features/navigation/search-params";
 import { listCustomerNames } from "@/features/organizations/customer-names";
@@ -38,13 +39,14 @@ export default async function AllProjectsPage({ searchParams }: { searchParams: 
     withParams("/projects", Object.fromEntries(FILTER_KEYS.map((key) => [key, firstParam(params[key])]))),
   );
 
-  const [projects, projectCounts, overdue, customers, stages, t] = await Promise.all([
+  const [projects, projectCounts, overdue, customers, stages, t, locale] = await Promise.all([
     listProjects(session.user.id, workspace.id),
     countTasksByProjectAndStatus(session.user.id, workspace.id),
     countOverdueTasksByProject(session.user.id, workspace.id, todayUtc()),
     listCustomerNames(session.user.id, workspace.id),
     stageLabels(),
     getTranslations("stageBoard"),
+    pageLocale(),
   ]);
   const filters = parseProjectFilters(params, customers.map((c) => c.id));
   const sort = parseProjectSort(params);
@@ -125,7 +127,7 @@ export default async function AllProjectsPage({ searchParams }: { searchParams: 
           ) : board ? (
             <StageBoard phases={board.phases} text={board.text} linkCustomers={canSeeCustomers(workspace.role)} />
           ) : filters.view === "tiles" ? (
-            <ProjectList projects={shown} progress={progress} linkCustomers={canSeeCustomers(workspace.role)} />
+            <ProjectList projects={shown} progress={progress} linkCustomers={canSeeCustomers(workspace.role)} locale={locale} />
           ) : (
             <ProjectTable
               projects={shown}
@@ -133,6 +135,7 @@ export default async function AllProjectsPage({ searchParams }: { searchParams: 
               sort={sort}
               sortHref={(next) => link({}, next)}
               linkCustomers={canSeeCustomers(workspace.role)}
+              locale={locale}
             />
           )}
         </>

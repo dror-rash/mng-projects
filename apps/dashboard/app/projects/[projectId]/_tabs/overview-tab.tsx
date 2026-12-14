@@ -1,3 +1,4 @@
+import { pageLocale } from "@/features/language/page-locale";
 import { mapsLink } from "@/features/sites/maps-link";
 import { ProjectSiteSection } from "@/features/sites/project-site-section";
 import { getSiteForUser, listSiteContacts } from "@/features/sites/queries";
@@ -12,7 +13,11 @@ import type { PageProject } from "./types";
 
 /** The Overview tab (task 122): where the work is, and the job's tasks. */
 export async function OverviewTab({ userId, project }: { userId: string; project: PageProject }) {
-  const [tasks, site] = await Promise.all([listProjectTasks(userId, project.id), getSiteForUser(userId, project.siteId)]);
+  const [tasks, site, locale] = await Promise.all([
+    listProjectTasks(userId, project.id),
+    getSiteForUser(userId, project.siteId),
+    pageLocale(),
+  ]);
   // Where the work is (task 055). Every project has a site (task 071); it shows while it isn't deleted.
   const siteContacts = site ? await listSiteContacts(userId, site.id) : [];
   // Most urgent first in each column; tasks arrive oldest first, and the sort keeps that within a priority.
@@ -42,6 +47,7 @@ export async function OverviewTab({ userId, project }: { userId: string; project
         projectId={project.id}
         tasks={boardTasks}
         today={todayUtc()}
+        locale={locale}
         moveAction={updateTaskStatusAction}
         deleteAction={project.canChange ? deleteTaskAction : undefined}
         readOnly={!project.canWork}
