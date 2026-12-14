@@ -351,6 +351,20 @@ check "ci.yml's fake-gcs-server allows every header createUploadUrl sends" allow
 check "docker-compose.yml's fake-gcs-server allows every header createUploadUrl sends" allows_upload_headers compose_cors_headers
 check "infra/storage.tf's bucket CORS allows every header createUploadUrl sends" allows_upload_headers tf_cors_headers
 
+# --- Release for the logs (task 138) ---
+# deploy-service.sh sets RELEASE on every revision; the Environment step derives it from the commit the run builds
+# (GITHUB_SHA, also BUILD_CONTEXT's) and exports it to the later steps, before the first deploy.
+ENV_STEP="$(awk '/^      - / { inside = ($0 ~ /^      - name: Environment$/) } /^[^ ]/ { inside = 0 } inside' "$WF")"
+check "the Environment step exports RELEASE, the commit's short SHA" \
+  grep -qE -- '^ +echo "RELEASE=\$\{GITHUB_SHA::7\}" >> "\$GITHUB_ENV"$' <<<"$ENV_STEP"
+release_before_deploy() {
+  local r d
+  r="$(grep -nE 'RELEASE=\$\{GITHUB_SHA::7\}' "$WF" | head -1 | cut -d: -f1)"
+  d="$(grep -nE 'infra/scripts/deploy-service\.sh ' "$WF" | head -1 | cut -d: -f1)"
+  [ -n "$r" ] && [ -n "$d" ] && [ "$r" -lt "$d" ]
+}
+check "RELEASE is set before the first deploy-service.sh" release_before_deploy
+
 # --- Probes: each check above catches the change it is for ---
 # A copy of the files these checks read, with one change, must fail the named check. A clean copy passes.
 if [ -z "${TEST_WORKFLOWS_PROBE:-}" ]; then
@@ -396,6 +410,8 @@ if [ -z "${TEST_WORKFLOWS_PROBE:-}" ]; then
     "perl -0pi -e 's/#\\\$\{\{ github\.sha \}\}/#\\\${{ github.ref }}/' $DEPLOY"
   check "probe: BUILD_CONTEXT reassigned in a step is caught" probe "BUILD_CONTEXT is the Git URL" \
     "printf '      - run: echo \"BUILD_CONTEXT=.\" >> \"\$GITHUB_ENV\"\n' >> $DEPLOY"
+  check "probe: RELEASE from a moving ref is caught" probe "the Environment step exports RELEASE" \
+    "perl -pi -e 's/RELEASE=\\\$\{GITHUB_SHA::7\}/RELEASE=\\\$\{GITHUB_REF_NAME\}/' $DEPLOY"
   check "probe: a run: docker buildx build step is caught" probe "no other image build" \
     "printf '      - run: docker buildx build -t x .\n' >> $DEPLOY"
   check "probe: docker/bake-action is caught" probe "no other image build" \

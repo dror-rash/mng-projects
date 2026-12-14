@@ -28,7 +28,7 @@ run() { # is_pr, script, args...
   local is_pr="$1"; shift
   : > "$TMP/log"
   PATH="$TMP/bin:$PATH" GCLOUD_LOG="$TMP/log" PROJECT=demo REGION=me-west1 CLOUDSQL_CONNECTION=demo:me-west1:app-db \
-    IS_PR="$is_pr" PR_NUMBER=7 bash "$DIR/$@"
+    IS_PR="$is_pr" PR_NUMBER=7 RELEASE="${RELEASE-abc1234}" bash "$DIR/$@"
 }
 deployed() { grep "^run deploy" "$TMP/log"; }
 
@@ -39,12 +39,26 @@ check "a preview is a tagged no-traffic revision"          sh -c "grep -q -- '--
 check "a preview deploys the image by digest"              sh -c "grep -q -- '--image $DIGEST' '$TMP/log'"
 check "a preview gets the preview bucket"                  sh -c "grep -q 'STORAGE_BUCKET=demo-files-preview' '$TMP/log'"
 check "a preview runs a pool of 2 per instance"            sh -c "grep -Eq '[ ,]DB_POOL_MAX=2(,| |$)' '$TMP/log'"
+# Task 138: what the structured logger reads (project for trace links, environment, release, minimum level).
+check "a preview names the project for trace links"        sh -c "grep -Eq '[ ,]GOOGLE_CLOUD_PROJECT=demo(,| |$)' '$TMP/log'"
+check "a preview's APP_ENV is preview"                     sh -c "grep -Eq '[ ,]APP_ENV=preview(,| |$)' '$TMP/log'"
+check "a preview's RELEASE is the short SHA"               sh -c "grep -Eq '[ ,]RELEASE=abc1234(,| |$)' '$TMP/log'"
+check "a preview logs from DEBUG"                          sh -c "grep -Eq '[ ,]LOG_LEVEL=DEBUG(,| |$)' '$TMP/log'"
 
 run false deploy-service.sh shell "${DIGEST/dashboard/shell}" >/dev/null 2>&1
 check "main deploys to shell"                              sh -c "grep -q '^run deploy shell ' '$TMP/log'"
 check "main takes BETTER_AUTH_URL from the main shell"     sh -c "grep -q 'BETTER_AUTH_URL=https://shell-123.me-west1.run.app' '$TMP/log'"
 check "main isn't tagged"                                  sh -c "! grep -q -- '--tag' '$TMP/log'"
 check "main runs a pool of 4 per instance"                 sh -c "grep -Eq '[ ,]DB_POOL_MAX=4(,| |$)' '$TMP/log'"
+check "main names the project for trace links"             sh -c "grep -Eq '[ ,]GOOGLE_CLOUD_PROJECT=demo(,| |$)' '$TMP/log'"
+check "main's APP_ENV is production"                       sh -c "grep -Eq '[ ,]APP_ENV=production(,| |$)' '$TMP/log'"
+check "main's RELEASE is the short SHA"                    sh -c "grep -Eq '[ ,]RELEASE=abc1234(,| |$)' '$TMP/log'"
+check "main logs from INFO"                                sh -c "grep -Eq '[ ,]LOG_LEVEL=INFO(,| |$)' '$TMP/log'"
+
+RELEASE= run false deploy-service.sh shell "${DIGEST/dashboard/shell}" >/dev/null 2>&1
+check "refuses to deploy without RELEASE"                  sh -c "! grep -q '^run deploy' '$TMP/log'"
+RELEASE=main run false deploy-service.sh shell "${DIGEST/dashboard/shell}" >/dev/null 2>&1
+check "refuses a RELEASE that isn't a 7-character short SHA" sh -c "! grep -q '^run deploy' '$TMP/log'"
 
 : > "$TMP/log"
 check "refuses an image without a digest"                  sh -c "! PATH='$TMP/bin:$PATH' GCLOUD_LOG='$TMP/log' PROJECT=demo REGION=me-west1 CLOUDSQL_CONNECTION=x IS_PR=false bash '$DIR/deploy-service.sh' shell me-west1-docker.pkg.dev/demo/images/shell:abc"
