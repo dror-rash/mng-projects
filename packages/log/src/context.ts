@@ -49,7 +49,7 @@ export function traceFromHeaders(headers: HeaderBag): Pick<LogContext, "traceId"
   const traceparent = header(headers, "traceparent");
   if (traceparent) {
     const m = /^[\da-f]{2}-([\da-f]{32})-([\da-f]{16})-([\da-f]{2})$/i.exec(traceparent.trim());
-    if (m) return { traceId: m[1], spanId: m[2], sampled: (Number.parseInt(m[3], 16) & 1) === 1 };
+    if (m) return { traceId: m[1], spanId: m[2], sampled: (Number.parseInt(m[3] ?? "00", 16) & 1) === 1 };
   }
   const cloud = header(headers, "x-cloud-trace-context");
   if (cloud) {

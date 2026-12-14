@@ -38,6 +38,9 @@ importers:
       '@repo/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@repo/log':
+        specifier: workspace:*
+        version: link:../../packages/log
       '@repo/storage':
         specifier: workspace:*
         version: link:../../packages/storage
@@ -126,6 +129,9 @@ importers:
       '@repo/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@repo/log':
+        specifier: workspace:*
+        version: link:../../packages/log
       '@repo/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -178,6 +184,9 @@ importers:
       '@repo/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@repo/log':
+        specifier: workspace:*
+        version: link:../../packages/log
       '@repo/ui':
         specifier: workspace:*
         version: link:../../packages/ui

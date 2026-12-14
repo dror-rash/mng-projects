@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@repo/auth": "workspace:*",
+    "@repo/log": "workspace:*",
     "@repo/ui": "workspace:*",
     "next": "^15.5.29",
     "pg": "^8.23.1",
