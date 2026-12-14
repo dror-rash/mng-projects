@@ -52,5 +52,6 @@ None.
 ## Progress log
 - 2026-12-14 – Split from task 096 (tech lead).
 - 2026-12-14 – Started in lane 1 (`refactor/logical-css-only`). Runs alongside 135/136: `app/deleted/page.tsx`, the task page and `task-board.tsx` are touched by both, a line or two apart, so the second to merge rebases.
+- 2026-12-14 – Baseline in lane 1 at d0cc909 (Node 23.6.0 here; `.nvmrc` wants 22): `pnpm lint` and `pnpm typecheck` pass (10/10 tasks). `pnpm test`: e2e 18, db 22, i18n 33, shell 4, storage 18, auth 79 passed; ui 54 passed in 1 of 22 files and dashboard 535 passed in 72 of 92 files, the other files crash on jsdom/undici under Node 23 (CI runs them). `pnpm --filter @repo/db test:db`: 208 passed (18 files). E2E baseline: CI on main at 7f069a4, 411 passed.
 
 ## Parking lot
