@@ -78,7 +78,8 @@
 }
 
 /* Hebrew pages set --font-hebrew (Heebo from next/font, on <html> in the zones' root layouts; task 096) in front of
-   Tailwind's default system stack, which English pages keep as it was. */
+   Tailwind's default system stack, which English pages keep as it was. The rest of the stack copies Tailwind 4.3.5's
+   default --font-sans: re-check it when upgrading Tailwind. */
 @theme {
   --font-sans:
     var(--font-hebrew, -apple-system), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans",
