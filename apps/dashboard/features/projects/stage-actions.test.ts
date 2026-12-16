@@ -1,4 +1,6 @@
 import type * as Db from "@repo/db";
+import { createLogger } from "@repo/log";
+import { useLogger } from "@repo/log/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // `changeStageAction` with stand-ins around it: the session, the project access check (its own DB tests and the
@@ -60,7 +62,10 @@ const post = (entries: Record<string, string>) => {
   return changeStageAction({}, data);
 };
 
+let logged: Record<string, unknown>[];
 beforeEach(() => {
+  logged = [];
+  useLogger(createLogger({ write: (line) => void logged.push(JSON.parse(line)) }));
   db.current = "inquiry";
   db.ticks = [];
   db.transactions = 0;
@@ -173,5 +178,26 @@ describe("changeStageAction", () => {
     expect(db.inserts).toEqual([]);
     expect(redirected).toHaveBeenCalledTimes(2);
     expect(redirected).toHaveBeenCalledWith("/projects/project-1");
+  });
+
+  it("logs project.stage.changed with the from and to stages, before going back to the project", async () => {
+    db.current = "quote";
+    redirected.mockImplementation(async () => {
+      expect(logged).toHaveLength(1);
+    });
+    await post({ projectId: "project-1", stage: "ordered" });
+    expect(logged).toEqual([
+      expect.objectContaining({ severity: "INFO", event: "project.stage.changed", feature: "projects", project_id: "project-1", from_stage: "quote", to_stage: "ordered" }),
+    ]);
+  });
+
+  it("logs nothing when the stage stays, is refused, asks first, or the project moved on", async () => {
+    db.current = "quote";
+    await post({ projectId: "project-1", stage: "quote" });
+    await post({ projectId: "project-1", stage: "Made up" });
+    await post({ projectId: "project-1", stage: "ordered", from: "next" });
+    db.current = "scheduled";
+    await post({ projectId: "project-1", stage: "ordered", from: "next", confirm: "yes" });
+    expect(logged).toEqual([]);
   });
 });

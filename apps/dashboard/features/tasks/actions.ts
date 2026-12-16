@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq, getDb, isNull, schema, sql, withAccess } from "@repo/db";
+import { log } from "@repo/log/server";
 import { revalidatePath } from "next/cache";
 
 import { requireActionSession } from "@/features/auth/require-session";
@@ -14,6 +15,7 @@ import { requireProjectAccess, requireProjectWorkAccess } from "@/features/proje
 
 import { nextCompletedAt } from "./activity";
 import { parseTaskInput } from "./task-input";
+import { DEFAULT_PRIORITY } from "./task-priority";
 import { parseTaskStatus } from "./task-status";
 
 // Each action does its reads and writes in one `withAccess` transaction, and redirects after it commits.
@@ -76,10 +78,11 @@ export async function createTaskAction(_prev: FormState, formData: FormData): Pr
     }
 
     // A new task is about the project's customer unless the form chose otherwise.
+    const id = crypto.randomUUID();
     await getDb()
       .insert(schema.task)
       .values({
-        id: crypto.randomUUID(),
+        id,
         projectId: project.id,
         ...fields,
         organizationId: organizationId === undefined ? project.organizationId : organizationId,
@@ -87,17 +90,26 @@ export async function createTaskAction(_prev: FormState, formData: FormData): Pr
         ...(dueDate !== undefined && { dueDate }),
         ...(assigneeId !== undefined && { assigneeId }),
       });
-    return { projectId: project.id };
+    return { projectId: project.id, taskId: id, priority: priority ?? DEFAULT_PRIORITY, assigned: Boolean(assigneeId), hasDueDate: Boolean(dueDate) };
   });
   if (!("projectId" in result)) {
     return result;
   }
+  log.info("Task created", {
+    event: "task.created",
+    feature: "tasks",
+    task_id: result.taskId,
+    project_id: result.projectId,
+    priority: result.priority,
+    assigned: result.assigned,
+    has_due_date: result.hasDueDate,
+  });
   revalidateProject(result.projectId);
   return {};
 }
 
 export async function updateTaskStatusAction(formData: FormData) {
-  const projectId = await withProject(formData, async (project) => {
+  const { projectId, fromStatus, toStatus } = await withProject(formData, async (project) => {
     const status = parseTaskStatus(formData.get("status"));
     if (!status) {
       throw new Error("Unknown task status");
@@ -117,7 +129,15 @@ export async function updateTaskStatusAction(formData: FormData) {
       .update(schema.task)
       .set({ status, completedAt: nextCompletedAt(task, status, now), updatedAt: now })
       .where(taskInProject(formData, project.id));
-    return project.id;
+    return { projectId: project.id, fromStatus: task.status, toStatus: status };
+  });
+  log.info("Task status changed", {
+    event: "task.status.changed",
+    feature: "tasks",
+    task_id: String(formData.get("taskId") ?? ""),
+    project_id: projectId,
+    from_status: fromStatus,
+    to_status: toStatus,
   });
   revalidateProject(projectId);
 }
@@ -132,6 +152,10 @@ async function softDeleteTask(formData: FormData, project: Project) {
   await db.execute(sql`select delete_task(t.id) from (${task}) t`);
 }
 
+function logTaskDeleted(formData: FormData, projectId: string, via: "board" | "task_page") {
+  log.info("Task deleted", { event: "task.deleted", feature: "tasks", task_id: String(formData.get("taskId") ?? ""), project_id: projectId, via });
+}
+
 export async function deleteTaskAction(formData: FormData) {
   const projectId = await withProject(
     formData,
@@ -141,6 +165,7 @@ export async function deleteTaskAction(formData: FormData) {
     },
     "change",
   );
+  logTaskDeleted(formData, projectId, "board");
   revalidateProject(projectId);
 }
 
@@ -172,11 +197,19 @@ export async function updateTaskAction(_prev: FormState, formData: FormData): Pr
     if (updated.length === 0) {
       return invalid("This task no longer exists", formData);
     }
-    return { projectId: project.id };
+    // Whether the task is assigned after the change; undefined (left out of the line) when the form has no assignee.
+    return { projectId: project.id, assigned: assigneeId === undefined ? undefined : assigneeId !== null };
   });
   if (!("projectId" in result)) {
     return result;
   }
+  log.info("Task updated", {
+    event: "task.updated",
+    feature: "tasks",
+    task_id: String(formData.get("taskId") ?? ""),
+    project_id: result.projectId,
+    assigned: result.assigned,
+  });
   revalidatePath(`/projects/${result.projectId}/tasks/${String(formData.get("taskId") ?? "")}`);
   revalidateProject(result.projectId);
   return {};
@@ -192,6 +225,7 @@ export async function deleteTaskFromPageAction(formData: FormData) {
     },
     "change",
   );
+  logTaskDeleted(formData, projectId, "task_page");
   revalidateProject(projectId);
   return redirectFromAction(projectTabPath(projectId, "overview"));
 }

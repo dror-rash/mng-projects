@@ -1,3 +1,4 @@
+import { setLogContext } from "@repo/log/server";
 import { cookies } from "next/headers";
 
 import { normalizeWorkspaceRole } from "@/features/access/roles";
@@ -9,12 +10,17 @@ import { ensurePersonalWorkspace, listMemberships } from "./queries";
 type Session = NonNullable<Awaited<ReturnType<typeof currentSession>>>;
 type Membership = Awaited<ReturnType<typeof listMemberships>>[number];
 
-/** The workspace as pages and actions see it: with my role there and, for a partner, my partner company. */
+/**
+ * The workspace as pages and actions see it: with my role there and, for a partner, my partner company. The role
+ * also goes into the request's log context (task 137): a role, never who I am.
+ */
 function workspaceOf(membership: Membership) {
+  const role = normalizeWorkspaceRole(membership.role);
+  setLogContext({ userRole: role });
   return {
     id: membership.workspaceId,
     name: membership.name,
-    role: normalizeWorkspaceRole(membership.role),
+    role,
     partnerId: membership.partnerId,
   };
 }

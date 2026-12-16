@@ -1,6 +1,8 @@
 "use server";
 
 import { and, desc, eq, getDb, schema, sql, withAccess } from "@repo/db";
+import type { LogFields } from "@repo/log";
+import { log } from "@repo/log/server";
 import { revalidatePath } from "next/cache";
 
 import { requireAdmin } from "@/features/access/require-change";
@@ -46,6 +48,11 @@ async function lockForm(userId: string, workspaceId: string, formData: FormData)
   return { id: form.id, status: formStatusOf(form.status), versionId: version.id };
 }
 
+/** The business event of a saved form change: ids and enums, never the form's name or a field's label. */
+function logFormEvent(message: string, event: string, formId: string, workspaceId: string, fields: LogFields = {}) {
+  log.info(message, { event, feature: "reading-forms", form_id: formId, workspace_id: workspaceId, ...fields });
+}
+
 function revalidateForm(formId: string) {
   revalidatePath("/forms");
   revalidatePath(`/forms/${formId}`);
@@ -69,6 +76,7 @@ export async function createReadingFormAction(_prev: FormState, formData: FormDa
   if (!("id" in result)) {
     return result;
   }
+  logFormEvent("Reading form created", "reading_form.created", result.id, workspace.id);
   revalidatePath("/forms");
   return redirectFromAction(`/forms/${result.id}`);
 }
@@ -92,11 +100,15 @@ export async function addFieldAction(_prev: FormState, formData: FormData): Prom
       .where(eq(schema.formField.versionId, form.versionId));
     const position = (last?.position ?? 0) + 1;
     await db.insert(schema.formField).values({ id: crypto.randomUUID(), versionId: form.versionId, position, ...input.value });
-    return { formId: form.id };
+    return { formId: form.id, fieldType: input.value.type, required: input.value.required };
   });
   if (!("formId" in result)) {
     return result;
   }
+  logFormEvent("Reading form field added", "reading_form.field.added", result.formId, workspace.id, {
+    field_type: result.fieldType,
+    required: result.required,
+  });
   revalidateForm(result.formId);
   return {};
 }
@@ -124,6 +136,7 @@ export async function removeFieldAction(_prev: FormState, formData: FormData): P
   if (!("formId" in result)) {
     return result;
   }
+  logFormEvent("Reading form field removed", "reading_form.field.removed", result.formId, workspace.id);
   revalidateForm(result.formId);
   return {};
 }
@@ -157,6 +170,10 @@ export async function publishFormAction(_prev: FormState, formData: FormData): P
   if (!("formId" in result)) {
     return result;
   }
+  logFormEvent("Reading form published", "reading_form.published", result.formId, workspace.id, {
+    from_status: "draft",
+    to_status: "published",
+  });
   revalidateForm(result.formId);
   return {};
 }
@@ -175,10 +192,17 @@ export async function archiveFormAction(_prev: FormState, formData: FormData): P
         .set({ status: "archived" satisfies FormStatus, updatedAt: new Date() })
         .where(eq(schema.formTemplate.id, form.id));
     }
-    return { formId: form.id };
+    return { formId: form.id, archived: form.status === "published" };
   });
   if (!("formId" in result)) {
     return result;
+  }
+  // An archived form stays as it was: nothing to log.
+  if (result.archived) {
+    logFormEvent("Reading form archived", "reading_form.archived", result.formId, workspace.id, {
+      from_status: "published",
+      to_status: "archived",
+    });
   }
   revalidateForm(result.formId);
   return {};

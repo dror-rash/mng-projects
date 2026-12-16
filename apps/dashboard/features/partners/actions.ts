@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq, getDb, isNull, schema, withAccess } from "@repo/db";
+import { log } from "@repo/log/server";
 import { revalidatePath } from "next/cache";
 
 import { canChangeCustomer } from "@/features/access/predicates";
@@ -28,6 +29,7 @@ export async function createPartnerAction(_prev: FormState, formData: FormData):
   if (!("id" in result)) {
     return result;
   }
+  log.info("Partner created", { event: "partner.created", feature: "partners", partner_id: result.id, workspace_id: workspace.id });
   revalidatePath("/partners");
   return redirectFromAction(`/partners/${result.id}`);
 }
@@ -78,14 +80,25 @@ export async function assignCustomerAction(_prev: FormState, formData: FormData)
     if (!customer) {
       return invalid(CHOOSE_A_CUSTOMER, formData, "organizationId");
     }
-    await getDb()
+    const assigned = await getDb()
       .insert(schema.customerPartner)
       .values({ organizationId: customer.id, partnerId: partner.id, workspaceId: partner.workspaceId })
-      .onConflictDoNothing();
-    return { id: partner.id };
+      .onConflictDoNothing()
+      .returning({ organizationId: schema.customerPartner.organizationId });
+    return { id: partner.id, workspaceId: partner.workspaceId, customerId: customer.id, assigned: assigned.length > 0 };
   });
   if (!("id" in result)) {
     return result;
+  }
+  // One already assigned stays as it was.
+  if (result.assigned) {
+    log.info("Partner customer assigned", {
+      event: "partner.customer.assigned",
+      feature: "partners",
+      partner_id: result.id,
+      customer_id: result.customerId,
+      workspace_id: result.workspaceId,
+    });
   }
   revalidatePartner(result.id);
   return {};
@@ -94,19 +107,30 @@ export async function assignCustomerAction(_prev: FormState, formData: FormData)
 /** Takes a customer away from the partner (admins only). Its projects for that customer are kept, hidden from the partner (design rule 6). */
 export async function unassignCustomerAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const session = await requireActionSession();
-  const partnerId = await withAccess(session.user.id, async () => {
+  const { partner, removed } = await withAccess(session.user.id, async () => {
     const partner = await requirePartnerChange(session.user.id, formData);
-    await getDb()
+    const removed = await getDb()
       .delete(schema.customerPartner)
       .where(
         and(
           eq(schema.customerPartner.partnerId, partner.id),
           eq(schema.customerPartner.organizationId, String(formData.get("organizationId") ?? "")),
         ),
-      );
-    return partner.id;
+      )
+      .returning({ organizationId: schema.customerPartner.organizationId });
+    return { partner, removed };
   });
-  revalidatePartner(partnerId);
+  // Only a customer that was assigned: the id the form posted is logged once the database has matched it.
+  if (removed[0]) {
+    log.info("Partner customer unassigned", {
+      event: "partner.customer.unassigned",
+      feature: "partners",
+      partner_id: partner.id,
+      customer_id: removed[0].organizationId,
+      workspace_id: partner.workspaceId,
+    });
+  }
+  revalidatePartner(partner.id);
   return {};
 }
 
@@ -117,13 +141,15 @@ export async function unassignCustomerAction(_prev: FormState, formData: FormDat
  */
 export async function deletePartnerAction(formData: FormData) {
   const session = await requireActionSession();
-  await withAccess(session.user.id, async () => {
-    const partner = await requirePartnerChange(session.user.id, formData);
+  const partner = await withAccess(session.user.id, async () => {
+    const found = await requirePartnerChange(session.user.id, formData);
     await getDb()
       .update(schema.partner)
       .set({ deletedAt: new Date(), deletedBy: session.user.id })
-      .where(eq(schema.partner.id, partner.id));
+      .where(eq(schema.partner.id, found.id));
+    return found;
   });
+  log.info("Partner deleted", { event: "partner.deleted", feature: "partners", partner_id: partner.id, workspace_id: partner.workspaceId });
   // Partner names show on the members page and in role choices; projects lose their partner's users.
   revalidatePath("/", "layout");
   return redirectFromAction("/partners");

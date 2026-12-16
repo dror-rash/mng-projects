@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq, getDb, isNull, schema, withAccess } from "@repo/db";
+import { log } from "@repo/log/server";
 import { revalidatePath } from "next/cache";
 
 import { requireActionSession } from "@/features/auth/require-session";
@@ -21,11 +22,17 @@ export async function addNoteAction(_prev: FormState, formData: FormData): Promi
     await getDb()
       .insert(schema.organizationNote)
       .values({ id: crypto.randomUUID(), organizationId: customer.id, authorId: session.user.id, ...input.value });
-    return { customerId: customer.id };
+    return { customerId: customer.id, workspaceId: customer.workspaceId };
   });
   if (!("customerId" in result)) {
     return result;
   }
+  log.info("Customer note created", {
+    event: "customer.note.created",
+    feature: "organizations",
+    customer_id: result.customerId,
+    workspace_id: result.workspaceId,
+  });
   revalidatePath(`/customers/${result.customerId}`);
   return {};
 }
@@ -33,7 +40,7 @@ export async function addNoteAction(_prev: FormState, formData: FormData): Promi
 /** Soft delete: an admin restores the note from the Deleted page. */
 export async function deleteNoteAction(formData: FormData) {
   const session = await requireActionSession();
-  const customerId = await withAccess(session.user.id, async () => {
+  const customer = await withAccess(session.user.id, async () => {
     const customer = await requireOrganizationAccess(session.user.id, String(formData.get("customerId") ?? ""), "customer");
     await getDb()
       .update(schema.organizationNote)
@@ -45,7 +52,13 @@ export async function deleteNoteAction(formData: FormData) {
           isNull(schema.organizationNote.deletedAt),
         ),
       );
-    return customer.id;
+    return customer;
   });
-  revalidatePath(`/customers/${customerId}`);
+  log.info("Customer note deleted", {
+    event: "customer.note.deleted",
+    feature: "organizations",
+    customer_id: customer.id,
+    workspace_id: customer.workspaceId,
+  });
+  revalidatePath(`/customers/${customer.id}`);
 }
