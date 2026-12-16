@@ -41,5 +41,8 @@ A PR waits 13–19 minutes for CI (PR #170: `verify` 4.2 min, then `e2e` 13.2 mi
 
 ## Progress log
 - 2026-12-16 – Planner: READY after five text corrections (applied). Started in lane 1.
+- 2026-12-16 – infra: all six steps in `ci.yml` (jobs `changes`, `verify`, `playwright (1/4..4/4)`, `db`, `e2e` gate), blob reporter on sharded CI runs, `infra/scripts/ci-changes.sh` and `ci-e2e-gate.sh`, one new `test-workflows.sh` check with probes (157 pass), `test-hooks.sh` 375 pass, lint and typecheck pass. Shard lists 104+104+103+103 = 414 = the unsharded `--list` (CI tags), identical sets. Change detection is a `changes` job for the shards/db/gate; `verify` runs the same script itself, so it never waits. Cache hits, timings and the docs-only path are left to the PR's CI.
 
 ## Parking lot
+- A unit test for `infra/scripts/ci-changes.sh` (docs-only, `docs/features/`, each script input, push, not-a-merge-commit); checked by hand with a temporary repository in this task.
+- Turbo's cache for verify's lint/typecheck/test (only the build is cached here).
