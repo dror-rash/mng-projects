@@ -23,7 +23,7 @@ export default async function EditSiteContactPage({ params }: { params: Promise<
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} {...await recordWorkspace(session.user.id, workspace, site.workspaceId)} className="max-w-2xl p-6">
       <Card>
         <CardHeader>
-          <CardTitle>Edit contact at {site.name}</CardTitle>
+          <CardTitle>Edit contact at <bdi>{site.name}</bdi></CardTitle>
         </CardHeader>
         <CardContent>
           <ContactForm owner={{ kind: "site", id: site.id }} contact={contact} />

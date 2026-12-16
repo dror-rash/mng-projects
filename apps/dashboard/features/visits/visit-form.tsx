@@ -79,7 +79,7 @@ export function VisitForm({
                 }
                 className="size-4"
               />
-              <label htmlFor={`member-${person.userId}`}>{person.name}</label>
+              <label htmlFor={`member-${person.userId}`} dir="auto">{person.name}</label>
             </div>
           ))}
         </div>

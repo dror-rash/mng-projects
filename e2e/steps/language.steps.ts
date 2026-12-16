@@ -1,6 +1,8 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
+import { notesSection } from "./customers.steps";
 import { type Account, Given, origin, pacer, SIGN_IN_PATH, Then, When } from "./fixtures";
+import { daysFromToday } from "./project-tasks.steps";
 
 // Languages (task 094, ADR-0011). The choice is the `locale` cookie; without it the server reads Accept-Language.
 
@@ -68,4 +70,104 @@ When("the teammate logs in on this browser", async ({ page, state }) => {
 When("the teammate logs out", async ({ page }) => {
   await page.getByRole("button", { name: "Log out" }).click();
   await page.waitForURL((url) => url.pathname === "/login", { waitUntil: "load" });
+});
+
+// Dates by language (task 136). The expected text is worked out here from the UTC calendar day, not with Intl,
+// so the check doesn't share the formatter it tests: he-IL writes a day as DD.MM.YYYY.
+Then(
+  "the task {string} shows the due date {int} days from today written day.month.year",
+  async ({ page }, title: string, days: number) => {
+    await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
+    const due = daysFromToday(days);
+    const [year, month, day] = due.split("-");
+    // The date next to the task's "Due" label, not any other date on the page.
+    const dueLine = page.locator("span").filter({ hasText: /^\s*Due\s/ });
+    await expect(dueLine.locator(`time[datetime="${due}"]`)).toHaveText(`${day}.${month}.${year}`);
+  },
+);
+
+// Right to left (task 096). These steps read positions and computed styles, not words, so translating the page
+// (tasks 097–100) doesn't touch them.
+
+type Box = { left: number; right: number };
+
+/** Where an element sits on screen; a zero-width element (an empty meter fill) still has a position. */
+function boxOf(locator: Locator): Promise<Box> {
+  return locator.evaluate((el) => {
+    const { left, right } = el.getBoundingClientRect();
+    return { left, right };
+  });
+}
+
+// next/font names the family after the font with a hash ("__Heebo_1a2b3c"), then its fallback. The first family
+// of <body> must be that font, and a face of it must have loaded (not only be named and fall back).
+Then("the text is set in the {string} font", async ({ page }, font: string) => {
+  await expect
+    .poll(async () =>
+      page.evaluate(() => getComputedStyle(document.body).fontFamily.split(",")[0]!.trim().replace(/^["']|["']$/g, "")),
+    )
+    .toContain(font);
+  await expect
+    .poll(async () =>
+      page.evaluate(async (name) => {
+        await document.fonts.ready;
+        return [...document.fonts].some((face) => face.family.includes(name) && face.status === "loaded");
+      }, font),
+    )
+    .toBe(true);
+});
+
+// The project board's columns (To do, In progress, Done) are the last regions of the Overview tab, side by side
+// in one grid. The first in page order (To do) must be the one furthest right.
+Then("the board's first column is on the right", async ({ page }) => {
+  const lastColumn = page.getByRole("main").getByRole("region").last();
+  await expect(lastColumn).toBeVisible();
+  const columns = lastColumn.locator("xpath=../*").and(page.getByRole("region"));
+  await expect(columns).toHaveCount(3);
+  const first = await boxOf(columns.first());
+  const last = await boxOf(columns.last());
+  expect(first.left, "the first column is right of the last one").toBeGreaterThan(last.left);
+});
+
+// Each chart is a figure with a legend: its first legend item is right of its last one, and so is its first bar
+// segment when the bar has two or more. Each progress meter fills from the track's right edge.
+Then("every chart runs from the right", async ({ page }) => {
+  const main = page.getByRole("main");
+  const charts = main.getByRole("figure").filter({ has: page.getByRole("listitem") });
+  await expect(charts.first()).toBeVisible();
+  for (const chart of await charts.all()) {
+    const name = (await chart.getAttribute("aria-label")) ?? "a chart";
+    const legend = chart.getByRole("listitem");
+    expect(await legend.count(), `${name} has a legend of two or more items`).toBeGreaterThanOrEqual(2);
+    const firstItem = await boxOf(legend.first());
+    const lastItem = await boxOf(legend.last());
+    expect(firstItem.left, `${name}: the first legend item is right of the last`).toBeGreaterThan(lastItem.left);
+    const segments = chart.getByRole("img");
+    if ((await segments.count()) >= 2) {
+      const firstSegment = await boxOf(segments.first());
+      const lastSegment = await boxOf(segments.last());
+      expect(firstSegment.left, `${name}: the first segment is right of the last`).toBeGreaterThan(lastSegment.left);
+    }
+  }
+  for (const meter of await main.getByRole("progressbar").all()) {
+    const name = (await meter.getAttribute("aria-label")) ?? "a meter";
+    const { track, fill } = await meter.evaluate((el) => {
+      const box = (node: Element) => {
+        const { left, right } = node.getBoundingClientRect();
+        return { left, right };
+      };
+      const filled = el.firstElementChild;
+      return { track: box(el), fill: filled ? box(filled) : null };
+    });
+    expect(fill, `${name} has a fill`).not.toBeNull();
+    expect(Math.abs(fill!.right - track.right), `${name} fills from the right edge of its track`).toBeLessThanOrEqual(1);
+  }
+});
+
+// The note's own text, wherever it sits in the Notes list: `dir="auto"` gives it the direction of its first
+// strong letter, so a Hebrew note resolves to right to left inside a left-to-right page.
+Then("the note {string} reads right to left", async ({ page }, body: string) => {
+  const note = notesSection(page).getByText(body, { exact: true });
+  await expect(note).toBeVisible();
+  await expect(note).toHaveCSS("direction", "rtl");
 });

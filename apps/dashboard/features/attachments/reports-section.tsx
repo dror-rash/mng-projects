@@ -1,3 +1,4 @@
+import { formatDay, type Locale } from "@repo/i18n";
 import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import type { ReactNode } from "react";
@@ -13,8 +14,6 @@ type Report = {
   canDelete: boolean;
 };
 
-const STAMP = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
-
 /**
  * A project's uploaded reports (task 064): each by name (downloaded through `/attachments/<id>`, which
  * checks access), size, who uploaded it and when, newest first. The `uploader` (for those who can work on
@@ -25,11 +24,13 @@ export function ReportsSection({
   reports,
   uploader,
   deleteAction,
+  locale,
 }: {
   projectId: string;
   reports: Report[];
   uploader?: ReactNode;
   deleteAction?: (formData: FormData) => void | Promise<void>;
+  locale: Locale;
 }) {
   return (
     <section aria-labelledby="reports-heading">
@@ -47,12 +48,12 @@ export function ReportsSection({
               {reports.map((report) => (
                 <li key={report.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                   <div className="space-y-0.5">
-                    <a href={`/dashboard/attachments/${report.id}`} className="font-medium hover:underline">{report.fileName}</a>
+                    <a href={`/dashboard/attachments/${report.id}`} dir="auto" className="font-medium hover:underline">{report.fileName}</a>
                     <div className="text-xs text-muted-foreground">
                       {formatSize(report.sizeBytes)}
-                      {report.uploaderName && <> · {report.uploaderName}</>}
+                      {report.uploaderName && <> · <bdi>{report.uploaderName}</bdi></>}
                       {" · "}
-                      <time dateTime={report.uploadedAt.toISOString()}>{STAMP.format(report.uploadedAt)}</time>
+                      <time dateTime={report.uploadedAt.toISOString()}>{formatDay(report.uploadedAt, locale)}</time>
                     </div>
                   </div>
                   {deleteAction && report.canDelete && (

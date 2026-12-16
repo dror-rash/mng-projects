@@ -33,7 +33,7 @@ export function CrewSection({
             <ul className="divide-y">
               {crew.map((member) => (
                 <li key={member.userId} className="flex items-center justify-between gap-3 py-2 first:pt-0">
-                  <span className="font-medium">{member.name}</span>
+                  <span dir="auto" className="font-medium">{member.name}</span>
                   {removeAction && (
                     <form action={removeAction}>
                       <input type="hidden" name="projectId" value={projectId} />

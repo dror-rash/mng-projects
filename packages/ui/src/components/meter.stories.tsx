@@ -30,3 +30,17 @@ export const Hovered: Story = {
     await expect(await screen.findByRole("tooltip")).toHaveTextContent("Project progress: 40%");
   },
 };
+
+/** Right to left (task 096): the fill starts at the track's right edge. */
+export const RightToLeft: Story = {
+  globals: { direction: "rtl", language: "he" },
+  play: async ({ canvas }) => {
+    const track = canvas.getByRole("progressbar", { name: "Project progress" });
+    const fill = track.firstElementChild!;
+    const trackBox = track.getBoundingClientRect();
+    const fillBox = fill.getBoundingClientRect();
+    await expect(fillBox.width).toBeGreaterThan(0);
+    await expect(Math.abs(fillBox.right - trackBox.right)).toBeLessThanOrEqual(1);
+    await expect(fillBox.left).toBeGreaterThan(trackBox.left + 1);
+  },
+};

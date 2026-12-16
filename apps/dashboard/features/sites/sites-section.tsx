@@ -29,8 +29,8 @@ export function SitesSection({ customerId, sites, canAdd }: { customerId: string
             <ul className="divide-y">
               {sites.map((s) => (
                 <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
-                  <Link href={`/sites/${s.id}`} className="text-sm font-medium hover:underline">{s.name}</Link>
-                  {s.address && <span className="text-xs text-muted-foreground">{s.address}</span>}
+                  <Link href={`/sites/${s.id}`} dir="auto" className="text-sm font-medium hover:underline">{s.name}</Link>
+                  {s.address && <span dir="auto" className="text-xs text-muted-foreground">{s.address}</span>}
                 </li>
               ))}
             </ul>

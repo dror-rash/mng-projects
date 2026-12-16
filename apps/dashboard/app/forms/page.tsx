@@ -56,7 +56,7 @@ export default async function ReadingFormsPage() {
             {forms.map((form) => (
               <TableRow key={form.id}>
                 <TableHead scope="row">
-                  <Link href={`/forms/${form.id}`} className="hover:underline">
+                  <Link href={`/forms/${form.id}`} dir="auto" className="hover:underline">
                     {form.name}
                   </Link>
                 </TableHead>

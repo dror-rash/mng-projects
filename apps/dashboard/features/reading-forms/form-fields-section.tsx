@@ -56,7 +56,7 @@ export function FormFieldsSection({
               <TableBody>
                 {fields.map((field) => (
                   <TableRow key={field.id}>
-                    <TableHead scope="row">{field.label}</TableHead>
+                    <TableHead scope="row"><span dir="auto">{field.label}</span></TableHead>
                     <TableCell>{fieldTypeLabel(field.type)}</TableCell>
                     <TableCell>{field.unit ?? ""}</TableCell>
                     <TableCell>{field.options?.join(", ") ?? ""}</TableCell>

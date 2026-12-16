@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { canChange } from "@/features/access/scope";
+import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
 import { recordWorkspace } from "@/features/layout/record-workspace";
 import { ContactForm } from "@/features/organizations/contacts/contact-form";
@@ -45,11 +46,12 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
   }
   // Starting a project here: whoever may create projects, at one of their site choices (a partner: their customers').
   const partnerId = workspace.role === "partner" ? workspace.partnerId : null;
-  const [contacts, projects, projectCounts, canStart] = await Promise.all([
+  const [contacts, projects, projectCounts, canStart, locale] = await Promise.all([
     listSiteContacts(session.user.id, site.id),
     listSiteProjects(session.user.id, site.id),
     countTasksByProjectAndStatus(session.user.id, site.workspaceId),
     canChange(workspace.role) ? canStartProjectAt(session.user.id, workspace.id, partnerId, site.id) : false,
+    pageLocale(),
   ]);
   const maps = mapsLink(site);
 
@@ -63,17 +65,17 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
 
       <section className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight">{site.name}</h1>
+          <h1 dir="auto" className="text-2xl font-bold tracking-tight">{site.name}</h1>
           {/* Partners see the site of their project (task 055), and its customer's name only. */}
           {site.customerName && (
             <p className="text-sm text-muted-foreground">
               Site of{" "}
               {site.canSeeCustomer ? (
-                <Link href={`/customers/${site.organizationId}`} className="font-medium text-foreground hover:underline">
+                <Link href={`/customers/${site.organizationId}`} dir="auto" className="font-medium text-foreground hover:underline">
                   {site.customerName}
                 </Link>
               ) : (
-                <span className="font-medium text-foreground">{site.customerName}</span>
+                <span dir="auto" className="font-medium text-foreground">{site.customerName}</span>
               )}
             </p>
           )}
@@ -102,7 +104,7 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
         <CardContent>
           <dl className="grid gap-4 sm:grid-cols-2">
             <Detail label="Address">
-              {site.address ? <span className="whitespace-pre-wrap">{site.address}</span> : missing}
+              {site.address ? <span dir="auto" className="whitespace-pre-wrap">{site.address}</span> : missing}
             </Detail>
             <Detail label="Coordinates">
               {site.latitude !== null && site.longitude !== null
@@ -119,7 +121,7 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
         </CardHeader>
         <CardContent>
           {site.accessNotes ? (
-            <p className="whitespace-pre-wrap text-sm">{site.accessNotes}</p>
+            <p dir="auto" className="whitespace-pre-wrap text-sm">{site.accessNotes}</p>
           ) : (
             <p className="text-sm text-muted-foreground">
               {site.canChange ? <>Nothing yet. Use &ldquo;Edit site&rdquo; to add gate codes, hours or safety notes.</> : "Nothing yet."}
@@ -133,6 +135,7 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
         projects={projects}
         progress={summarizeProjectStatusCounts(projectCounts)}
         canStart={canStart}
+        locale={locale}
       />
 
       <SiteContactsSection

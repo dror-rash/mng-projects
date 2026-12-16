@@ -170,7 +170,7 @@ Then("the {string} column lists {string}", async ({ page }, column: string, titl
 
 // Calendar days in UTC, like the app ("today" is the server's UTC date). Scenarios keep a margin of
 // several days so the runner and the server can't disagree about which day it is (clock skew, midnight).
-function daysFromToday(days: number): string {
+export function daysFromToday(days: number): string {
   const date = new Date();
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);

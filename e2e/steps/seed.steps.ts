@@ -64,8 +64,12 @@ Given(
   },
 );
 
+// Opens the task an earlier step kept, or else the task's card on the board the page is on, with a full page
+// load (so a cookie set since applies).
 When("I open the {string} task", async ({ page, state }, title: string) => {
-  await page.goto(state.keptUrl!);
+  const url = state.keptUrl ?? (await page.getByRole("link", { name: title, exact: true }).getAttribute("href"));
+  expect(url).toBeTruthy();
+  await page.goto(url!);
   await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
 });
 

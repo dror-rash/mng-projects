@@ -7,6 +7,7 @@ import { deleteAttachmentAction } from "@/features/attachments/actions";
 import { AttachmentUploader } from "@/features/attachments/attachment-uploader";
 import { AttachmentsSection } from "@/features/attachments/attachments-section";
 import { listVisitAttachments } from "@/features/attachments/queries";
+import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
 import { recordWorkspace } from "@/features/layout/record-workspace";
 import { projectTabPath } from "@/features/projects/project-tabs";
@@ -33,30 +34,31 @@ export default async function VisitPage({ params }: { params: Promise<{ projectI
   if (!project || !visit) {
     notFound();
   }
-  const [site, attachments, readings] = await Promise.all([
+  const [site, attachments, readings, locale] = await Promise.all([
     getSiteForUser(session.user.id, project.siteId),
     listVisitAttachments(session.user.id, project.id, visit.id),
     listVisitReadings(session.user.id, visit.id),
+    pageLocale(),
   ]);
 
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} {...await recordWorkspace(session.user.id, workspace, project.workspaceId)} className="max-w-3xl space-y-6 p-6">
       <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-        <Link href={projectTabPath(project.id, "work")} className="hover:underline">{project.name}</Link>
+        <Link href={projectTabPath(project.id, "work")} dir="auto" className="hover:underline">{project.name}</Link>
       </nav>
 
       <section className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold tracking-tight">
-            Visit on <time dateTime={visit.visitedOn}>{formatDueDate(visit.visitedOn)}</time>
+            Visit on <time dateTime={visit.visitedOn}>{formatDueDate(visit.visitedOn, locale)}</time>
           </h1>
           <p className="text-sm text-muted-foreground">
             {site ? (
-              <>At <Link href={`/sites/${site.id}`} className="font-medium text-foreground hover:underline">{site.name}</Link></>
+              <>At <Link href={`/sites/${site.id}`} dir="auto" className="font-medium text-foreground hover:underline">{site.name}</Link></>
             ) : (
               "No site"
             )}
-            {visit.authorName && <> · Recorded by {visit.authorName}</>}
+            {visit.authorName && <> · Recorded by <bdi>{visit.authorName}</bdi></>}
           </p>
         </div>
         {visit.canChange && (
@@ -83,7 +85,7 @@ export default async function VisitPage({ params }: { params: Promise<{ projectI
           ) : (
             <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
               {visit.members.map((m) => (
-                <li key={m.userId}>{m.name}</li>
+                <li key={m.userId} dir="auto">{m.name}</li>
               ))}
             </ul>
           )}
@@ -96,7 +98,7 @@ export default async function VisitPage({ params }: { params: Promise<{ projectI
         </CardHeader>
         <CardContent>
           {visit.notes ? (
-            <p className="whitespace-pre-wrap text-sm">{visit.notes}</p>
+            <p dir="auto" className="whitespace-pre-wrap text-sm">{visit.notes}</p>
           ) : (
             <p className="text-sm text-muted-foreground">No notes.</p>
           )}
@@ -106,12 +108,14 @@ export default async function VisitPage({ params }: { params: Promise<{ projectI
         projectId={project.id}
         readings={readings}
         showVisitDates={false}
+        locale={locale}
         addHref={project.canWork ? `/projects/${project.id}/visits/${visit.id}/readings/new` : undefined}
       />
       <AttachmentsSection
         projectId={project.id}
         items={attachments}
         showVisits={false}
+        locale={locale}
         uploader={project.canWork ? <AttachmentUploader visitId={visit.id} /> : undefined}
         deleteAction={project.canWork ? deleteAttachmentAction : undefined}
       />

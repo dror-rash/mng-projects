@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { type BoardTask, TaskBoard } from "./task-board";
 
@@ -18,11 +18,13 @@ const task = (overrides: Partial<BoardTask> = {}): BoardTask => ({
 
 // jsdom has no layout. Lay the columns out side by side (300px apart) and give everything
 // inside a column its column's box, so drag collision detection has something to measure.
-function layOutColumns() {
+// Right to left, the first column (To do) is the rightmost, the way the grid lays them out in RTL.
+function layOutColumns(dir: "ltr" | "rtl" = "ltr") {
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
     const column = this.closest("section");
-    const index = column ? [...document.querySelectorAll("section")].indexOf(column) : -1;
-    const left = Math.max(index, 0) * 300;
+    const columns = [...document.querySelectorAll("section")];
+    const index = Math.max(column ? columns.indexOf(column) : -1, 0);
+    const left = (dir === "rtl" ? columns.length - 1 - index : index) * 300;
     return { x: left, y: 0, left, top: 0, right: left + 280, bottom: 600, width: 280, height: 600, toJSON: () => ({}) } as DOMRect;
   });
 }
@@ -33,24 +35,39 @@ function column(name: string) {
 
 function renderBoard(tasks: BoardTask[], moveAction: (formData: FormData) => Promise<void> = vi.fn(async () => {})) {
   return render(
-    <TaskBoard projectId="project-1" tasks={tasks} today="2026-10-30" moveAction={moveAction} deleteAction={vi.fn(async () => {})} />,
+    <TaskBoard projectId="project-1" tasks={tasks} today="2026-10-30" locale="en" moveAction={moveAction} deleteAction={vi.fn(async () => {})} />,
   );
+}
+
+/** Picks the card up with the keyboard, presses `key` once, and drops it. */
+async function dragWithKey(title: string, key: "ArrowRight" | "ArrowLeft") {
+  const user = userEvent.setup();
+  screen.getByRole("button", { name: `Drag ${title}` }).focus();
+  await user.keyboard(" ");
+  await user.keyboard(`{${key}}`);
+  await user.keyboard(" ");
 }
 
 /** Picks the card up with the keyboard, moves it one column right, and drops it. */
 async function dragOneColumnRight(title: string) {
-  const user = userEvent.setup();
-  screen.getByRole("button", { name: `Drag ${title}` }).focus();
-  await user.keyboard(" ");
-  await user.keyboard("{ArrowRight}");
-  await user.keyboard(" ");
+  await dragWithKey(title, "ArrowRight");
+}
+
+/** The board on a right-to-left page, as the app renders it in Hebrew: `dir` on <html>. */
+function renderBoardRightToLeft(tasks: BoardTask[], moveAction: (formData: FormData) => Promise<void>) {
+  document.documentElement.dir = "rtl";
+  layOutColumns("rtl");
+  return render(
+    <TaskBoard projectId="project-1" tasks={tasks} today="2026-10-30" locale="he" moveAction={moveAction} deleteAction={vi.fn(async () => {})} />,
+  );
 }
 
 describe("TaskBoard", () => {
-  beforeEach(layOutColumns);
+  beforeEach(() => layOutColumns());
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+    document.documentElement.removeAttribute("dir");
   });
 
   it("shows a column per status with its tasks and their move buttons", () => {
@@ -117,6 +134,7 @@ describe("TaskBoard", () => {
         projectId="project-1"
         tasks={[task()]}
         today="2026-10-30"
+        locale="en"
         moveAction={vi.fn(async () => {})}
         deleteAction={vi.fn(async () => {})}
         readOnly
@@ -125,5 +143,54 @@ describe("TaskBoard", () => {
 
     expect(column("To do").getByRole("link", { name: "Write homepage copy" })).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  describe("arrow keys follow the reading direction", () => {
+    /** A save that stays in flight until the test ends, so the card shows where it was dropped (optimistic move). */
+    function pendingSave() {
+      const saved: FormData[] = [];
+      let resolve: () => void = () => {};
+      const moveAction = vi.fn((formData: FormData) => {
+        saved.push(formData);
+        return new Promise<void>((done) => (resolve = done));
+      });
+      // Settle the save when the test ends, passed or failed: React entangles pending transitions, so an open one
+      // would hold up later tests.
+      onTestFinished(() => act(async () => resolve()));
+      return { saved, moveAction };
+    }
+
+    it("moves a card back a column with ArrowLeft, left to right", async () => {
+      const save = pendingSave();
+      renderBoard([task({ status: "in_progress" })], save.moveAction);
+
+      await dragWithKey("Write homepage copy", "ArrowLeft");
+
+      expect(column("To do").getByRole("link", { name: "Write homepage copy" })).toBeInTheDocument();
+      expect(save.saved).toHaveLength(1);
+      expect(save.saved[0]!.get("status")).toBe("todo");
+    });
+
+    it("moves a card to the next column with ArrowLeft, right to left", async () => {
+      const save = pendingSave();
+      renderBoardRightToLeft([task()], save.moveAction);
+
+      await dragWithKey("Write homepage copy", "ArrowLeft");
+
+      expect(column("In progress").getByRole("link", { name: "Write homepage copy" })).toBeInTheDocument();
+      expect(save.saved).toHaveLength(1);
+      expect(save.saved[0]!.get("status")).toBe("in_progress");
+    });
+
+    it("moves a card back a column with ArrowRight, right to left", async () => {
+      const save = pendingSave();
+      renderBoardRightToLeft([task({ status: "in_progress" })], save.moveAction);
+
+      await dragWithKey("Write homepage copy", "ArrowRight");
+
+      expect(column("To do").getByRole("link", { name: "Write homepage copy" })).toBeInTheDocument();
+      expect(save.saved).toHaveLength(1);
+      expect(save.saved[0]!.get("status")).toBe("todo");
+    });
   });
 });

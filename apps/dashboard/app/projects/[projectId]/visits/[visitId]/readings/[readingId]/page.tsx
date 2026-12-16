@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
 import { recordWorkspace } from "@/features/layout/record-workspace";
 import { projectTabPath } from "@/features/projects/project-tabs";
@@ -27,22 +28,23 @@ export default async function ReadingPage({ params }: { params: Promise<{ projec
     notFound();
   }
   const visitHref = `/projects/${project.id}/visits/${visitId}`;
+  const locale = await pageLocale();
 
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} {...await recordWorkspace(session.user.id, workspace, project.workspaceId)} className="max-w-3xl space-y-6 p-6">
       <nav aria-label="Breadcrumb" className="flex gap-2 text-sm text-muted-foreground">
-        <Link href={projectTabPath(project.id, "work")} className="hover:underline">{project.name}</Link>
+        <Link href={projectTabPath(project.id, "work")} dir="auto" className="hover:underline">{project.name}</Link>
         <span aria-hidden>›</span>
         <Link href={visitHref} className="hover:underline">
-          Visit on <time dateTime={reading.visitedOn}>{formatDueDate(reading.visitedOn)}</time>
+          Visit on <time dateTime={reading.visitedOn}>{formatDueDate(reading.visitedOn, locale)}</time>
         </Link>
       </nav>
 
       <section className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight">{reading.formName}</h1>
+        <h1 dir="auto" className="text-2xl font-bold tracking-tight">{reading.formName}</h1>
         <p className="text-sm text-muted-foreground">
-          Visit on <time dateTime={reading.visitedOn}>{formatDueDate(reading.visitedOn)}</time>
-          {reading.authorName && <> · Filled in by {reading.authorName}</>}
+          Visit on <time dateTime={reading.visitedOn}>{formatDueDate(reading.visitedOn, locale)}</time>
+          {reading.authorName && <> · Filled in by <bdi>{reading.authorName}</bdi></>}
         </p>
       </section>
 
@@ -54,12 +56,12 @@ export default async function ReadingPage({ params }: { params: Promise<{ projec
           <dl className="divide-y text-sm">
             {reading.fields.map((field) => {
               const value = reading.values[field.id];
-              const text = readingValueText(field, value);
+              const text = readingValueText(field, value, locale);
               const empty = !isFilledIn(value);
               return (
                 <div key={field.id} className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-4 py-2 first:pt-0">
-                  <dt className="font-medium">{field.label}</dt>
-                  <dd className={empty ? "text-muted-foreground" : "whitespace-pre-wrap"}>{text}</dd>
+                  <dt dir="auto" className="font-medium">{field.label}</dt>
+                  <dd dir="auto" className={empty ? "text-muted-foreground" : "whitespace-pre-wrap"}>{text}</dd>
                 </div>
               );
             })}

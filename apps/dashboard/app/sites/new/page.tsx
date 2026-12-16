@@ -25,7 +25,7 @@ export default async function NewSitePage({ searchParams }: { searchParams: Sear
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} {...await recordWorkspace(session.user.id, workspace, customer.workspaceId)} className="max-w-3xl p-6">
       <Card>
         <CardHeader>
-          <CardTitle>New site for {customer.parentName ? `${customer.parentName} › ${customer.name}` : customer.name}</CardTitle>
+          <CardTitle>New site for {customer.parentName ? <><bdi>{customer.parentName}</bdi> › <bdi>{customer.name}</bdi></> : <bdi>{customer.name}</bdi>}</CardTitle>
         </CardHeader>
         <CardContent>
           <SiteForm customerId={customer.id} />

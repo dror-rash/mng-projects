@@ -1,3 +1,5 @@
+import { formatDay, formatDayShort, type Locale } from "@repo/i18n";
+
 import { parseTaskStatus } from "./task-status";
 
 /** A calendar day, "YYYY-MM-DD". Stored as a Postgres `date`, so no time zone can shift it. */
@@ -55,12 +57,16 @@ export function parseDueDate(
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === text ? { ok: true, value: text } : { ok: false };
 }
 
-// Formatted in UTC: the date is a calendar day, and the server's own time zone must not shift it.
-const LONG = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
-const SHORT = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-
-/** "Nov 2, 2026"; the short form ("Nov 2") keeps the year when it isn't the year of `today`. */
-export function formatDueDate(date: CalendarDate, style: "long" | "short" = "long", today = todayUtc()): string {
+/**
+ * A due date in the page's language, in UTC (the date is a calendar day): "Nov 2, 2026" / "02.11.2026"; the short
+ * form ("Nov 2" / "02.11") keeps the year when it isn't the year of `today`.
+ */
+export function formatDueDate(
+  date: CalendarDate,
+  locale: Locale,
+  style: "long" | "short" = "long",
+  today = todayUtc(),
+): string {
   const useShort = style === "short" && date.slice(0, 4) === today.slice(0, 4);
-  return (useShort ? SHORT : LONG).format(new Date(`${date}T00:00:00Z`));
+  return useShort ? formatDayShort(date, locale) : formatDay(date, locale);
 }

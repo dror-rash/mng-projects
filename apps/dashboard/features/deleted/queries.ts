@@ -1,4 +1,5 @@
 import { and, eq, getDb, isNotNull, schema, withAccess } from "@repo/db";
+import type { Locale } from "@repo/i18n";
 
 import { hasWorkspaceRole } from "@/features/access/predicates";
 import { REPORT_KIND } from "@/features/attachments/attachment-limits";
@@ -24,7 +25,7 @@ const deletedBy = { deletedByName: schema.user.name };
  * contacts and notes of a deleted customer), newest deletion first. Admins and auditors only: for anyone
  * else, the list is empty.
  */
-export async function listDeleted(userId: string, workspaceId: string): Promise<DeletedItem[]> {
+export async function listDeleted(userId: string, workspaceId: string, locale: Locale): Promise<DeletedItem[]> {
   const seesDeleted = (workspace: Parameters<typeof hasWorkspaceRole>[1]) => hasWorkspaceRole(userId, workspace, ["admin", "auditor"]);
   const { project, task, organization, organizationContact: contact, organizationNote: note, partner, site, siteContact, siteVisit: visit, attachment, user } = schema;
 
@@ -112,7 +113,7 @@ export async function listDeleted(userId: string, workspaceId: string): Promise<
       ...sites.map((r) => ({ kind: "site" as const, ...r })),
       ...siteContacts.map((r) => ({ kind: "site_contact" as const, ...r })),
       ...attachments.map(({ kind, ...r }) => ({ kind: kind === REPORT_KIND ? ("report" as const) : ("attachment" as const), ...r })),
-      ...visits.map(({ notes, visitedOn, ...r }) => ({ kind: "visit" as const, name: visitName(notes, visitedOn), ...r })),
+      ...visits.map(({ notes, visitedOn, ...r }) => ({ kind: "visit" as const, name: visitName(notes, visitedOn, locale), ...r })),
     ].map((item) => ({ ...item, deletedAt: item.deletedAt! }));
     return items.sort((a, b) => b.deletedAt.getTime() - a.deletedAt.getTime() || a.name.localeCompare(b.name));
   });

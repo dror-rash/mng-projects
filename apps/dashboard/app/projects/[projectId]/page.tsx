@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
+import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
 import { recordWorkspace } from "@/features/layout/record-workspace";
 import { firstParam } from "@/features/navigation/search-params";
@@ -46,18 +47,19 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
 
   // The customer is a link only for those who can open customer pages; partners see its name only. The
   // project it was copied from shows only to those who can see that one too (rule 4a).
-  const [customerPage, copiedFrom, stageChangedAt, stages, ticks, tabText] = await Promise.all([
+  const [customerPage, copiedFrom, stageChangedAt, stages, ticks, tabText, locale] = await Promise.all([
     project.customerName ? getOrganizationForUser(session.user.id, project.organizationId, "customer") : null,
     project.copiedFromId ? getProjectForUser(session.user.id, project.copiedFromId) : null,
     getStageChangedAt(session.user.id, project.id),
     stageLabels(),
     listChecklistTicks(session.user.id, project.id),
     getTranslations("projectTabs"),
+    pageLocale(),
   ]);
   // The stage's day (task 101): its latest change, or when the project was made if it has no history yet.
   const stageSince = todayUtc(stageChangedAt ?? project.createdAt);
   // The current stage's checklist and whose move it is (task 120, ADR-0014); a canceled project's too.
-  const next = await nextStep(project.stage, ticks);
+  const next = await nextStep(project.stage, ticks, locale);
   const canceled = isCanceled(project.lifecycle);
   // Only the open tab's sections are rendered, so only its queries run (task 122).
   const tab = openProjectTab(tabParam, project.stage);
@@ -67,27 +69,27 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
       <section className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight">{project.name}</h1>
+            <h1 dir="auto" className="text-2xl font-bold tracking-tight">{project.name}</h1>
             {canceled && <Badge variant="outline">{projectLifecycleLabel(project.lifecycle)}</Badge>}
           </div>
-          {project.description && <p className="text-muted-foreground">{project.description}</p>}
+          {project.description && <p dir="auto" className="text-muted-foreground">{project.description}</p>}
           {/* Every project has a customer (task 071); its name shows to whoever may see it. */}
           {project.customerName && (
             <p className="text-sm text-muted-foreground">
               Customer:{" "}
               {customerPage ? (
-                <Link href={`/customers/${customerPage.id}`} className="font-medium text-foreground hover:underline">
+                <Link href={`/customers/${customerPage.id}`} dir="auto" className="font-medium text-foreground hover:underline">
                   {project.customerName}
                 </Link>
               ) : (
-                <span className="font-medium text-foreground">{project.customerName}</span>
+                <span dir="auto" className="font-medium text-foreground">{project.customerName}</span>
               )}
             </p>
           )}
           {copiedFrom && (
             <p className="text-sm text-muted-foreground">
               Copied from{" "}
-              <Link href={`/projects/${copiedFrom.id}`} className="font-medium text-foreground hover:underline">
+              <Link href={`/projects/${copiedFrom.id}`} dir="auto" className="font-medium text-foreground hover:underline">
                 {copiedFrom.name}
               </Link>
             </p>
@@ -128,7 +130,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         projectId={project.id}
         tab={tab}
         {...next}
-        stageLine={<StageSince line={stages.since(project.stage)} since={stageSince} sinceText={formatDueDate(stageSince)} />}
+        stageLine={<StageSince line={stages.since(project.stage)} since={stageSince} sinceText={formatDueDate(stageSince, locale)} />}
         toggleAction={project.canChange ? toggleChecklistItemAction : undefined}
         moveAction={project.canChange ? changeStageAction : undefined}
       />

@@ -82,17 +82,17 @@ function Entry({ item, linkCustomers }: { item: NeedsActionItem; linkCustomers: 
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
       <div className="flex min-w-0 flex-col">
-        <Link href={`/projects/${item.id}`} className="font-medium hover:underline">
+        <Link href={`/projects/${item.id}`} dir="auto" className="font-medium hover:underline">
           {item.name}
         </Link>
         <span className="text-xs text-muted-foreground">
           {item.customerName &&
             (linkCustomers ? (
-              <Link href={`/customers/${item.organizationId}`} className="hover:underline">
+              <Link href={`/customers/${item.organizationId}`} dir="auto" className="hover:underline">
                 {item.customerName}
               </Link>
             ) : (
-              item.customerName
+              <bdi>{item.customerName}</bdi>
             ))}
           {item.customerName && " · "}
           {item.stageLabel}

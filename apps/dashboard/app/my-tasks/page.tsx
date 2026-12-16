@@ -2,6 +2,7 @@ import { Badge } from "@repo/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import Link from "next/link";
 
+import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
 import { dueState, formatDueDate, todayUtc } from "@/features/tasks/due-dates";
 import { byDueThenPriority } from "@/features/tasks/my-tasks";
@@ -16,6 +17,7 @@ export default async function MyTasksPage() {
   const { session, workspace } = await requireWorkspace("/my-tasks");
   const tasks = (await listMyOpenTasks(session.user.id)).sort(byDueThenPriority);
   const today = todayUtc();
+  const locale = await pageLocale();
 
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} workspaceName={workspace.name} className="max-w-4xl space-y-6 p-6">
@@ -36,11 +38,11 @@ export default async function MyTasksPage() {
                 {tasks.map((t) => (
                   <li key={t.id} className="flex flex-wrap items-start justify-between gap-3 py-3 first:pt-0">
                     <div className="space-y-0.5 text-sm">
-                      <Link href={`/projects/${t.projectId}/tasks/${t.id}`} className="font-medium hover:underline">
+                      <Link href={`/projects/${t.projectId}/tasks/${t.id}`} dir="auto" className="font-medium hover:underline">
                         {t.title}
                       </Link>
                       <div className="text-muted-foreground">
-                        {t.projectName} · {t.workspaceName}
+                        <bdi>{t.projectName}</bdi> · <bdi>{t.workspaceName}</bdi>
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
@@ -48,7 +50,7 @@ export default async function MyTasksPage() {
                       <span>{priorityLabel(t.priority)} priority</span>
                       {t.dueDate && (
                         <span>
-                          Due <time dateTime={t.dueDate}>{formatDueDate(t.dueDate, "short", today)}</time>{" "}
+                          Due <time dateTime={t.dueDate}>{formatDueDate(t.dueDate, locale, "short", today)}</time>{" "}
                           {dueState(t.dueDate, t.status, today) === "overdue" && (
                             <span className="font-medium text-destructive">Overdue</span>
                           )}

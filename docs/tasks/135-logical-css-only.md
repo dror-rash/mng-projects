@@ -1,6 +1,6 @@
 # Task 135: Logical CSS only: a lint rule, the sweep, and a Storybook direction toggle
 
-- **Status:** in-review
+- **Status:** done
 - **Type:** refactor
 - **Milestone:** M14 Hebrew and English
 - **Epic:** none
@@ -57,6 +57,7 @@ None.
 - 2026-12-14 – After, in lane 1: `pnpm lint` and `pnpm typecheck` pass (10/10, rule on, no `eslint-disable`). `pnpm test`: config 66 (new), e2e 18, db 22, i18n 33, shell 4, storage 18, auth 79; ui 60 passed in 2 of 23 files (54 + the 6 toolbar tests; the other 21 files still crash on jsdom under Node 23), dashboard 535 in 72 of 92 files (same as baseline). `test:db` 208. `build-storybook` builds. One local full e2e run ran while lane 2's e2e loaded the machine (load up to 117): 163 passed, 247 failed, nearly all 30 s timeouts, `ECONNRESET` and elements not found. By owner decision the full e2e suite runs on the PR's CI instead, not locally, so it was not rerun.
 - 2026-12-14 – Fix round 1 (review: no blockers; security: Info only). The rule now checks cn/clsx/twMerge object keys (`cn({ "ml-2": on })`), refuses `scroll-pl-`/`scroll-pr-` (`scroll-ps-`/`scroll-pe-`), drops `inset-l-`/`inset-r-` (not Tailwind utilities), and points `left-1/2`/`right-1/2` to `inset-x-0 mx-auto` or an `ltr:`/`rtl:` pair; 69 rule tests. Doc comment in the rule and a clause in `docs/ARCHITECTURE.md` on what it doesn't see, the `rtl:`/`ltr:` escape and the Storybook toolbar. The Hebrew SidebarMenu story sets `language: "he"`; comment on `<html>` in `withDirection`. `state-matrix.tsx` in the shadcn skill uses `text-start`/`pe-4`. SEC-60 covers `packages/config`'s vitest.
 - 2026-12-14 – QA PASS (lane 1): same unit counts or more, lint and typecheck 10/10, RTL axe over 202 stories with only the pre-existing workspace-button mismatch. Full e2e on CI (owner decision). In review.
+- 2026-12-14 – Done: PR #166 merged (verify, e2e, security, deploy green).
 
 ## Parking lot
 - Review 4: false positives are possible on string literals in non-class calls nested inside `cn(…)` or `className` (e.g. a comparison `side === "left-0"`). None in the code today.
