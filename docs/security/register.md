@@ -140,3 +140,4 @@ No Critical findings. One High (SEC-01). Nothing in the review showed one worksp
 - 2026-12-13 – SEC-61: the owner moved `SMOKE_PASSWORD` into the `production` environment (deployment branch rule `main` only) with a new test account; the earlier test accounts were deleted.
 - 2026-12-13 – Task 095 (language saved per user) review: SEC-62 added (P2, Low), the language action has no rate limit. SEC-57 to SEC-61 were already taken, so it takes the next free id. Counts recomputed from the rows.
 - 2026-12-14 – Task 135 review (SUP-2, Info): `vitest ^3.2.0` is now also a devDependency of `packages/config` (the lint rule's test); SEC-60's fix text says the 4.1.12+ bump covers it too. No new row.
+- 2026-12-16 – Task 140: GHSA-p4f5-76q4-ffq7 (critical, vite <7.3.8, through better-auth's optional `vitest` peer, SEC-43's path) failed CI `security`; fixed with a `vite@7` → `^7.3.8` override (7.3.8 published 2026-11-09, outside SEC-54's wait). No new row.
