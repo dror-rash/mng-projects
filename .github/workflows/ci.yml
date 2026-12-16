@@ -114,7 +114,8 @@ jobs:
   # The Playwright suite in 4 shards (task 138), in parallel with verify. Not named e2e*: the gate below is the
   # `e2e` check.
   playwright:
-    name: playwright (${{ matrix.shard }}/4)
+    # The divisor is the matrix's size (strategy.job-total), so adding a shard can't skip tests.
+    name: playwright (${{ matrix.shard }}/${{ strategy.job-total }})
     needs: changes
     if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
@@ -148,7 +149,7 @@ jobs:
       STORAGE_BUCKET: app-files
       STORAGE_LOCAL_URL: http://localhost:4443
       # Set: playwright.config.ts writes a blob report for the e2e gate to merge.
-      E2E_SHARD: ${{ matrix.shard }}/4
+      E2E_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -158,17 +159,17 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      # Turbo's local cache and Next's build cache (task 138): local only, no remote cache or token. A PR run reads
-      # main's cache and saves its own, which only that PR's later runs can read (GitHub's cache scoping).
+      # Next's build cache (task 138). A PR run reads main's cache and saves its own, which only that PR's later runs
+      # can read (GitHub's cache scoping). Not turbo's .turbo: each run would restore it, add its own build outputs
+      # (whole .next folders) and save it all under a new key, growing without bound toward the 10 GB cap. Next
+      # rewrites .next/cache in place, so it stays the size of the apps.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: |
-            .turbo
-            apps/*/.next/cache
-          key: build-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/**', 'packages/**', 'turbo.json', 'package.json', '!**/node_modules/**') }}
+          path: apps/*/.next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/**', 'packages/**', 'turbo.json', 'package.json', '!**/node_modules/**') }}
           restore-keys: |
-            build-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
-            build-${{ runner.os }}-
+            next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+            next-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
       - id: playwright
         run: echo "version=$(pnpm exec playwright --version | awk '{ print $2 }')" >> "$GITHUB_OUTPUT"
@@ -198,6 +199,9 @@ jobs:
           name: blob-report-${{ matrix.shard }}
           path: e2e/blob-report
           retention-days: 1
+          # A re-run of one shard replaces its report. The file inside is report-<shard>.zip, so the gate's merged
+          # download holds one report per shard.
+          overwrite: true
 
   # The database, storage and deploy-script tests (task 138: moved out of e2e, in parallel). The e2e gate needs it.
   db:
