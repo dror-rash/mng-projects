@@ -55,5 +55,8 @@ Next has no hand-written server entry point, so the start-up hook is `instrument
   `user_role: "admin"`; a throwing route wrote one ERROR line per request with `http.error`, route, trace and stack;
   no email, name or password in any line.
 
+- 2026-12-16 – The owner asked for two fixes in the given `redact.ts`: URL-encoded emails are redacted, and UUIDs are
+  no longer cut by the digit-run rule (DECISIONS D15).
+
 ## Parking lot
 - Report browser errors (`error.tsx`) to the server.

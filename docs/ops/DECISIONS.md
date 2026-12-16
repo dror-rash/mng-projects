@@ -92,13 +92,16 @@ that one importer entry (as D5).
   insert/delete gained `.returning()`.
 - Business events are INFO; the full list is `docs/ops/EVENTS.md`.
 
+### D15. Two fixes to the given `redact.ts` (owner's decision, 2026-12-16)
+
+- **URL-encoded emails.** The email pattern also matches an `@` written as `%40` or `%2540`, as in a query string
+  (`dana%40example.com`).
+- **UUIDs are kept whole.** The patterns run only on the text between UUIDs. Before this, the 9+ digit rule replaced
+  the last group of about 1 UUID in 300 (when all 12 characters are digits), which broke `*_id` fields. A UUID is a
+  record id, never personal data. A long digit run that is not part of a UUID is still replaced.
+- Tests: `packages/log/src/redact.test.ts`. The given `logger.test.ts` is unchanged and still passes.
+
 ## Open findings
 
-- **URL-encoded emails get past the given redactor.** `dana%40example.com` is not matched by the email pattern in
-  `redact.ts`. No code here logs URLs or query strings, but Next or a library could. Suggested fix, a change to the
-  given file: decode `%40` before matching, or add a pattern for `%40`. Not made without the owner's say.
 - Better Auth's own warnings arrive with ANSI colour codes in `message` (it formats for a terminal). Harmless.
-- **The given redactor can cut into ids.** It replaces any whole-word run of 9+ digits with `[REDACTED_NUM]`. A UUID
-  whose last 12-character group is all digits (about 1 in 300) loses that group in `*_id` fields. Suggested fix, a
-  change to the given file: skip UUID-shaped values. Not made without the owner's say.
 - **The redactor drops values of keys containing `address`, `session` or `auth`.** Event field names avoid them.

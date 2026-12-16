@@ -27,7 +27,8 @@ const PATTERNS: Array<[RegExp, string]> = [
   [/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{8,}/gi, "$1 [REDACTED]"],
   [/\b(sk|pk|rk|ghp|gho|ghs|github_pat|xox[abpr])[-_][A-Za-z0-9_-]{10,}\b/g, "[REDACTED_KEY]"],
   [/\bAIza[0-9A-Za-z_-]{30,}\b/g, "[REDACTED_KEY]"],
-  [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[REDACTED_EMAIL]"],
+  // The @ may be URL-encoded once (%40) or twice (%2540), as in a query string.
+  [/[A-Za-z0-9._%+-]+(?:@|%(?:25)?40)[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[REDACTED_EMAIL]"],
   // Israeli and international phone numbers, with or without separators.
   [/(?:\+972[-\s]?|\b0)(?:[23489]|5\d|7\d)[-\s]?\d{3}[-\s]?\d{4}\b/g, "[REDACTED_PHONE]"],
   [/\+\d{1,3}[-\s]?\d{2,4}[-\s]?\d{3,4}[-\s]?\d{3,4}\b/g, "[REDACTED_PHONE]"],
@@ -35,12 +36,25 @@ const PATTERNS: Array<[RegExp, string]> = [
   [/\b\d{4}[-\s]\d{4}[-\s]\d{4}[-\s]\d{1,7}\b/g, "[REDACTED_NUM]"],
 ];
 
+// Record ids. Never personal data, and a group of one can be all digits, so UUIDs are kept whole and the patterns
+// run only on the text between them.
+const UUID = /\b([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\b/i;
+
+function redactText(text: string, minDigits: number): string {
+  let out = text;
+  for (const [pattern, replacement] of PATTERNS) out = out.replace(pattern, replacement);
+  if (minDigits > 0) out = out.replace(new RegExp(`\\b\\d{${minDigits},}\\b`, "g"), "[REDACTED_NUM]");
+  return out;
+}
+
 export function redactString(input: string, options: RedactOptions = {}): string {
   const maxLen = options.maxStringLength ?? 4000;
   const minDigits = options.minDigitRun ?? 9;
-  let out = input;
-  for (const [pattern, replacement] of PATTERNS) out = out.replace(pattern, replacement);
-  if (minDigits > 0) out = out.replace(new RegExp(`\\b\\d{${minDigits},}\\b`, "g"), "[REDACTED_NUM]");
+  // split() with a capturing group: odd indices are the UUIDs.
+  let out = input
+    .split(UUID)
+    .map((part, i) => (i % 2 === 1 ? part : redactText(part, minDigits)))
+    .join("");
   if (out.length > maxLen) out = `${out.slice(0, maxLen)}…[truncated ${out.length - maxLen} chars]`;
   return out;
 }
