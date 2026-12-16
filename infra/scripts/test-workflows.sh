@@ -17,6 +17,8 @@
 # 5) Storage CORS (task 085): every header a signed upload sends (createUploadUrl in packages/storage) is allowed
 #    by the buckets' CORS (infra/storage.tf) and by fake-gcs-server in docker-compose.yml and ci.yml; otherwise
 #    the browser's preflight is refused and uploads break.
+# 6) The e2e gate (task 138): ci.yml's `e2e` job runs whatever happened to the shards and the db job, and passes
+#    only if each succeeded (skipped only on a docs-only PR; infra/scripts/ci-e2e-gate.sh).
 # Text checks on the repository files (no YAML parser needed). Probes at the end run the checks on a copy with
 # one change each and expect the matching check to fail. Run: bash infra/scripts/test-workflows.sh
 set -u
@@ -283,6 +285,33 @@ dependabot_cooldown_everywhere() {
   [ "$n" -gt 0 ] && [ "$c" -eq "$n" ] && [ "$(grep -cE '^      default-days: 3$' "$DEPENDABOT")" -eq "$n" ]
 }
 check "every Dependabot ecosystem has a 3-day cooldown" dependabot_cooldown_everywhere
+# The e2e gate (task 138), the check the merge rule reads: it runs whatever happened to the jobs it needs
+# (if: always()), hands every one's result to ci-e2e-gate.sh, and that fails unless each succeeded; skipped passes
+# only on a docs-only PR. Text checks on the job, then the script's verdicts.
+GATE_JOB="$(awk '/^  [[:alnum:]_-]+:/ { inside = ($0 == "  e2e:") } /^[^ ]/ { inside = 0 } inside' "$CI")"
+e2e_gate_fails_unless_every_needed_job_succeeded() {
+  local needs n gate="$ROOT/infra/scripts/ci-e2e-gate.sh"
+  grep -qxF '    if: always()' <<<"$GATE_JOB" || return 1
+  needs="$(grep -E '^    needs: \[[a-z, _-]+\]$' <<<"$GATE_JOB" | sed -E 's/.*\[//; s/\]//; s/,/ /g')"
+  for n in changes playwright db; do grep -qw -- "$n" <<<"$needs" || return 1; done
+  # Every needed job's result reaches the script, which is the job's last step and runs always.
+  for n in $needs; do grep -qF -- "\${{ needs.$n.result }}" <<<"$GATE_JOB" || return 1; done
+  [ "$(awk '/^      - /{ s = "" } { s = s $0 "\n" } END { printf "%s", s }' <<<"$GATE_JOB" | grep -cE '^        if: always\(\)$|^        run: bash infra/scripts/ci-e2e-gate\.sh "\$CHANGES" "\$DOCS_ONLY" playwright="\$PLAYWRIGHT" db="\$DB"$')" -eq 2 ] || return 1
+  # The verdicts.
+  bash "$gate" success false playwright=success db=success || return 1
+  bash "$gate" success true playwright=skipped db=skipped || return 1
+  local bad
+  for bad in "success false playwright=failure db=success" "success false playwright=success db=cancelled" \
+    "success false playwright=skipped db=success" "success false playwright=success db=skipped" \
+    "success true playwright=failure db=skipped" "success true playwright=skipped db=cancelled" \
+    "failure '' playwright=skipped db=skipped" "skipped true playwright=skipped db=skipped" \
+    "cancelled false playwright=success db=success" "success false"; do
+    eval "bash \"\$gate\" $bad" && return 1
+  done
+  return 0
+}
+check "the e2e gate runs even when a needed job fails, is cancelled or is skipped, and fails unless every needed job succeeded (skipped only on a docs-only PR)" \
+  e2e_gate_fails_unless_every_needed_job_succeeded
 
 # --- Workload Identity: which workflow gets which deployer (task 083) ---
 # The provider's deploy_target mapping in infra/main.tf, evaluated for GitHub token claims (wif-deploy-target.mjs).
@@ -333,7 +362,14 @@ upload_headers() {
       "$ROOT/packages/storage/src/index.ts" | grep -oE '"x-goog-[a-z-]+":' | tr -d '":'
   } | tr '[:upper:]' '[:lower:]' | sort -u
 }
-ci_cors_headers() { grep -oE -- '-cors-headers [^ ]+' "$CI" | awk '{ print $2 }' | tr ',' '\n'; }
+# ci.yml starts the server in more than one job (task 138): each one must allow every header. Comments don't count.
+ci_cors_lines() { grep -vE '^[[:space:]]*#' "$CI" | grep -oE -- '-cors-headers [^ ]+'; }
+ci_cors_headers() { ci_cors_lines | sed -n "${CORS_NTH}p" | awk '{ print $2 }' | tr ',' '\n'; }
+every_ci_cors_allows_upload_headers() {
+  local n; n="$(ci_cors_lines | grep -c .)"
+  [ "$n" -gt 0 ] || return 1
+  for CORS_NTH in $(seq "$n"); do allows_upload_headers ci_cors_headers || return 1; done
+}
 compose_cors_headers() { grep -oE -- '"-cors-headers", "[^"]+"' "$ROOT/docker-compose.yml" | sed -E 's/.*", "//; s/"$//' | tr ',' '\n'; }
 tf_cors_headers() { grep -E '^[[:space:]]*files_cors_response_headers[[:space:]]*=' "$ROOT/infra/storage.tf" | grep -oE '"[^"]+"' | tr -d '"'; }
 allows_upload_headers() { # list function
@@ -347,7 +383,7 @@ allows_upload_headers() { # list function
 }
 check "createUploadUrl's headers are found (content-type and at least two x-goog- headers)" \
   test "$(upload_headers | grep -c .)" -ge 3
-check "ci.yml's fake-gcs-server allows every header createUploadUrl sends" allows_upload_headers ci_cors_headers
+check "ci.yml's fake-gcs-server allows every header createUploadUrl sends (in every job)" every_ci_cors_allows_upload_headers
 check "docker-compose.yml's fake-gcs-server allows every header createUploadUrl sends" allows_upload_headers compose_cors_headers
 check "infra/storage.tf's bucket CORS allows every header createUploadUrl sends" allows_upload_headers tf_cors_headers
 
@@ -374,6 +410,7 @@ if [ -z "${TEST_WORKFLOWS_PROBE:-}" ]; then
         diff -q "$ROOT/Dockerfile" "$dir/Dockerfile" >/dev/null && diff -q "$ROOT/.dockerignore" "$dir/.dockerignore" >/dev/null &&
         diff -q "$ROOT/infra/scripts/get-cloud-sql-proxy.sh" "$dir/infra/scripts/get-cloud-sql-proxy.sh" >/dev/null &&
         diff -q "$ROOT/infra/scripts/get-gitleaks.sh" "$dir/infra/scripts/get-gitleaks.sh" >/dev/null &&
+        diff -q "$ROOT/infra/scripts/ci-e2e-gate.sh" "$dir/infra/scripts/ci-e2e-gate.sh" >/dev/null &&
         diff -q "$ROOT/infra/main.tf" "$dir/infra/main.tf" >/dev/null &&
         diff -q "$ROOT/.github/dependabot.yml" "$dir/.github/dependabot.yml" >/dev/null &&
         diff -q "$ROOT/docker-compose.yml" "$dir/docker-compose.yml" >/dev/null &&
@@ -485,6 +522,19 @@ if [ -z "${TEST_WORKFLOWS_PROBE:-}" ]; then
     "perl -pi -e 's/^(\s*)(\"x-goog-if-generation-match\": \"0\",)/\$1\$2\n\$1\"x-goog-meta-probe\": \"1\",/' packages/storage/src/index.ts"
   check "probe: createUploadUrl's headers not found is caught" probe "createUploadUrl's headers are found" \
     "perl -pi -e 's/const extensionHeaders = \{/const signedHeaders = {/' packages/storage/src/index.ts"
+  check "probe: one of ci.yml's fake-gcs-servers without x-goog-content-length-range is caught" probe \
+    "ci.yml's fake-gcs-server allows every header" "perl -0pi -e 's/,x-goog-content-length-range//' $CIW"
+  E2E_GATE="the e2e gate runs even when a needed job fails"
+  check "probe: an e2e gate without if: always() is caught" probe "$E2E_GATE" \
+    "perl -0pi -e 's/(\n  e2e:\n    needs: \[[^\]]*\]\n)    if: always\(\)\n/\$1/' $CIW"
+  check "probe: an e2e gate that doesn't need db is caught" probe "$E2E_GATE" \
+    "perl -pi -e 's/^    needs: \[changes, playwright, db\]\$/    needs: [changes, playwright]/' $CIW"
+  check "probe: an e2e gate step that runs only on success is caught" probe "$E2E_GATE" \
+    "perl -0pi -e 's/        if: always\(\)\n(        env:\n          CHANGES:)/\$1/' $CIW"
+  check "probe: a gate that passes a skipped job on any PR is caught" probe "$E2E_GATE" \
+    "perl -pi -e 's/if \[ \"\\\$changes\" = success \] && \[ \"\\\$docs_only\" = true \]; then/if true; then/' infra/scripts/ci-e2e-gate.sh"
+  check "probe: a gate that passes a cancelled job is caught" probe "$E2E_GATE" \
+    "perl -pi -e 's/^    success\\) /    success|cancelled) /' infra/scripts/ci-e2e-gate.sh"
 fi
 
 echo "# $pass passed, $fail failed"
