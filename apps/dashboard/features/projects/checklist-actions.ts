@@ -1,6 +1,7 @@
 "use server";
 
 import { tickChecklistItem, untickChecklistItem, withAccess } from "@repo/db";
+import { log } from "@repo/log/server";
 
 import { requireActionSession } from "@/features/auth/require-session";
 import { redirectFromAction } from "@/features/navigation/redirect-from-action";
@@ -19,7 +20,7 @@ import { parseChecklistItem } from "./stage-checklist";
  */
 export async function toggleChecklistItemAction(formData: FormData) {
   const session = await requireActionSession();
-  const projectId = await withAccess(session.user.id, async () => {
+  const { projectId, item, done } = await withAccess(session.user.id, async () => {
     const project = await requireProjectAccess(session.user.id, String(formData.get("projectId") ?? ""));
     const item = parseChecklistItem(formData.get("item"));
     const done = formData.get("done");
@@ -31,7 +32,8 @@ export async function toggleChecklistItemAction(formData: FormData) {
     } else {
       await untickChecklistItem({ projectId: project.id, item });
     }
-    return project.id;
+    return { projectId: project.id, item, done: done === "true" };
   });
+  log.info("Project checklist item toggled", { event: "project.checklist.item.toggled", feature: "projects", project_id: projectId, item, done });
   return redirectFromAction(projectTabPath(projectId, parseProjectTab(formData.get("tab"))));
 }

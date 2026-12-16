@@ -1,5 +1,7 @@
 import type * as Storage from "@repo/storage";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createLogger } from "@repo/log";
+import { useLogger } from "@repo/log/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { removeWorkspaceFiles } from "./workspace-files";
 
@@ -7,13 +9,12 @@ import { removeWorkspaceFiles } from "./workspace-files";
 const removePrefix = vi.hoisted(() => vi.fn());
 vi.mock("@repo/storage", async (importOriginal) => ({ ...(await importOriginal<typeof Storage>()), removePrefix }));
 
-let logged: unknown[][];
+let logged: Record<string, unknown>[];
 beforeEach(() => {
   removePrefix.mockReset();
   logged = [];
-  vi.spyOn(console, "error").mockImplementation((...args: unknown[]) => void logged.push(args));
+  useLogger(createLogger({ write: (line) => void logged.push(JSON.parse(line)) }));
 });
-afterEach(() => vi.restoreAllMocks());
 
 describe("removeWorkspaceFiles", () => {
   it("removes the deleted workspace's folder, and only that one", async () => {
@@ -27,8 +28,10 @@ describe("removeWorkspaceFiles", () => {
     removePrefix.mockRejectedValue(Object.assign(new Error("No such object: app-files/ws-1/p-1/0b6e…"), { code: 503 }));
     await expect(removeWorkspaceFiles("ws-1")).resolves.toBeUndefined();
     expect(logged).toHaveLength(1);
+    expect(logged[0]).toMatchObject({ severity: "ERROR", event: "workspace.files.delete.failed", workspace_id: "ws-1", code: 503 });
+    // A stack from here, for Error Reporting, but not the storage error's message.
+    expect(String(logged[0]?.message)).toMatch(/\n\s+at /);
     const line = JSON.stringify(logged[0]);
-    expect(line).toContain("ws-1");
     expect(line).not.toContain("p-1");
     expect(line).not.toContain("No such object");
   });

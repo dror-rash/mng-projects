@@ -1,6 +1,7 @@
 "use server";
 
 import { withAccess } from "@repo/db";
+import { log } from "@repo/log/server";
 
 import { type FormState, invalid } from "@/features/forms/form-state";
 import { redirectFromAction } from "@/features/navigation/redirect-from-action";
@@ -50,6 +51,7 @@ export async function copyProjectAction(_prev: FormState, formData: FormData): P
   if (!("id" in result)) {
     return result;
   }
+  log.info("Project copied", { event: "project.copied", feature: "projects", project_id: result.id, source_project_id: sourceId });
   revalidateOverviews();
   return redirectFromAction(`/projects/${result.id}`);
 }

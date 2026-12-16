@@ -1,11 +1,14 @@
 import type * as Db from "@repo/db";
+import { createLogger } from "@repo/log";
+import { useLogger } from "@repo/log/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // `startUploadAction` with stand-ins around it: the session, the project access check, the database,
 // storage and the unfinished-uploads module (its own DB test covers it). What is checked here is the size
 // limit it asks storage to sign into the upload URL (task 085), and that it clears stale uploads and refuses
 // one too many unfinished ones (task 087); and that `finishUploadAction` doesn't confirm an upload whose
-// record was cleared meanwhile.
+// record was cleared meanwhile. And the business event each action logs once it has saved: ids, the kind and
+// the size, never the file's name or where it is stored.
 
 vi.mock("@/features/auth/require-session", () => ({
   requireActionSession: async () => ({ user: { id: "user-1" } }),
@@ -20,6 +23,7 @@ const insert = vi.hoisted(() => vi.fn());
 const pending = vi.hoisted(() => ({
   row: { id: "upload-1", workspaceId: "ws-1", projectId: "project-1", kind: "photo", storageKey: "ws-1/project-1/upload-1", contentType: "image/jpeg", fileName: "a.jpg" },
   confirmed: [] as { id: string }[],
+  deleted: true,
 }));
 vi.mock("@repo/db", async (importOriginal) => {
   const actual = await importOriginal<typeof Db>();
@@ -30,6 +34,8 @@ vi.mock("@repo/db", async (importOriginal) => {
     },
     select: () => ({ from: () => ({ where: async () => [pending.row] }) }),
     update: () => ({ set: () => ({ where: () => ({ returning: async () => pending.confirmed }) }) }),
+    delete: () => ({ where: async () => undefined }),
+    execute: async () => ({ rows: [{ deleted: pending.deleted }] }),
   };
   // No transaction to open: `withAccess` just runs its function against the stand-in.
   return { ...actual, getDb: () => fake, withAccess: (_userId: string, fn: () => Promise<unknown>) => fn() };
@@ -47,7 +53,7 @@ vi.mock("@repo/storage", () => ({
 const unfinished = vi.hoisted(() => ({ prepareUpload: vi.fn(), removeStaleObjects: vi.fn() }));
 vi.mock("./unfinished-uploads", () => unfinished);
 
-const { finishUploadAction, startUploadAction } = await import("./actions");
+const { deleteAttachmentAction, finishUploadAction, startUploadAction } = await import("./actions");
 
 const MB = 1024 * 1024;
 
@@ -63,7 +69,11 @@ function start(kind: string, contentType: string, visitId: string | null = null)
   });
 }
 
+let logged: Record<string, unknown>[];
+
 beforeEach(() => {
+  logged = [];
+  useLogger(createLogger({ write: (line) => void logged.push(JSON.parse(line)) }));
   createUploadUrl.mockReset().mockResolvedValue({ url: "https://storage.example/upload", headers: { "x-test": "1" } });
   insert.mockReset();
   unfinished.prepareUpload.mockReset().mockResolvedValue({ staleKeys: [], refusal: null });
@@ -132,5 +142,79 @@ describe("finishUploadAction", () => {
 
     await expect(finishUploadAction({ attachmentId: "upload-1" })).rejects.toThrow("Not found");
     expect(unfinished.removeStaleObjects).toHaveBeenCalledWith("ws-1", ["ws-1/project-1/upload-1"]);
+  });
+});
+
+describe("upload and attachment events", () => {
+  beforeEach(() => {
+    stat.mockReset().mockResolvedValue({ size: 2048, contentType: "image/jpeg" });
+  });
+
+  it("logs a started upload with its ids, kind and declared size, never the file's name or key", async () => {
+    await start("photo", "image/jpeg", "visit-1");
+    expect(logged).toEqual([
+      expect.objectContaining({
+        severity: "INFO",
+        event: "attachment.upload.started",
+        feature: "attachments",
+        attachment_id: expect.any(String),
+        project_id: "project-1",
+        workspace_id: "ws-1",
+        kind: "photo",
+        size_bytes: 1000,
+        on_visit: true,
+      }),
+    ]);
+    const line = JSON.stringify(logged);
+    expect(line).not.toContain("site.bin");
+    expect(line).not.toContain("ws-1/project-1");
+  });
+
+  it("logs nothing for an upload refused by its limits or for too many unfinished ones", async () => {
+    await start("photo", "text/plain");
+    unfinished.prepareUpload.mockResolvedValue({ staleKeys: [], refusal: "Too many uploads in progress. Try again later." });
+    await start("photo", "image/jpeg");
+    expect(logged).toEqual([]);
+  });
+
+  it("logs a finished upload with its kind and stored size, never the file's name or key", async () => {
+    pending.confirmed = [{ id: "upload-1" }];
+    await finishUploadAction({ attachmentId: "upload-1" });
+    expect(logged).toEqual([
+      expect.objectContaining({
+        event: "attachment.upload.finished",
+        feature: "attachments",
+        attachment_id: "upload-1",
+        project_id: "project-1",
+        workspace_id: "ws-1",
+        kind: "photo",
+        size_bytes: 2048,
+      }),
+    ]);
+    const line = JSON.stringify(logged);
+    expect(line).not.toContain("a.jpg");
+    expect(line).not.toContain("ws-1/project-1");
+  });
+
+  it("logs nothing for an upload that didn't arrive", async () => {
+    stat.mockResolvedValue(null);
+    expect(await finishUploadAction({ attachmentId: "upload-1" })).toMatchObject({ ok: false });
+    expect(logged).toEqual([]);
+  });
+
+  it("logs a deleted attachment, and nothing when the database didn't delete it", async () => {
+    const post = () => {
+      const data = new FormData();
+      data.set("projectId", "project-1");
+      data.set("attachmentId", "upload-1");
+      return deleteAttachmentAction(data);
+    };
+    pending.deleted = true;
+    await post();
+    pending.deleted = false;
+    await expect(post()).rejects.toThrow("Not found");
+    expect(logged).toEqual([
+      expect.objectContaining({ event: "attachment.deleted", feature: "attachments", attachment_id: "upload-1", project_id: "project-1", workspace_id: "ws-1" }),
+    ]);
   });
 });

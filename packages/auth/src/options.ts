@@ -2,6 +2,7 @@ import { getPoolDb, schema } from "@repo/db";
 import type { BetterAuthOptions } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
+import { authEvents } from "./auth-events";
 import { addressOptions, rateLimitOptions } from "./rate-limit";
 import { signInLanguage } from "./sign-in-language";
 import { signInLockout } from "./sign-in-lockout";
@@ -31,7 +32,7 @@ export function authOptions(env: Env) {
       ...addressOptions(),
     },
     // Failed sign-ins per email (task 090); on whatever AUTH_DISABLE_RATE_LIMIT says. The language cookie at
-    // sign-in (task 095). server.ts adds nextCookies last.
-    plugins: [signInLockout(), signInLanguage()],
+    // sign-in (task 095). A log event per sign-up, sign-in and sign-out (task 137). server.ts adds nextCookies last.
+    plugins: [signInLockout(), signInLanguage(), authEvents()],
   } satisfies BetterAuthOptions;
 }

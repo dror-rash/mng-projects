@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq, getDb, isNull, schema, sql, withAccess } from "@repo/db";
+import { log } from "@repo/log/server";
 import { createUploadUrl, objectKey, remove, stat } from "@repo/storage";
 import { revalidatePath } from "next/cache";
 
@@ -53,7 +54,10 @@ export async function startUploadAction(input: {
   if (!kind || (input.visitId && !allowedOnVisit(kind)) || !UUID.test(String(input.attachmentId)) || !fileName) {
     throw new Error("Not found");
   }
-  type Started = { workspaceId: string; staleKeys: string[] } & ({ refusal: string } | { storageKey: string; contentType: string });
+  type Started = { workspaceId: string; staleKeys: string[] } & (
+    | { refusal: string }
+    | { projectId: string; storageKey: string; contentType: string }
+  );
   const key = await withAccess(session.user.id, async (): Promise<{ refusal: string } | Started> => {
     const project = await requireProjectWorkAccess(session.user.id, String(input.projectId));
     if (input.visitId && !(await getProjectVisit(session.user.id, project.id, String(input.visitId)))) {
@@ -86,7 +90,7 @@ export async function startUploadAction(input: {
     if (inserted.length === 0) {
       throw new Error("Not found");
     }
-    return { ...cleared, storageKey, contentType };
+    return { ...cleared, projectId: project.id, storageKey, contentType };
   });
   // After the transaction: the cleared records are gone for good, so their objects can go too.
   if ("staleKeys" in key && key.staleKeys.length > 0) {
@@ -97,6 +101,17 @@ export async function startUploadAction(input: {
   }
   // The URL itself refuses a body over the kind's limit (Cloud Storage; task 085), whatever size was declared.
   const signed = await createUploadUrl({ key: key.storageKey, contentType: key.contentType, maxBytes: maxUploadBytes(kind) });
+  // Ids, the kind and the declared size: never the file's name or where it is stored.
+  log.info("Attachment upload started", {
+    event: "attachment.upload.started",
+    feature: "attachments",
+    attachment_id: input.attachmentId,
+    project_id: key.projectId,
+    workspace_id: key.workspaceId,
+    kind,
+    size_bytes: Number(input.size),
+    on_visit: Boolean(input.visitId),
+  });
   return { ok: true, uploadUrl: signed.url, headers: signed.headers };
 }
 
@@ -159,6 +174,15 @@ export async function finishUploadAction(input: { attachmentId: string }): Promi
     await remove(upload.storageKey);
     return { ok: false, error: refusal };
   }
+  log.info("Attachment upload finished", {
+    event: "attachment.upload.finished",
+    feature: "attachments",
+    attachment_id: upload.id,
+    project_id: upload.projectId,
+    workspace_id: upload.workspaceId,
+    kind,
+    size_bytes: stored!.size,
+  });
   revalidateProject(upload.projectId);
   return { ok: true };
 }
@@ -166,17 +190,26 @@ export async function finishUploadAction(input: { attachmentId: string }): Promi
 /** Soft delete through `delete_attachment` (its uploader or an admin); an admin restores it from Deleted. */
 export async function deleteAttachmentAction(formData: FormData) {
   const session = await requireActionSession();
-  const projectId = await withAccess(session.user.id, async () => {
-    const project = await requireProjectWorkAccess(session.user.id, String(formData.get("projectId") ?? ""));
+  const attachmentId = String(formData.get("attachmentId") ?? "");
+  const project = await withAccess(session.user.id, async () => {
+    const found = await requireProjectWorkAccess(session.user.id, String(formData.get("projectId") ?? ""));
     const attachment = getDb()
       .select({ id: schema.attachment.id })
       .from(schema.attachment)
-      .where(and(eq(schema.attachment.id, String(formData.get("attachmentId") ?? "")), eq(schema.attachment.projectId, project.id)));
+      .where(and(eq(schema.attachment.id, attachmentId), eq(schema.attachment.projectId, found.id)));
     const { rows } = await getDb().execute<{ deleted: boolean }>(sql`select delete_attachment(a.id) as deleted from (${attachment}) a`);
     if (rows[0]?.deleted !== true) {
       throw new Error("Not found");
     }
-    return project.id;
+    return found;
   });
-  revalidateProject(projectId);
+  // The id is the deleted record's: the database matched it.
+  log.info("Attachment deleted", {
+    event: "attachment.deleted",
+    feature: "attachments",
+    attachment_id: attachmentId,
+    project_id: project.id,
+    workspace_id: project.workspaceId,
+  });
+  revalidateProject(project.id);
 }

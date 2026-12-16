@@ -1,4 +1,5 @@
 import { getDb, sql, withAccess } from "@repo/db";
+import { setLogContext } from "@repo/log/server";
 
 import { normalizeWorkspaceRole, type WorkspaceRole } from "./roles";
 
@@ -63,7 +64,10 @@ export async function workspaceAccess(
     ),
   );
   const row = rows[0];
-  return row ? { role: normalizeWorkspaceRole(row.role), partnerId: row.partner_id } : null;
+  if (!row) return null;
+  const role = normalizeWorkspaceRole(row.role);
+  setLogContext({ userRole: role }); // the request's log context (task 137): a role, never who
+  return { role, partnerId: row.partner_id };
 }
 
 /** Whether `userId` is an admin of the workspace, by `access_role` (members, invites, settings). */

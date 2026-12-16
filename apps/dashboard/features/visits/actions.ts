@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq, getDb, schema, sql, withAccess } from "@repo/db";
+import { log } from "@repo/log/server";
 import { revalidatePath } from "next/cache";
 
 import { requireActionSession } from "@/features/auth/require-session";
@@ -46,6 +47,18 @@ async function setMembers(visitId: string, memberIds: string[]) {
   await db.insert(schema.siteVisitMember).values(memberIds.map((userId) => ({ visitId, userId })));
 }
 
+/** The business event of a saved visit change: ids and how many were there, never who or the notes. */
+function logVisitEvent(message: string, event: string, visit: { visitId: string; projectId: string; workspaceId: string; memberCount?: number }) {
+  log.info(message, {
+    event,
+    feature: "visits",
+    visit_id: visit.visitId,
+    project_id: visit.projectId,
+    workspace_id: visit.workspaceId,
+    ...(visit.memberCount === undefined ? {} : { member_count: visit.memberCount }),
+  });
+}
+
 function revalidateVisits(projectId: string) {
   revalidatePath(`/projects/${projectId}`, "layout");
   revalidatePath("/deleted");
@@ -85,10 +98,15 @@ export async function createVisitAction(_prev: FormState, formData: FormData): P
       // The id is someone else's visit (anywhere): refuse it like a tampered form, without landing on it.
       throw new Error("Not found");
     }
-    return { projectId: project.id, visitId };
+    // A form sent again records nothing new.
+    const created = inserted.length > 0;
+    return { projectId: project.id, workspaceId: project.workspaceId, visitId, memberCount: memberIds.length, created };
   });
   if (!("visitId" in result)) {
     return result;
+  }
+  if (result.created) {
+    logVisitEvent("Visit created", "visit.created", result);
   }
   revalidateVisits(result.projectId);
   return redirectFromAction(`/projects/${result.projectId}/visits/${result.visitId}`);
@@ -118,11 +136,12 @@ export async function updateVisitAction(_prev: FormState, formData: FormData): P
       .set({ visitedOn, notes, updatedAt: new Date() })
       .where(and(eq(schema.siteVisit.id, visit.id), eq(schema.siteVisit.projectId, project.id)));
     await setMembers(visit.id, memberIds);
-    return { projectId: project.id, visitId: visit.id };
+    return { projectId: project.id, workspaceId: project.workspaceId, visitId: visit.id, memberCount: memberIds.length };
   });
   if (!("visitId" in result)) {
     return result;
   }
+  logVisitEvent("Visit updated", "visit.updated", result);
   revalidateVisits(result.projectId);
   return redirectFromAction(`/projects/${result.projectId}/visits/${result.visitId}`);
 }
@@ -130,16 +149,17 @@ export async function updateVisitAction(_prev: FormState, formData: FormData): P
 /** Soft delete (design rule 8) through `delete_visit`; an admin restores it from the Deleted page. */
 export async function deleteVisitAction(formData: FormData) {
   const session = await requireActionSession();
-  const projectId = await withAccess(session.user.id, async () => {
+  const deleted = await withAccess(session.user.id, async () => {
     const project = await requireProjectWorkAccess(session.user.id, String(formData.get("projectId") ?? ""));
     const visit = await requireChangeableVisit(session.user.id, project, formData);
     const { rows } = await getDb().execute<{ deleted: boolean }>(sql`select delete_visit(${visit.id}) as deleted`);
     if (rows[0]?.deleted !== true) {
       throw new Error("Not found");
     }
-    return project.id;
+    return { projectId: project.id, workspaceId: project.workspaceId, visitId: visit.id };
   });
-  revalidateVisits(projectId);
+  logVisitEvent("Visit deleted", "visit.deleted", deleted);
+  revalidateVisits(deleted.projectId);
   // Back to the Work tab, where the visits are (task 122).
-  return redirectFromAction(projectTabPath(projectId, "work"));
+  return redirectFromAction(projectTabPath(deleted.projectId, "work"));
 }

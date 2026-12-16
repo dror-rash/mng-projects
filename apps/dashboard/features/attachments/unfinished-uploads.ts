@@ -1,4 +1,5 @@
 import { and, eq, getDb, isNull, schema, sql } from "@repo/db";
+import { log } from "@repo/log/server";
 import { remove } from "@repo/storage";
 
 import { unfinishedUploadsRefusal } from "./attachment-limits";
@@ -51,9 +52,19 @@ export async function removeStaleObjects(workspaceId: string, keys: string[]): P
   const results = await Promise.allSettled(own.map((key) => remove(key)));
   const failed = results.filter((result) => result.status === "rejected").length;
   if (own.length < keys.length) {
-    console.error(`Stale uploads: skipped ${keys.length - own.length} object(s) outside the workspace`);
+    log.warn("Stale uploads: skipped objects outside the workspace", {
+      event: "attachments.stale_cleanup.skipped",
+      feature: "attachments",
+      skipped: keys.length - own.length,
+    });
   }
   if (failed > 0) {
-    console.error(`Stale uploads: couldn't remove ${failed} of ${own.length} object(s)`);
+    // An error made here: a stack for Error Reporting without the storage errors' messages, which name objects.
+    log.error("Stale uploads: couldn't remove objects", new Error("stale upload objects not removed"), {
+      event: "attachments.stale_cleanup.failed",
+      feature: "attachments",
+      failed,
+      total: own.length,
+    });
   }
 }

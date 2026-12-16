@@ -1,0 +1,6 @@
+{
+  "extends": "@repo/config/tsconfig.base.json",
+  // The logger is copied as given (task 137, docs/ops/DECISIONS.md); it indexes regex matches without checks.
+  "compilerOptions": { "types": ["node"], "noUncheckedIndexedAccess": false },
+  "include": ["src", "*.config.ts"]
+}

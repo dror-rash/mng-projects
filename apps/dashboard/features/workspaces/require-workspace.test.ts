@@ -69,6 +69,8 @@ vi.mock("@repo/db", async (importOriginal) => {
   return { ...actual, getDb: () => fake, withAccess: (_userId: string, fn: () => Promise<unknown>) => fn() };
 });
 
+const { createLogger } = await import("@repo/log");
+const { log, runWithRequestContext, useLogger } = await import("@repo/log/server");
 const { listMemberships } = await import("./queries");
 const { requireWorkspace, requireWorkspaceForAction } = await import("./require-workspace");
 
@@ -123,5 +125,37 @@ describe("request-scoped lookups", () => {
 
     const columns = db.orderBy.map((order) => (order as { queryChunks: unknown[] }).queryChunks.find((c) => c !== undefined && typeof c === "object" && "name" in (c as object)));
     expect(columns).toEqual([schema.workspaceMember.joinedAt, schema.workspaceMember.workspaceId]);
+  });
+});
+
+describe("log context", () => {
+  /** Runs `fn` as one request and returns the line `log.info` writes at its end. */
+  async function lineAfter(fn: () => Promise<unknown>): Promise<Record<string, unknown>> {
+    const lines: Record<string, unknown>[] = [];
+    useLogger(createLogger({ write: (l) => lines.push(JSON.parse(l)) }));
+    await runWithRequestContext({ requestId: "r1" }, async () => {
+      await fn();
+      log.info("done");
+    });
+    return lines[0] ?? {};
+  }
+
+  it("records my role in the current workspace for the request's log lines, never who I am", async () => {
+    db.membershipRows = [[{ ...membership("ws-1", "Dana's workspace"), role: "worker" }]];
+
+    const line = await lineAfter(() => requireWorkspace("/"));
+
+    expect(line.user_role).toBe("worker");
+    expect(JSON.stringify(line)).not.toMatch(/user-1|Dana/);
+  });
+
+  it("records my role in the form's workspace for an action", async () => {
+    db.membershipRows = [[{ ...membership("ws-1", "Dana's workspace"), role: "auditor" }]];
+    const form = new FormData();
+    form.set("workspaceId", "ws-1");
+
+    const line = await lineAfter(() => requireWorkspaceForAction(form));
+
+    expect(line.user_role).toBe("auditor");
   });
 });
