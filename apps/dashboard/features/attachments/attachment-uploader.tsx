@@ -2,16 +2,20 @@
 
 import { Button } from "@repo/ui/button";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Fragment, useRef, useState } from "react";
 
-import { acceptFor, type AttachmentKind, uploadLabel } from "./attachment-limits";
+import { useErrorText } from "@/features/forms/use-error-text";
+
+import { acceptFor, type AttachmentKind, uploadLabelKey } from "./attachment-limits";
 import { finishUploadAction, startUploadAction } from "./actions";
 
 /**
  * "Add photos" and "Add files" (task 059), or "Upload a report" (task 064): each file goes straight to
  * storage through a signed URL, one after another, then the server confirms it. On phones "Add photos" opens
  * the camera or the library. The project comes from the section's hidden `projectId` field, so the page and
- * the form agree on it.
+ * the form agree on it. Text from the `attachments` messages, the server's refusals too (keys; task 100): the page
+ * wraps it in `ClientMessages` with that namespace.
  */
 export function AttachmentUploader({
   visitId,
@@ -21,6 +25,8 @@ export function AttachmentUploader({
   kinds?: readonly AttachmentKind[];
 }) {
   const router = useRouter();
+  const t = useTranslations("attachments");
+  const errorText = useErrorText();
   const container = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -39,13 +45,14 @@ export function AttachmentUploader({
         contentType: file.type || "application/octet-stream",
         size: file.size,
       });
-      if (!start.ok) return start.error;
+      if (!start.ok) return errorText(start.error);
       const sent = await fetch(start.uploadUrl, { method: "PUT", headers: start.headers, body: file });
-      if (!sent.ok) return `Couldn't add ${file.name}. Try again.`;
+      if (!sent.ok) return t("failed", { name: file.name });
       const finish = await finishUploadAction({ attachmentId });
-      return finish.ok ? null : `Couldn't add ${file.name}: ${finish.error}`;
+      // `errorText` gives back a non-empty error; the fallback only satisfies the message value's type.
+      return finish.ok ? null : t("refused", { name: file.name, reason: errorText(finish.error) ?? finish.error });
     } catch {
-      return `Couldn't add ${file.name}. Try again.`;
+      return t("failed", { name: file.name });
     }
   }
 
@@ -58,7 +65,7 @@ export function AttachmentUploader({
     setStatus(null);
     const added: string[] = [];
     for (const file of files) {
-      setStatus(`Adding ${file.name}…`);
+      setStatus(t("adding", { name: file.name }));
       const failed = await upload(kind, file);
       if (failed) {
         setError(failed);
@@ -66,7 +73,7 @@ export function AttachmentUploader({
       }
       added.push(file.name);
     }
-    setStatus(added.length > 0 ? `Added ${added.join(", ")}` : null);
+    setStatus(added.length > 0 ? t("added", { names: added.join(", ") }) : null);
     setBusy(false);
     router.refresh();
   }
@@ -98,7 +105,7 @@ export function AttachmentUploader({
   return (
     <div ref={container} className="space-y-2">
       <div className="flex flex-wrap gap-2">
-        {kinds.map((kind) => picker(kind, uploadLabel(kind)))}
+        {kinds.map((kind) => picker(kind, t(uploadLabelKey(kind))))}
       </div>
       <p role="status" className="text-xs text-muted-foreground">{status}</p>
       {error && (

@@ -1,6 +1,8 @@
 import { Button } from "@repo/ui/button";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { MessagesProvider } from "@/features/language/messages-provider";
+
 import { ReportsSection } from "./reports-section";
 
 const reports = [
@@ -19,6 +21,8 @@ const meta = {
   title: "Dashboard/ReportsSection",
   component: ReportsSection,
   parameters: { layout: "padded" },
+  // The text in the toolbar's language.
+  decorators: [(Story, { globals }) => <MessagesProvider locale={globals.language}><Story /></MessagesProvider>],
   args: { projectId: "p1", reports, uploader, deleteAction: () => {}, locale: "en" },
 } satisfies Meta<typeof ReportsSection>;
 

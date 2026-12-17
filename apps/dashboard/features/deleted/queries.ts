@@ -3,7 +3,7 @@ import type { Locale } from "@repo/i18n";
 
 import { hasWorkspaceRole } from "@/features/access/predicates";
 import { REPORT_KIND } from "@/features/attachments/attachment-limits";
-import { visitName } from "@/features/visits/visit-name";
+import { visitName, type VisitsText } from "@/features/visits/visit-name";
 
 import type { DeletedKind } from "./deleted-kind";
 import { noteName } from "./note-name";
@@ -23,9 +23,9 @@ const deletedBy = { deletedByName: schema.user.name };
 /**
  * The workspace's items that were deleted themselves (not the tasks hidden with a deleted project, or the
  * contacts and notes of a deleted customer), newest deletion first. Admins and auditors only: for anyone
- * else, the list is empty.
+ * else, the list is empty. A visit without notes is named "Visit on <date>" in `locale` through `visitsText`.
  */
-export async function listDeleted(userId: string, workspaceId: string, locale: Locale): Promise<DeletedItem[]> {
+export async function listDeleted(userId: string, workspaceId: string, locale: Locale, visitsText: VisitsText): Promise<DeletedItem[]> {
   const seesDeleted = (workspace: Parameters<typeof hasWorkspaceRole>[1]) => hasWorkspaceRole(userId, workspace, ["admin", "auditor"]);
   const { project, task, organization, organizationContact: contact, organizationNote: note, partner, site, siteContact, siteVisit: visit, attachment, user } = schema;
 
@@ -113,7 +113,7 @@ export async function listDeleted(userId: string, workspaceId: string, locale: L
       ...sites.map((r) => ({ kind: "site" as const, ...r })),
       ...siteContacts.map((r) => ({ kind: "site_contact" as const, ...r })),
       ...attachments.map(({ kind, ...r }) => ({ kind: kind === REPORT_KIND ? ("report" as const) : ("attachment" as const), ...r })),
-      ...visits.map(({ notes, visitedOn, ...r }) => ({ kind: "visit" as const, name: visitName(notes, visitedOn, locale), ...r })),
+      ...visits.map(({ notes, visitedOn, ...r }) => ({ kind: "visit" as const, name: visitName(notes, visitedOn, locale, visitsText), ...r })),
     ].map((item) => ({ ...item, deletedAt: item.deletedAt! }));
     return items.sort((a, b) => b.deletedAt.getTime() - a.deletedAt.getTime() || a.name.localeCompare(b.name));
   });

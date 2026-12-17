@@ -2,7 +2,8 @@ import { cleanText } from "@/features/forms/clean-text";
 
 import { type FieldType, parseFieldType } from "./field-type";
 
-type Invalid = { ok: false; field: string; error: string };
+/** A refused field: `error` is a `readingForms.errors` message key, `values` fill its placeholders (ADR-0011). */
+type Invalid = { ok: false; field: string; error: string; values?: Record<string, number> };
 
 export type FormInput = { name: string; description: string | null };
 
@@ -21,11 +22,11 @@ export const MAX = { name: 200, description: 2000, label: 200, unit: 50, option:
 /** The new-form form: a name (required) and a description. */
 export function parseFormInput(formData: FormData): { ok: true; value: FormInput } | Invalid {
   const name = cleanText(formData.get("name"));
-  if (!name) return { ok: false, field: "name", error: "Form name is required" };
-  if (name.length > MAX.name) return { ok: false, field: "name", error: `Keep the name under ${MAX.name} characters` };
+  if (!name) return { ok: false, field: "name", error: "readingForms.errors.nameRequired" };
+  if (name.length > MAX.name) return { ok: false, field: "name", error: "readingForms.errors.nameTooLong", values: { max: MAX.name } };
   const description = cleanText(formData.get("description"));
   if (description.length > MAX.description) {
-    return { ok: false, field: "description", error: `Keep the description under ${MAX.description} characters` };
+    return { ok: false, field: "description", error: "readingForms.errors.descriptionTooLong", values: { max: MAX.description } };
   }
   return { ok: true, value: { name, description: description || null } };
 }
@@ -39,32 +40,30 @@ function optionLines(value: FormDataEntryValue | null): string[] {
   return [...new Set(lines)];
 }
 
-const TWO_OPTIONS = "Add at least two options, one per line";
-
 /**
  * The add-field form: a label, a type, Required, a unit (kept only on number fields) and options (only on
  * choice fields, at least two).
  */
 export function parseFieldInput(formData: FormData): { ok: true; value: FieldInput } | Invalid {
   const label = cleanText(formData.get("label"));
-  if (!label) return { ok: false, field: "label", error: "Field label is required" };
-  if (label.length > MAX.label) return { ok: false, field: "label", error: `Keep the label under ${MAX.label} characters` };
+  if (!label) return { ok: false, field: "label", error: "readingForms.errors.labelRequired" };
+  if (label.length > MAX.label) return { ok: false, field: "label", error: "readingForms.errors.labelTooLong", values: { max: MAX.label } };
   const type = parseFieldType(formData.get("type"));
-  if (!type) return { ok: false, field: "type", error: "Choose a field type" };
+  if (!type) return { ok: false, field: "type", error: "readingForms.errors.chooseType" };
 
   let unit: string | null = null;
   if (type === "number") {
     unit = cleanText(formData.get("unit")) || null;
-    if (unit && unit.length > MAX.unit) return { ok: false, field: "unit", error: `Keep the unit under ${MAX.unit} characters` };
+    if (unit && unit.length > MAX.unit) return { ok: false, field: "unit", error: "readingForms.errors.unitTooLong", values: { max: MAX.unit } };
   }
 
   let options: string[] | null = null;
   if (type === "choice") {
     options = optionLines(formData.get("options"));
-    if (options.length < 2) return { ok: false, field: "options", error: TWO_OPTIONS };
-    if (options.length > MAX.options) return { ok: false, field: "options", error: `Keep it to ${MAX.options} options` };
+    if (options.length < 2) return { ok: false, field: "options", error: "readingForms.errors.twoOptions" };
+    if (options.length > MAX.options) return { ok: false, field: "options", error: "readingForms.errors.tooManyOptions", values: { max: MAX.options } };
     if (options.some((option) => option.length > MAX.option)) {
-      return { ok: false, field: "options", error: `Keep each option under ${MAX.option} characters` };
+      return { ok: false, field: "options", error: "readingForms.errors.optionTooLong", values: { max: MAX.option } };
     }
   }
 

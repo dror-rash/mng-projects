@@ -314,6 +314,191 @@
     "due": "יעד: <time>{date}</time>",
     "overdue": "באיחור"
   },
+  "visits": {
+    "heading": "ביקורים",
+    "record": "תיעוד ביקור",
+    "empty": "אין עדיין ביקורים.",
+    "visitOn": "ביקור ב־{date}",
+    "visitOnTime": "ביקור ב־<time>{date}</time>",
+    "breadcrumb": "נתיב ניווט",
+    "at": "באתר <site>{name}</site>",
+    "noSite": "ללא אתר",
+    "recordedBy": "תועד על ידי <bdi>{name}</bdi>",
+    "edit": "עריכת ביקור",
+    "delete": "מחיקת ביקור",
+    "whoWasThere": "מי נכח",
+    "noOneListed": "לא צוין אף אחד.",
+    "notes": "הערות",
+    "noNotes": "אין הערות.",
+    "newHeading": "תיעוד ביקור",
+    "editHeading": "עריכת ביקור",
+    "notFound": {
+      "heading": "הביקור לא נמצא",
+      "body": "ייתכן שהוא נמחק, או שאין לך גישה אליו.",
+      "back": "חזרה ללוח הבקרה"
+    }
+  },
+  "visitForm": {
+    "errors": {
+      "chooseDate": "יש לבחור את תאריך הביקור",
+      "inFuture": "ביקור לא יכול להיות בעתיד",
+      "chooseWho": "יש לבחור מי נכח בביקור",
+      "chooseWhoFromList": "יש לבחור מהרשימה מי נכח בביקור"
+    },
+    "visitedOn": "תאריך הביקור",
+    "whoWasThere": "מי נכח",
+    "notes": "הערות",
+    "notesPlaceholder": "מה נעשה, מה נמצא",
+    "save": "שמירת ביקור",
+    "cancel": "ביטול"
+  },
+  "attachments": {
+    "errors": {
+      "photoType": "תמונות צריכות להיות מסוג JPEG, PNG, WebP או HEIC",
+      "photoSize": "תמונה יכולה להיות עד 20 MB",
+      "fileType": "קבצים צריכים להיות PDF, Word, Excel, CSV, טקסט או תמונות",
+      "fileSize": "קובץ יכול להיות עד 50 MB",
+      "reportType": "דוחות צריכים להיות PDF, Word, Excel, CSV, טקסט או תמונות",
+      "reportSize": "דוח יכול להיות עד 50 MB",
+      "empty": "הקובץ ריק",
+      "tooManyUploads": "יש יותר מדי העלאות בתהליך. אפשר לנסות שוב מאוחר יותר.",
+      "didntArrive": "ההעלאה לא הגיעה",
+      "notWhatItSaid": "הקובץ אינו מהסוג שצוין"
+    },
+    "heading": "תמונות וקבצים",
+    "empty": "אין עדיין תמונות או קבצים.",
+    "photos": "תמונות",
+    "files": "קבצים",
+    "delete": "מחיקה <hidden>{name}</hidden>",
+    "reportsHeading": "דוחות",
+    "noReports": "אין עדיין דוחות.",
+    "addPhotos": "הוספת תמונות",
+    "addFiles": "הוספת קבצים",
+    "uploadReport": "העלאת דוח",
+    "adding": "מוסיפים את ⁨{name}⁩…",
+    "added": "נוספו: ⁨{names}⁩",
+    "failed": "לא הצלחנו להוסיף את ⁨{name}⁩. אפשר לנסות שוב.",
+    "refused": "לא הצלחנו להוסיף את ⁨{name}⁩: {reason}"
+  },
+  "formStatus": {
+    "draft": "טיוטה",
+    "published": "פורסם",
+    "archived": "בארכיון"
+  },
+  "fieldType": {
+    "number": "מספר",
+    "text": "טקסט",
+    "yesNo": "כן/לא",
+    "choice": "בחירה",
+    "date": "תאריך"
+  },
+  "readingForms": {
+    "errors": {
+      "nameRequired": "יש להזין שם לטופס",
+      "nameTooLong": "השם יכול להיות עד {max} תווים",
+      "descriptionTooLong": "התיאור יכול להיות עד {max} תווים",
+      "labelRequired": "יש להזין תווית לשדה",
+      "labelTooLong": "התווית יכולה להיות עד {max} תווים",
+      "chooseType": "יש לבחור סוג שדה",
+      "unitTooLong": "היחידה יכולה להיות עד {max} תווים",
+      "twoOptions": "יש להוסיף לפחות שתי אפשרויות, אחת בכל שורה",
+      "tooManyOptions": "אפשר עד {max} אפשרויות",
+      "optionTooLong": "כל אפשרות יכולה להיות עד {max} תווים",
+      "publishedCantChange": "אי אפשר לשנות טופס שפורסם",
+      "addFieldFirst": "יש להוסיף שדה לפני הפרסום",
+      "onlyPublishedArchived": "אפשר להעביר לארכיון רק טופס שפורסם"
+    },
+    "heading": "טופסי קריאות",
+    "breadcrumb": "נתיב ניווט",
+    "workspaceSettings": "הגדרות סביבת העבודה",
+    "newForm": "טופס חדש",
+    "empty": "אין עדיין טופסי קריאות. טכנאים ממלאים אותם באתר אחרי שמנהל מפרסם אותם.",
+    "columns": {
+      "form": "טופס",
+      "status": "סטטוס",
+      "fields": "שדות"
+    },
+    "fieldCount": "{count, plural, one {שדה אחד} other {# שדות}}",
+    "newHeading": "טופס קריאות חדש",
+    "name": "שם",
+    "namePlaceholder": "לדוגמה: בדיקת לוח",
+    "description": "תיאור",
+    "create": "יצירת טופס",
+    "cancel": "ביטול",
+    "fields": {
+      "heading": "שדות",
+      "empty": "אין עדיין שדות.",
+      "field": "שדה",
+      "type": "סוג",
+      "unit": "יחידה",
+      "options": "אפשרויות",
+      "required": "חובה",
+      "optional": "רשות",
+      "actions": "פעולות",
+      "remove": "הסרה <hidden>{label}</hidden>",
+      "addHeading": "הוספת שדה"
+    },
+    "addField": {
+      "label": "תווית",
+      "type": "סוג",
+      "unit": "יחידה",
+      "unitPlaceholder": "לדוגמה: V",
+      "unitHint": "לשדות מספר בלבד.",
+      "options": "אפשרויות",
+      "optionsHint": "לשדות בחירה בלבד: אפשרות אחת בכל שורה, לפחות שתיים.",
+      "required": "חובה",
+      "add": "הוספת שדה"
+    },
+    "publish": {
+      "heading": "פרסום",
+      "body": "אחרי הפרסום טכנאים יכולים למלא את הטופס, ואי אפשר לשנות את השדות שלו: כדי לשנות אותם בהמשך, מעבירים אותו לארכיון ובונים טופס חדש.",
+      "button": "פרסום"
+    },
+    "archive": {
+      "heading": "העברה לארכיון",
+      "body": "אחרי ההעברה לארכיון טכנאים כבר לא יכולים למלא את הטופס. קריאות שכבר נלקחו נשארות.",
+      "button": "העברה לארכיון"
+    },
+    "notFound": {
+      "heading": "הטופס לא נמצא",
+      "body": "ייתכן שהוא לא קיים, או שאין לך גישה אליו.",
+      "back": "לוח הבקרה"
+    }
+  },
+  "readings": {
+    "heading": "קריאות",
+    "add": "הוספת קריאה",
+    "empty": "אין עדיין קריאות.",
+    "visitOn": "ביקור ב־<time>{date}</time>",
+    "newHeading": "הוספת קריאה",
+    "noForms": "עדיין לא פורסמו טופסי קריאות.",
+    "backToVisit": "חזרה לביקור",
+    "breadcrumb": "נתיב ניווט",
+    "values": "ערכים",
+    "filledInBy": "מולא על ידי <bdi>{name}</bdi>",
+    "notFilledIn": "לא מולא",
+    "yes": "כן",
+    "no": "לא",
+    "notFound": {
+      "heading": "הקריאה לא נמצאה",
+      "body": "ייתכן שהיא נמחקה, או שאין לך גישה אליה.",
+      "back": "חזרה ללוח הבקרה"
+    }
+  },
+  "readingForm": {
+    "errors": {
+      "notANumber": "בשדה ⁨{label}⁩ יש להזין מספר",
+      "chooseYesNo": "בשדה ⁨{label}⁩ יש לבחור כן או לא",
+      "chooseFromList": "בשדה ⁨{label}⁩ יש לבחור מהרשימה",
+      "notADate": "בשדה ⁨{label}⁩ יש להזין תאריך",
+      "tooLong": "בשדה ⁨{label}⁩ אפשר להזין עד {max} תווים",
+      "required": "השדה ⁨{label}⁩ הוא שדה חובה",
+      "chooseForm": "יש לבחור טופס מהרשימה"
+    },
+    "required": "חובה",
+    "save": "שמירת קריאה",
+    "cancel": "ביטול"
+  },
   "organizationStatus": {
     "lead": "ליד",
     "active": "פעיל",

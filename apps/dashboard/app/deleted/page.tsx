@@ -24,8 +24,8 @@ export default async function DeletedPage() {
   if (!canSeeDeleted(workspace.role)) {
     notFound();
   }
-  const locale = await pageLocale();
-  const items = await listDeleted(session.user.id, workspace.id, locale);
+  const [locale, visitsText] = await Promise.all([pageLocale(), getTranslations("visits")]);
+  const items = await listDeleted(session.user.id, workspace.id, locale, visitsText);
   const restore = canRestore(workspace.role);
   const [t, kindText] = await Promise.all([getTranslations("deleted"), getTranslations("deletedKind")]);
 

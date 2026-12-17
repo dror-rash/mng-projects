@@ -19,7 +19,7 @@ const ids = {
   project: `${run}-project`,
 };
 const project = { id: ids.project, workspaceId: ids.workspace };
-const TOO_MANY = "Too many uploads in progress. Try again later.";
+const TOO_MANY = "attachments.errors.tooManyUploads";
 
 const keyOf = (id: string) => `${ids.workspace}/${ids.project}/${id}`;
 const keys: string[] = [];

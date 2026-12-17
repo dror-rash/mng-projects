@@ -2,7 +2,9 @@ import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
+import { ClientMessages } from "@/features/language/client-messages";
 import { pageLocale } from "@/features/language/page-locale";
 import { getProjectForUser } from "@/features/projects/queries";
 import { createReadingAction } from "@/features/readings/actions";
@@ -37,17 +39,21 @@ export default async function NewReadingPage({ params, searchParams }: { params:
   const chosen = formId ? await getOpenForm(session.user.id, project.workspaceId, formId) : null;
   const forms = chosen ? [] : await listOpenForms(session.user.id, project.workspaceId);
   const visitHref = `/projects/${project.id}/visits/${visit.id}`;
-  const locale = await pageLocale();
+  const [locale, t] = await Promise.all([pageLocale(), getTranslations("readings")]);
 
   return (
     <main className="mx-auto flex min-h-screen max-w-lg items-center p-6">
       <Card className="w-full">
         <CardHeader>
           <CardTitle>
-            <h1>Add a reading</h1>
+            <h1>{t("newHeading")}</h1>
           </CardTitle>
           <p className="text-sm text-muted-foreground">
-            <bdi>{project.name}</bdi> · Visit on <time dateTime={visit.visitedOn}>{formatDueDate(visit.visitedOn, locale)}</time>
+            <bdi>{project.name}</bdi> ·{" "}
+            {t.rich("visitOn", {
+              date: formatDueDate(visit.visitedOn, locale),
+              time: (chunks) => <time dateTime={visit.visitedOn}>{chunks}</time>,
+            })}
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -57,19 +63,21 @@ export default async function NewReadingPage({ params, searchParams }: { params:
                 <h2 dir="auto" className="text-lg font-semibold">{chosen.name}</h2>
                 {chosen.description && <p dir="auto" className="text-sm text-muted-foreground">{chosen.description}</p>}
               </div>
-              <ReadingForm
-                action={createReadingAction}
-                projectId={project.id}
-                visitId={visit.id}
-                versionId={chosen.versionId}
-                fields={chosen.fields}
-                cancelHref={visitHref}
-              />
+              <ClientMessages namespaces={["readingForm", "readings"]}>
+                <ReadingForm
+                  action={createReadingAction}
+                  projectId={project.id}
+                  visitId={visit.id}
+                  versionId={chosen.versionId}
+                  fields={chosen.fields}
+                  cancelHref={visitHref}
+                />
+              </ClientMessages>
             </>
           ) : (
             <>
               {forms.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No reading forms are published yet.</p>
+                <p className="text-sm text-muted-foreground">{t("noForms")}</p>
               ) : (
                 <ul className="divide-y text-sm">
                   {forms.map((form) => (
@@ -83,7 +91,7 @@ export default async function NewReadingPage({ params, searchParams }: { params:
                 </ul>
               )}
               <Button asChild variant="ghost">
-                <Link href={visitHref}>Back to the visit</Link>
+                <Link href={visitHref}>{t("backToVisit")}</Link>
               </Button>
             </>
           )}

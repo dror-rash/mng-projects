@@ -5,9 +5,11 @@ import { FieldError } from "@repo/ui/field-error";
 import { Input } from "@repo/ui/input";
 import { NativeSelect } from "@repo/ui/native-select";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 
 import type { FormState } from "@/features/forms/form-state";
+import { useErrorText } from "@/features/forms/use-error-text";
 import { parseFieldType } from "@/features/reading-forms/field-type";
 
 import { fieldInputName, type ReadingField, YES_NO } from "./reading-values";
@@ -18,7 +20,9 @@ type Action = (prev: FormState, formData: FormData) => Promise<FormState>;
  * Fill in a reading (task 061): one input per field of the form version, in order. Number → a number input with
  * its unit, Text → a text box, Yes/no → Yes and No radios, Choice → a select, Date → a date input. The reading's
  * id is made here, once per form, so sending it again records one reading. The page passes the action, so this
- * stays free of server code. No `required` attributes: the server checks and shows the error on the field.
+ * stays free of server code. No `required` attributes: the server checks and shows the error on the field. Text
+ * from the `readingForm` and `readings` messages; the page wraps it in `ClientMessages` with both (task 100).
+ * Labels and options are shown as the admin typed them.
  */
 export function ReadingForm({
   action,
@@ -37,6 +41,8 @@ export function ReadingForm({
 }) {
   const [state, formAction, pending] = useActionState<FormState, FormData>(action, {});
   const [readingId] = useState(() => crypto.randomUUID());
+  const t = useTranslations("readingForm");
+  const shown = useErrorText()(state.error, state.errorValues);
 
   return (
     <form action={formAction} className="space-y-5">
@@ -45,30 +51,31 @@ export function ReadingForm({
       <input type="hidden" name="versionId" value={versionId} />
       <input type="hidden" name="readingId" value={readingId} />
       {fields.map((field) => (
-        <ReadingInput key={field.id} field={field} state={state} />
+        <ReadingInput key={field.id} field={field} state={state} error={state.field === fieldInputName(field.id) ? shown : undefined} />
       ))}
-      {state.error && !state.field && <FieldError id="reading-error" message={state.error} />}
+      {shown && !state.field && <FieldError id="reading-error" message={shown} />}
       <div className="flex gap-2">
-        <Button type="submit" disabled={pending}>Save reading</Button>
+        <Button type="submit" disabled={pending}>{t("save")}</Button>
         <Button asChild variant="ghost">
-          <Link href={cancelHref}>Cancel</Link>
+          <Link href={cancelHref}>{t("cancel")}</Link>
         </Button>
       </div>
     </form>
   );
 }
 
-/** One field's input, its "Required" note and its error. Inputs are keyed on their value: React resets the form after each submit. */
-function ReadingInput({ field, state }: { field: ReadingField; state: FormState }) {
+/** One field's input, its "Required" note and its error (translated). Inputs are keyed on their value: React resets the form after each submit. */
+function ReadingInput({ field, state, error }: { field: ReadingField; state: FormState; error: string | undefined }) {
+  const t = useTranslations("readingForm");
+  const values = useTranslations("readings");
   const name = fieldInputName(field.id);
   const id = `reading-${field.id}`;
-  const error = state.field === name ? state.error : undefined;
   const value = state.values?.[name] ?? "";
   const errorId = `${id}-error`;
   const describedBy = [field.required ? `${id}-required` : null, error ? errorId : null].filter(Boolean).join(" ") || undefined;
   const invalid = error ? true : undefined;
   const required = field.required ? (
-    <span id={`${id}-required`} className="text-xs text-muted-foreground">Required</span>
+    <span id={`${id}-required`} className="text-xs text-muted-foreground">{t("required")}</span>
   ) : null;
 
   if (parseFieldType(field.type) === "yes_no") {
@@ -86,7 +93,7 @@ function ReadingInput({ field, state }: { field: ReadingField; state: FormState 
                 defaultChecked={value === option.value}
                 className="size-4"
               />
-              <label htmlFor={`${id}-${option.value}`}>{option.label}</label>
+              <label htmlFor={`${id}-${option.value}`}>{values(option.labelKey)}</label>
             </div>
           ))}
         </div>
@@ -110,7 +117,7 @@ function ReadingInput({ field, state }: { field: ReadingField; state: FormState 
     case "choice":
       input = (
         <NativeSelect key={value} {...common}>
-          <option value="">Not filled in</option>
+          <option value="">{values("notFilledIn")}</option>
           {(field.options ?? []).map((option) => (
             <option key={option} value={option} dir="auto">{option}</option>
           ))}

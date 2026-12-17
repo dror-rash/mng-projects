@@ -36,7 +36,7 @@ async function readVisit(project: Project, formData: FormData): Promise<{ value:
     return { refused: invalid(input.error, formData, input.field) };
   }
   if (!(await allMembersAllowed(project, input.value.memberIds))) {
-    return { refused: invalid("Choose who was there from the list", formData, "memberIds") };
+    return { refused: invalid("visitForm.errors.chooseWhoFromList", formData, "memberIds") };
   }
   return { value: input.value };
 }

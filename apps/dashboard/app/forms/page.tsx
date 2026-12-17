@@ -3,18 +3,15 @@ import { Card } from "@repo/ui/card";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@repo/ui/table";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { canBuildReadingForms, canSeeReadingForms } from "@/features/access/scope";
 import { AppFrame } from "@/features/layout/app-frame";
-import { formStatusLabel } from "@/features/reading-forms/form-status";
+import { formStatusLabelKey } from "@/features/reading-forms/form-status";
 import { listReadingForms } from "@/features/reading-forms/queries";
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
 export const dynamic = "force-dynamic";
-
-function count(n: number) {
-  return `${n} ${n === 1 ? "field" : "fields"}`;
-}
 
 /** The current workspace's reading forms (task 060): admins and auditors; others get a not-found page. */
 export default async function ReadingFormsPage() {
@@ -22,34 +19,38 @@ export default async function ReadingFormsPage() {
   if (!canSeeReadingForms(workspace.role)) {
     notFound();
   }
-  const forms = await listReadingForms(session.user.id, workspace.id);
+  const [forms, t, statusText] = await Promise.all([
+    listReadingForms(session.user.id, workspace.id),
+    getTranslations("readingForms"),
+    getTranslations("formStatus"),
+  ]);
 
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} workspaceName={workspace.name} className="max-w-4xl space-y-6 p-6">
-      <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-        <Link href="/workspace/settings" className="hover:underline">Workspace settings</Link>
+      <nav aria-label={t("breadcrumb")} className="text-sm text-muted-foreground">
+        <Link href="/workspace/settings" className="hover:underline">{t("workspaceSettings")}</Link>
       </nav>
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold tracking-tight">Reading forms</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{t("heading")}</h1>
         {canBuildReadingForms(workspace.role) && (
           <Button asChild>
-            <Link href="/forms/new">New form</Link>
+            <Link href="/forms/new">{t("newForm")}</Link>
           </Button>
         )}
       </div>
 
       {forms.length === 0 ? (
         <Card className="border-dashed p-8 text-center text-muted-foreground">
-          No reading forms yet. Technicians fill them in on site once an admin publishes them.
+          {t("empty")}
         </Card>
       ) : (
         <Table>
-          <TableCaption className="sr-only">Reading forms</TableCaption>
+          <TableCaption className="sr-only">{t("heading")}</TableCaption>
           <TableHeader>
             <TableRow>
-              <TableHead>Form</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Fields</TableHead>
+              <TableHead>{t("columns.form")}</TableHead>
+              <TableHead>{t("columns.status")}</TableHead>
+              <TableHead>{t("columns.fields")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -60,8 +61,8 @@ export default async function ReadingFormsPage() {
                     {form.name}
                   </Link>
                 </TableHead>
-                <TableCell>{formStatusLabel(form.status)}</TableCell>
-                <TableCell>{count(form.fieldCount)}</TableCell>
+                <TableCell>{statusText(formStatusLabelKey(form.status))}</TableCell>
+                <TableCell>{t("fieldCount", { count: form.fieldCount })}</TableCell>
               </TableRow>
             ))}
           </TableBody>

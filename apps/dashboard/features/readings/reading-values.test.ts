@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { fieldInputName, isFilledIn, parseReadingValues, type ReadingField, readingValueText } from "./reading-values";
+import en from "../../messages/en.json";
+import he from "../../messages/he.json";
+
+import { fieldInputName, isFilledIn, parseReadingValues, type ReadingField, readingValueShown, YES_NO } from "./reading-values";
 
 const voltage: ReadingField = { id: "f1", label: "Voltage", type: "number", required: true, unit: "V", options: null };
 const trips: ReadingField = { id: "f2", label: "Breaker trips", type: "yes_no", required: false, unit: null, options: null };
@@ -43,9 +46,10 @@ describe("parseReadingValues", () => {
     expect(parseReadingValues(form({ f1: "  ", f3: "Worn" }), fields)).toEqual({
       ok: false,
       field: fieldInputName("f1"),
-      error: "Voltage is required",
+      error: "readingForm.errors.required",
+      values: { label: "Voltage" },
     });
-    expect(parseReadingValues(form({}), fields)).toMatchObject({ ok: false, error: "Voltage is required" });
+    expect(parseReadingValues(form({}), fields)).toMatchObject({ ok: false, error: "readingForm.errors.required" });
   });
 
   it("refuses something that isn't a number", () => {
@@ -53,7 +57,8 @@ describe("parseReadingValues", () => {
       expect(parseReadingValues(form({ f1: value }), fields)).toEqual({
         ok: false,
         field: fieldInputName("f1"),
-        error: "Voltage must be a number",
+        error: "readingForm.errors.notANumber",
+        values: { label: "Voltage" },
       });
     }
   });
@@ -62,7 +67,8 @@ describe("parseReadingValues", () => {
     expect(parseReadingValues(form({ f1: "1", f3: "Rusty" }), fields)).toEqual({
       ok: false,
       field: fieldInputName("f3"),
-      error: "Choose Cable condition from the list",
+      error: "readingForm.errors.chooseFromList",
+      values: { label: "Cable condition" },
     });
   });
 
@@ -70,7 +76,8 @@ describe("parseReadingValues", () => {
     expect(parseReadingValues(form({ f1: "1", f2: "maybe" }), fields)).toEqual({
       ok: false,
       field: fieldInputName("f2"),
-      error: "Choose Yes or No for Breaker trips",
+      error: "readingForm.errors.chooseYesNo",
+      values: { label: "Breaker trips" },
     });
   });
 
@@ -79,7 +86,8 @@ describe("parseReadingValues", () => {
       expect(parseReadingValues(form({ f1: "1", f5: value }), fields)).toEqual({
         ok: false,
         field: fieldInputName("f5"),
-        error: "Checked on must be a date",
+        error: "readingForm.errors.notADate",
+        values: { label: "Checked on" },
       });
     }
   });
@@ -88,7 +96,8 @@ describe("parseReadingValues", () => {
     expect(parseReadingValues(form({ f1: "1", f4: "x".repeat(5001) }), fields)).toEqual({
       ok: false,
       field: fieldInputName("f4"),
-      error: "Keep Remarks under 5000 characters",
+      error: "readingForm.errors.tooLong",
+      values: { label: "Remarks", max: 5000 },
     });
   });
 
@@ -102,34 +111,42 @@ describe("parseReadingValues", () => {
   });
 });
 
-describe("readingValueText", () => {
+describe("readingValueShown", () => {
   it("shows a number with its unit, or alone", () => {
-    expect(readingValueText(voltage, 230, "en")).toBe("230 V");
-    expect(readingValueText({ ...voltage, unit: null }, 4.5, "en")).toBe("4.5");
+    expect(readingValueShown(voltage, 230, "en")).toEqual({ text: "230 V" });
+    expect(readingValueShown({ ...voltage, unit: null }, 4.5, "en")).toEqual({ text: "4.5" });
   });
 
-  it("shows Yes/no, choices, text and dates", () => {
-    expect(readingValueText(trips, true, "en")).toBe("Yes");
-    expect(readingValueText(trips, false, "en")).toBe("No");
-    expect(readingValueText(condition, "Worn", "en")).toBe("Worn");
-    expect(readingValueText(remarks, "Looks fine", "en")).toBe("Looks fine");
-    expect(readingValueText(checkedOn, "2026-11-02", "en")).toBe("Nov 2, 2026");
+  it("shows Yes/no by its message key, and choices, text and dates as text", () => {
+    expect(readingValueShown(trips, true, "en")).toEqual({ key: "yes" });
+    expect(readingValueShown(trips, false, "en")).toEqual({ key: "no" });
+    expect(readingValueShown(condition, "Worn", "en")).toEqual({ text: "Worn" });
+    expect(readingValueShown(remarks, "Looks fine", "en")).toEqual({ text: "Looks fine" });
+    expect(readingValueShown(checkedOn, "2026-11-02", "en")).toEqual({ text: "Nov 2, 2026" });
   });
 
   it("writes a date as day.month.year in Hebrew", () => {
-    expect(readingValueText(checkedOn, "2026-11-02", "he")).toBe("02.11.2026");
+    expect(readingValueShown(checkedOn, "2026-11-02", "he")).toEqual({ text: "02.11.2026" });
   });
 
   it("shows an empty field as not filled in", () => {
     for (const field of fields) {
-      expect(readingValueText(field, undefined, "en")).toBe("Not filled in");
-      expect(readingValueText(field, null, "en")).toBe("Not filled in");
+      expect(readingValueShown(field, undefined, "en")).toEqual({ key: "notFilledIn" });
+      expect(readingValueShown(field, null, "en")).toEqual({ key: "notFilledIn" });
     }
   });
 
   it("shows a stored value of an unexpected shape as text", () => {
-    expect(readingValueText(voltage, "230", "en")).toBe("230");
-    expect(readingValueText(checkedOn, "not a date", "en")).toBe("not a date");
+    expect(readingValueShown(voltage, "230", "en")).toEqual({ text: "230" });
+    expect(readingValueShown(checkedOn, "not a date", "en")).toEqual({ text: "not a date" });
+  });
+});
+
+describe("YES_NO and the reading's words", () => {
+  it("are in both catalogues", () => {
+    expect(YES_NO.map((option) => en.readings[option.labelKey])).toEqual(["Yes", "No"]);
+    expect(YES_NO.map((option) => he.readings[option.labelKey])).toEqual(["כן", "לא"]);
+    expect([en.readings.notFilledIn, he.readings.notFilledIn]).toEqual(["Not filled in", "לא מולא"]);
   });
 });
 

@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { FORM_STATUSES, formStatusLabel, formStatusOf } from "./form-status";
+import en from "../../messages/en.json";
+import he from "../../messages/he.json";
+
+import { FORM_STATUSES, formStatusLabelKey, formStatusOf } from "./form-status";
 
 describe("form statuses", () => {
-  it("are Draft, Published and Archived, in that order", () => {
-    expect(FORM_STATUSES.map((s) => s.label)).toEqual(["Draft", "Published", "Archived"]);
+  it("are Draft, Published and Archived, in that order, each labelled in English and Hebrew", () => {
+    expect(FORM_STATUSES.map((s) => en.formStatus[s.labelKey])).toEqual(["Draft", "Published", "Archived"]);
+    expect(FORM_STATUSES.map((s) => he.formStatus[s.labelKey])).toEqual(["טיוטה", "פורסם", "בארכיון"]);
   });
 
   it("reads a stored status, and an unknown one as Archived, which nobody can change", () => {
@@ -12,7 +16,8 @@ describe("form statuses", () => {
     expect(formStatusOf("retired")).toBe("archived");
   });
 
-  it("labels a status", () => {
-    expect(formStatusLabel("draft")).toBe("Draft");
+  it("gives the message key for a stored status, an unknown one as Archived", () => {
+    expect(formStatusLabelKey("draft")).toBe("draft");
+    expect(formStatusLabelKey("retired")).toBe("archived");
   });
 });

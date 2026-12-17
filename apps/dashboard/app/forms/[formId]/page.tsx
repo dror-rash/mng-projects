@@ -1,14 +1,16 @@
 import { Badge } from "@repo/ui/badge";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
+import { ClientMessages } from "@/features/language/client-messages";
 import { AppFrame } from "@/features/layout/app-frame";
 import { recordWorkspace } from "@/features/layout/record-workspace";
 import { addFieldAction, archiveFormAction, publishFormAction, removeFieldAction } from "@/features/reading-forms/actions";
 import { AddFieldForm } from "@/features/reading-forms/add-field-form";
 import { FormActionButton } from "@/features/reading-forms/form-action-button";
 import { FormFieldsSection } from "@/features/reading-forms/form-fields-section";
-import { formStatusLabel } from "@/features/reading-forms/form-status";
+import { formStatusLabelKey } from "@/features/reading-forms/form-status";
 import { getReadingFormForUser } from "@/features/reading-forms/queries";
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
@@ -28,48 +30,50 @@ export default async function ReadingFormPage({ params }: { params: Promise<{ fo
   }
   const hidden = { workspaceId: form.workspaceId, formId: form.id };
   const editing = form.canChange && form.status === "draft";
+  const [t, statusText] = await Promise.all([getTranslations("readingForms"), getTranslations("formStatus")]);
 
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} {...await recordWorkspace(session.user.id, workspace, form.workspaceId)} className="max-w-3xl space-y-6 p-6">
-      <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-        <Link href="/forms" className="hover:underline">Reading forms</Link>
+      <nav aria-label={t("breadcrumb")} className="text-sm text-muted-foreground">
+        <Link href="/forms" className="hover:underline">{t("heading")}</Link>
       </nav>
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-3">
           <h1 dir="auto" className="text-2xl font-bold tracking-tight">{form.name}</h1>
-          <Badge variant="outline">{formStatusLabel(form.status)}</Badge>
+          <Badge variant="outline">{statusText(formStatusLabelKey(form.status))}</Badge>
         </div>
         {form.description && <p dir="auto" className="whitespace-pre-line text-sm text-muted-foreground">{form.description}</p>}
       </div>
 
-      <FormFieldsSection
-        fields={form.fields}
-        {...(editing
-          ? {
-              removeAction: removeFieldAction,
-              hidden,
-              addForm: <AddFieldForm action={addFieldAction} workspaceId={form.workspaceId} formId={form.id} />,
-            }
-          : {})}
-      />
+      {/* The section, its Remove buttons and the add-field form are translated in the browser too, with their
+          errors (`readingForms.errors.*`). */}
+      <ClientMessages namespaces={["readingForms", "fieldType"]}>
+        <FormFieldsSection
+          fields={form.fields}
+          {...(editing
+            ? {
+                removeAction: removeFieldAction,
+                hidden,
+                addForm: <AddFieldForm action={addFieldAction} workspaceId={form.workspaceId} formId={form.id} />,
+              }
+            : {})}
+        />
 
-      {editing && (
-        <section aria-labelledby="publish-heading" className="space-y-2">
-          <h2 id="publish-heading" className="text-base font-semibold">Publish</h2>
-          <p className="text-sm text-muted-foreground">
-            Once you publish it, technicians can fill it in and its fields can&apos;t change: to change them later, archive
-            it and build a new form.
-          </p>
-          <FormActionButton action={publishFormAction} hidden={hidden}>Publish</FormActionButton>
-        </section>
-      )}
-      {form.canChange && form.status === "published" && (
-        <section aria-labelledby="archive-heading" className="space-y-2">
-          <h2 id="archive-heading" className="text-base font-semibold">Archive</h2>
-          <p className="text-sm text-muted-foreground">Once you archive it, technicians can no longer fill it in. Readings already taken stay.</p>
-          <FormActionButton action={archiveFormAction} hidden={hidden} variant="outline">Archive</FormActionButton>
-        </section>
-      )}
+        {editing && (
+          <section aria-labelledby="publish-heading" className="space-y-2">
+            <h2 id="publish-heading" className="text-base font-semibold">{t("publish.heading")}</h2>
+            <p className="text-sm text-muted-foreground">{t("publish.body")}</p>
+            <FormActionButton action={publishFormAction} hidden={hidden}>{t("publish.button")}</FormActionButton>
+          </section>
+        )}
+        {form.canChange && form.status === "published" && (
+          <section aria-labelledby="archive-heading" className="space-y-2">
+            <h2 id="archive-heading" className="text-base font-semibold">{t("archive.heading")}</h2>
+            <p className="text-sm text-muted-foreground">{t("archive.body")}</p>
+            <FormActionButton action={archiveFormAction} hidden={hidden} variant="outline">{t("archive.button")}</FormActionButton>
+          </section>
+        )}
+      </ClientMessages>
     </AppFrame>
   );
 }

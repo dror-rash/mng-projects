@@ -2,6 +2,7 @@ import type { Locale } from "@repo/i18n";
 import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { formatDueDate } from "@/features/tasks/due-dates";
 
@@ -10,7 +11,7 @@ export type ReadingRow = { id: string; visitId: string; formName: string; visite
 /**
  * Readings (task 061), in the order given (newest first): each the form's name linking to the reading, the
  * visit's day (on the project page) and who filled it in. "Add a reading" when `addHref` is given (on a visit's
- * page, for those who can work on the project).
+ * page, for those who can work on the project). Text from the `readings` messages (task 100).
  */
 export function ReadingsSection({
   projectId,
@@ -25,20 +26,21 @@ export function ReadingsSection({
   addHref?: string;
   locale: Locale;
 }) {
+  const t = useTranslations("readings");
   return (
     <section aria-labelledby="readings-heading">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0">
-          <CardTitle id="readings-heading" className="text-base">Readings</CardTitle>
+          <CardTitle id="readings-heading" className="text-base">{t("heading")}</CardTitle>
           {addHref && (
             <Button asChild variant="outline" size="sm">
-              <Link href={addHref}>Add a reading</Link>
+              <Link href={addHref}>{t("add")}</Link>
             </Button>
           )}
         </CardHeader>
         <CardContent className="text-sm">
           {readings.length === 0 ? (
-            <p className="text-muted-foreground">No readings yet.</p>
+            <p className="text-muted-foreground">{t("empty")}</p>
           ) : (
             <ul className="divide-y">
               {readings.map((reading) => (
@@ -49,7 +51,10 @@ export function ReadingsSection({
                   <span className="text-muted-foreground">
                     {showVisitDates && (
                       <>
-                        Visit on <time dateTime={reading.visitedOn}>{formatDueDate(reading.visitedOn, locale)}</time>
+                        {t.rich("visitOn", {
+                          date: formatDueDate(reading.visitedOn, locale),
+                          time: (chunks) => <time dateTime={reading.visitedOn}>{chunks}</time>,
+                        })}
                         {reading.authorName && " · "}
                       </>
                     )}

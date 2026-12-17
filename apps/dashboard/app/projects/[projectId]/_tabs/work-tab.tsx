@@ -40,7 +40,7 @@ export async function WorkTab({ userId, project }: { userId: string; project: Pa
         items={attachments}
         showVisits
         locale={locale}
-        uploader={project.canWork ? <AttachmentUploader visitId={null} /> : undefined}
+        uploader={project.canWork ? <ClientMessages namespaces={["attachments"]}><AttachmentUploader visitId={null} /></ClientMessages> : undefined}
         deleteAction={project.canWork ? deleteAttachmentAction : undefined}
       />
 

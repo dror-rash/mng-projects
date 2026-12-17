@@ -1,6 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
+import { ClientMessages } from "@/features/language/client-messages";
 import { projectTabPath } from "@/features/projects/project-tabs";
 import { getProjectForUser } from "@/features/projects/queries";
 import { todayUtc } from "@/features/tasks/due-dates";
@@ -21,24 +23,27 @@ export default async function NewVisitPage({ params }: { params: Promise<{ proje
   // The project's people: whoever can be assigned its tasks. The recorder is checked when they are one.
   const people = await listAssigneeOptions(session.user.id, project);
   const me = people.some((p) => p.userId === session.user.id) ? [session.user.id] : [];
+  const t = await getTranslations("visits");
 
   return (
     <main className="mx-auto flex min-h-screen max-w-lg items-center p-6">
       <Card className="w-full">
         <CardHeader>
           <CardTitle>
-            <h1>Record a visit</h1>
+            <h1>{t("newHeading")}</h1>
           </CardTitle>
           <p dir="auto" className="text-sm text-muted-foreground">{project.name}</p>
         </CardHeader>
         <CardContent>
-          <VisitForm
-            projectId={project.id}
-            people={people}
-            defaultMemberIds={me}
-            today={todayUtc()}
-            cancelHref={projectTabPath(project.id, "work")}
-          />
+          <ClientMessages namespaces={["visitForm"]}>
+            <VisitForm
+              projectId={project.id}
+              people={people}
+              defaultMemberIds={me}
+              today={todayUtc()}
+              cancelHref={projectTabPath(project.id, "work")}
+            />
+          </ClientMessages>
         </CardContent>
       </Card>
     </main>

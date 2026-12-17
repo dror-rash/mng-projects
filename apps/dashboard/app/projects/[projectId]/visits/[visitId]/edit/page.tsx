@@ -1,6 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
+import { ClientMessages } from "@/features/language/client-messages";
 import { getProjectForUser } from "@/features/projects/queries";
 import { todayUtc } from "@/features/tasks/due-dates";
 import { getProjectVisit } from "@/features/visits/queries";
@@ -19,27 +21,29 @@ export default async function EditVisitPage({ params }: { params: Promise<{ proj
   if (!project || !visit?.canChange) {
     notFound();
   }
-  const people = await listAssigneeOptions(session.user.id, project);
+  const [people, t] = await Promise.all([listAssigneeOptions(session.user.id, project), getTranslations("visits")]);
 
   return (
     <main className="mx-auto flex min-h-screen max-w-lg items-center p-6">
       <Card className="w-full">
         <CardHeader>
           <CardTitle>
-            <h1>Edit visit</h1>
+            <h1>{t("editHeading")}</h1>
           </CardTitle>
           <p dir="auto" className="text-sm text-muted-foreground">{project.name}</p>
         </CardHeader>
         <CardContent>
           {/* Only the fields the form uses cross to the client. Someone who was there but can no longer be
               chosen (left the crew) is kept off the choices and drops when saved. */}
-          <VisitForm
-            projectId={project.id}
-            people={people}
-            visit={{ id: visit.id, visitedOn: visit.visitedOn, notes: visit.notes, memberIds: visit.members.map((m) => m.userId) }}
-            today={todayUtc()}
-            cancelHref={`/projects/${project.id}/visits/${visit.id}`}
-          />
+          <ClientMessages namespaces={["visitForm"]}>
+            <VisitForm
+              projectId={project.id}
+              people={people}
+              visit={{ id: visit.id, visitedOn: visit.visitedOn, notes: visit.notes, memberIds: visit.members.map((m) => m.userId) }}
+              today={todayUtc()}
+              cancelHref={`/projects/${project.id}/visits/${visit.id}`}
+            />
+          </ClientMessages>
         </CardContent>
       </Card>
     </main>

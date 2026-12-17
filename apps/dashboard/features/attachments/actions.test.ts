@@ -109,9 +109,9 @@ describe("startUploadAction and unfinished uploads", () => {
   });
 
   it("refuses one too many unfinished uploads with a message, recording and signing nothing", async () => {
-    unfinished.prepareUpload.mockResolvedValue({ staleKeys: ["ws-1/project-1/a"], refusal: "Too many uploads in progress. Try again later." });
+    unfinished.prepareUpload.mockResolvedValue({ staleKeys: ["ws-1/project-1/a"], refusal: "attachments.errors.tooManyUploads" });
 
-    expect(await start("photo", "image/jpeg")).toEqual({ ok: false, error: "Too many uploads in progress. Try again later." });
+    expect(await start("photo", "image/jpeg")).toEqual({ ok: false, error: "attachments.errors.tooManyUploads" });
 
     expect(insert).not.toHaveBeenCalled();
     expect(createUploadUrl).not.toHaveBeenCalled();
@@ -172,7 +172,7 @@ describe("upload and attachment events", () => {
 
   it("logs nothing for an upload refused by its limits or for too many unfinished ones", async () => {
     await start("photo", "text/plain");
-    unfinished.prepareUpload.mockResolvedValue({ staleKeys: [], refusal: "Too many uploads in progress. Try again later." });
+    unfinished.prepareUpload.mockResolvedValue({ staleKeys: [], refusal: "attachments.errors.tooManyUploads" });
     await start("photo", "image/jpeg");
     expect(logged).toEqual([]);
   });
@@ -198,7 +198,13 @@ describe("upload and attachment events", () => {
 
   it("logs nothing for an upload that didn't arrive", async () => {
     stat.mockResolvedValue(null);
-    expect(await finishUploadAction({ attachmentId: "upload-1" })).toMatchObject({ ok: false });
+    expect(await finishUploadAction({ attachmentId: "upload-1" })).toEqual({ ok: false, error: "attachments.errors.didntArrive" });
+    expect(logged).toEqual([]);
+  });
+
+  it("refuses a stored file whose type isn't the one it was started with, and logs nothing", async () => {
+    stat.mockResolvedValue({ size: 2048, contentType: "application/pdf" });
+    expect(await finishUploadAction({ attachmentId: "upload-1" })).toEqual({ ok: false, error: "attachments.errors.notWhatItSaid" });
     expect(logged).toEqual([]);
   });
 

@@ -5,9 +5,11 @@ import { FieldError } from "@repo/ui/field-error";
 import { Input } from "@repo/ui/input";
 import { NativeSelect } from "@repo/ui/native-select";
 import { Textarea } from "@repo/ui/textarea";
+import { useTranslations } from "next-intl";
 import { type FormEvent, startTransition, useActionState, useEffect, useRef } from "react";
 
 import type { FormState } from "@/features/forms/form-state";
+import { useErrorText } from "@/features/forms/use-error-text";
 
 import { MAX } from "./field-input";
 import { DEFAULT_FIELD_TYPE, FIELD_TYPES } from "./field-type";
@@ -20,10 +22,14 @@ import { clearUnchanged, type FieldSnapshot, snapshotFields } from "./keep-new-i
  *
  * The form stays for the next field, so it submits from `onSubmit` rather than letting React reset it: after a
  * field is added only what was sent is cleared, and whatever was typed meanwhile stays (`keep-new-input.ts`).
- * A refused field keeps everything as typed. Without JavaScript, `action` still posts the form.
+ * A refused field keeps everything as typed. Without JavaScript, `action` still posts the form. Text from the
+ * `readingForms` and `fieldType` messages; the page wraps it in `ClientMessages` with both (task 100).
  */
 export function AddFieldForm({ action, workspaceId, formId }: { action: FormAction; workspaceId: string; formId: string }) {
   const [state, formAction, pending] = useActionState<FormState, FormData>(action, {});
+  const t = useTranslations("readingForms.addField");
+  const typeText = useTranslations("fieldType");
+  const shown = useErrorText()(state.error, state.errorValues);
   const formRef = useRef<HTMLFormElement>(null);
   const sent = useRef<FieldSnapshot | null>(null);
 
@@ -41,7 +47,7 @@ export function AddFieldForm({ action, workspaceId, formId }: { action: FormActi
     startTransition(() => formAction(data));
   }
 
-  const errorFor = (field: string) => (state.field === field ? state.error : undefined);
+  const errorFor = (field: string) => (state.field === field ? shown : undefined);
   const fieldProps = (field: string, hint?: string) => {
     const describedBy = [state.field === field ? `field-${field}-error` : null, hint].filter(Boolean).join(" ");
     return { ...(state.field === field ? { "aria-invalid": true } : {}), ...(describedBy ? { "aria-describedby": describedBy } : {}) };
@@ -51,42 +57,42 @@ export function AddFieldForm({ action, workspaceId, formId }: { action: FormActi
     <form ref={formRef} action={formAction} onSubmit={submit} className="space-y-4">
       <input type="hidden" name="workspaceId" value={workspaceId} />
       <input type="hidden" name="formId" value={formId} />
-      <FieldError message={state.field ? undefined : state.error} />
+      <FieldError message={state.field ? undefined : shown} />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1">
-          <label htmlFor="field-label" className="text-sm font-medium">Label</label>
+          <label htmlFor="field-label" className="text-sm font-medium">{t("label")}</label>
           <Input id="field-label" name="label" maxLength={MAX.label} {...fieldProps("label")} />
           <FieldError id="field-label-error" message={errorFor("label")} />
         </div>
         <div className="space-y-1">
-          <label htmlFor="field-type" className="text-sm font-medium">Type</label>
+          <label htmlFor="field-type" className="text-sm font-medium">{t("type")}</label>
           {/* No key or values from the state: this form isn't reset by React (see above), so the select keeps its choice. */}
           <NativeSelect id="field-type" name="type" defaultValue={DEFAULT_FIELD_TYPE} {...fieldProps("type")}>
-            {FIELD_TYPES.map((t) => (
-              <option key={t.type} value={t.type}>{t.label}</option>
+            {FIELD_TYPES.map((type) => (
+              <option key={type.type} value={type.type}>{typeText(type.labelKey)}</option>
             ))}
           </NativeSelect>
           <FieldError id="field-type-error" message={errorFor("type")} />
         </div>
       </div>
       <div className="space-y-1">
-        <label htmlFor="field-unit" className="text-sm font-medium">Unit</label>
-        <Input id="field-unit" name="unit" maxLength={MAX.unit} placeholder="e.g. V" {...fieldProps("unit", "field-unit-hint")} />
-        <p id="field-unit-hint" className="text-xs text-muted-foreground">Number fields only.</p>
+        <label htmlFor="field-unit" className="text-sm font-medium">{t("unit")}</label>
+        <Input id="field-unit" name="unit" maxLength={MAX.unit} placeholder={t("unitPlaceholder")} {...fieldProps("unit", "field-unit-hint")} />
+        <p id="field-unit-hint" className="text-xs text-muted-foreground">{t("unitHint")}</p>
         <FieldError id="field-unit-error" message={errorFor("unit")} />
       </div>
       <div className="space-y-1">
-        <label htmlFor="field-options" className="text-sm font-medium">Options</label>
+        <label htmlFor="field-options" className="text-sm font-medium">{t("options")}</label>
         <Textarea id="field-options" name="options" rows={3} {...fieldProps("options", "field-options-hint")} />
-        <p id="field-options-hint" className="text-xs text-muted-foreground">Choice fields only: one option per line, at least two.</p>
+        <p id="field-options-hint" className="text-xs text-muted-foreground">{t("optionsHint")}</p>
         <FieldError id="field-options-error" message={errorFor("options")} />
       </div>
       <div className="flex items-center gap-2 text-sm">
         <input type="checkbox" id="field-required" name="required" />
-        <label htmlFor="field-required">Required</label>
+        <label htmlFor="field-required">{t("required")}</label>
       </div>
-      <Button type="submit" disabled={pending}>Add field</Button>
+      <Button type="submit" disabled={pending}>{t("add")}</Button>
     </form>
   );
 }

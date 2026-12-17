@@ -189,26 +189,27 @@ Feature: Hebrew and English
     And I press "שמירת לקוח"
     Then I see the error "יש להזין כתובת אימייל תקינה"
 
-  @wip @task:100
+  @task:100
   Scenario: Visits in Hebrew
     Given I am signed in with an existing account
-    And my language cookie is set to "he"
     And I have a customer "Acme Ltd" with status "Active" and tags "retail"
     And "Acme Ltd" has a site "Haifa warehouse"
     And I have a project named "Panel upgrade" at the site "Haifa warehouse"
+    And my language cookie is set to "he"
     When I am on the "Panel upgrade" project page
     And I open the "ביצוע" tab
-    Then I see the "ביקורים" section
+    Then I see the heading "ביקורים"
     When I follow the "תיעוד ביקור" link
     And I fill in "תאריך הביקור" with a date 3 days from now
     And I press "שמירת ביקור"
     Then I see the error "ביקור לא יכול להיות בעתיד"
 
-  @wip @task:100
+  @task:100
   Scenario: What people type stays as typed
     Given I am signed in with an existing account
-    And my language cookie is set to "he"
     And I have a draft reading form "Panel check" with the field "Voltage"
+    And my language cookie is set to "he"
     When I open the form "Panel check"
     Then I see the heading "Panel check"
+    And I see the heading "שדות"
     And the fields listed are "Voltage"

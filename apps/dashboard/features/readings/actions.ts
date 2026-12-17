@@ -23,7 +23,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
  * Records a reading under the id the form made in the browser. Sending the same form again inserts nothing
  * and lands on the same reading (`on conflict do nothing`); an id that is any other reading is refused like a
  * tampered form. A visit that isn't the project's (or one the user can't work on) is refused like a made-up one;
- * a version that can't be filled now gets "Choose a form from the list".
+ * a version that can't be filled now gets "Choose a form from the list" (errors are `readingForm` message keys).
  */
 export async function createReadingAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const session = await requireActionSession();
@@ -45,11 +45,11 @@ export async function createReadingAction(_prev: FormState, formData: FormData):
     }
     const version = await getOpenFormVersion(userId, project.workspaceId, String(formData.get("versionId") ?? ""));
     if (!version) {
-      return invalid("Choose a form from the list", formData);
+      return invalid("readingForm.errors.chooseForm", formData);
     }
     const values = parseReadingValues(formData, version.fields);
     if (!values.ok) {
-      return invalid(values.error, formData, values.field);
+      return invalid(values.error, formData, values.field, values.values);
     }
     const inserted = await getDb()
       .insert(schema.formSubmission)
