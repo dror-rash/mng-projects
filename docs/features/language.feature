@@ -138,7 +138,7 @@ Feature: Hebrew and English
     And I press "הרשמה"
     Then I see the error "יש להזין כתובת אימייל תקינה"
 
-  @wip @task:098
+  @task:098
   Scenario: The overview and a project's board in Hebrew
     Given I am signed in with an existing account
     And my language cookie is set to "he"

@@ -44,5 +44,6 @@ One feature folder at a time, keeping each commit green. The value-set helpers c
 ## Progress log
 - 2026-11-11 – Drafted with `language.feature` (`@wip`).
 - 2026-12-17 – Started in lane 2 (branch `feat/translate-overview-projects-tasks`); planner READY.
+- 2026-12-17 – Spec-writer: "The overview and a project's board in Hebrew" un-`@wip`ed and red. Project/task form steps (`createProject`, the edit-page step, "the project has a task") now find fields by name, not English label. "A project form error in Hebrew" kept `@wip`: it fills the name with "" and the field is `required`, so the browser blocks the submit; back to the planner (English scenarios use "   ").
 
 ## Parking lot
