@@ -1,6 +1,6 @@
 # Task 098: Translate the overview, projects and tasks
 
-- **Status:** in-review
+- **Status:** done
 - **Milestone:** M14 Hebrew and English
 - **Zone / package:** `apps/dashboard` (`features/projects`, `features/tasks`, `features/forms`, `features/language`, the home page, All projects, project, task and My tasks pages), `e2e` (one step). The menu, navigation and workspace header parts first planned here were left to task 097.
 - **Feature file:** `docs/features/language.feature` (`@task:098`)
@@ -49,6 +49,7 @@ One feature folder at a time, keeping each commit green. The value-set helpers c
 - 2026-12-17 – Implementer: value sets and project/task form errors as keys; the overview, All projects (table, filters, sort, tiles), new/edit/copy/delete, the project page's header, the task board, the task page and My tasks from the catalogue, one namespace per screen. Form errors can carry `errorValues` for placeholders. The shared "actions return message keys" pattern is in ARCHITECTURE.md (Languages). The task 136 due-date step finds the date by `datetime`, not the English "Due". `@task:098` green.
 
 - 2026-12-17 – Review fixes: a missing error key or `ClientMessages` namespace is reported in development (`translateError`, `pickNamespaces`); Hebrew wording for the assignee label, move buttons, due this week, tile counts and the copy note. `errorValues` has no caller yet: its first is task 099 ("Delete its sub-companies first: {names}").
+- 2026-12-17 – Done: PR #180 merged (verify, e2e, db, security green) after merging main (097, 099): the customer page's task badge uses the translated status; ProjectList uses useTranslations (not async).
 
 ## Parking lot
 - `changeStageAction` (stage bar, "Move to") still answers "Choose a stage" in English (only for a tampered post), and its "N items are still open… Move anyway?" question is translated on the server. Move both to message keys (`useErrorText` in `StageBar` / `MoveToNextStage` under `ClientMessages`) when their jsdom tests can be run.
