@@ -155,5 +155,35 @@
     "cancelled": "בוטל. {title} נשארת ב־{status}.",
     "instructions": "כדי להעביר את המשימה לעמודה אחרת, לחצו על רווח או Enter כדי להרים אותה, בחרו עמודה במקשי החיצים, ואז לחצו על רווח או Enter כדי להניח אותה, או על Escape כדי לבטל. כפתורי ״העבר ל־״ עושים את אותו הדבר.",
     "moveFailed": "לא הצלחנו להעביר את {title}. היא חזרה ל־{status}."
+  },
+  "overview": {
+    "heading": "לוח פרויקטים",
+    "overview": "סקירה",
+    "stats": {
+      "totalProjects": "סך הכול פרויקטים",
+      "totalProjectsHint": "פעילים בסביבת העבודה שלך",
+      "openTasks": "משימות פתוחות",
+      "openTasksHint": "לביצוע או בתהליך",
+      "completionRate": "שיעור השלמה",
+      "percent": "{value}%",
+      "completionRateHint": "{done} מתוך {total} משימות הושלמו",
+      "overdue": "באיחור",
+      "overdueHint": "משימות פתוחות שתאריך היעד שלהן עבר",
+      "dueThisWeek": "יעד השבוע",
+      "dueThisWeekHint": "משימות פתוחות שתאריך היעד שלהן בשבעת הימים הקרובים, כולל היום"
+    },
+    "tasksByStatus": "משימות לפי סטטוס",
+    "noTasksYet": "אין עדיין משימות. פתחו פרויקט כדי להוסיף.",
+    "week": {
+      "heading": "השבוע",
+      "created": "נוצרו",
+      "createdHint": "משימות חדשות, בשבעת הימים האחרונים",
+      "completed": "הושלמו",
+      "completedHint": "הועברו ל״הושלם״, בשבעת הימים האחרונים",
+      "srSuffix": "השבוע"
+    },
+    "recentlyStarted": "התחילו לאחרונה",
+    "viewAllProjects": "לכל הפרויקטים",
+    "noProjects": "אין עדיין פרויקטים. <link>צרו את הפרויקט הראשון</link>."
   }
 }

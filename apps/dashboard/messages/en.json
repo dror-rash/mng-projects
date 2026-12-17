@@ -155,5 +155,35 @@
     "cancelled": "Cancelled. {title} stays in {status}.",
     "instructions": "To move this task to another column, press Space or Enter to pick it up, use the arrow keys to choose a column, then press Space or Enter to drop it, or Escape to cancel. The Move to buttons do the same.",
     "moveFailed": "Couldn't move {title}. It is back in {status}."
+  },
+  "overview": {
+    "heading": "Project Dashboard",
+    "overview": "Overview",
+    "stats": {
+      "totalProjects": "Total Projects",
+      "totalProjectsHint": "Active in your workspace",
+      "openTasks": "Open Tasks",
+      "openTasksHint": "To do or in progress",
+      "completionRate": "Completion Rate",
+      "percent": "{value}%",
+      "completionRateHint": "{done} of {total} tasks done",
+      "overdue": "Overdue",
+      "overdueHint": "Open tasks past their due date",
+      "dueThisWeek": "Due This Week",
+      "dueThisWeekHint": "Open tasks due within seven days, including today"
+    },
+    "tasksByStatus": "Tasks by status",
+    "noTasksYet": "No tasks yet. Open a project to add some.",
+    "week": {
+      "heading": "This week",
+      "created": "Created",
+      "createdHint": "New tasks, last seven days",
+      "completed": "Completed",
+      "completedHint": "Moved to Done, last seven days",
+      "srSuffix": "this week"
+    },
+    "recentlyStarted": "Recently started",
+    "viewAllProjects": "View all projects",
+    "noProjects": "No projects yet. <link>Create your first project</link>."
   }
 }
