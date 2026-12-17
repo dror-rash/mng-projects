@@ -260,4 +260,5 @@ Owner decisions (2026-11-11):
 - 2026-12-17 – Task 098 in review (lane 2): the overview, All projects, the project forms, project page, task board, task page and My tasks in Hebrew and English; value-set labels and project/task form errors as catalogue keys. ARCHITECTURE.md now holds the shared rule: dashboard server actions return message keys and the client translates them (099 and 100 follow it).
 - 2026-12-17 – Task 099 in review (lane 3): customers, sites, partners, members and invite links, workspace settings and switcher, crews and Deleted in Hebrew and English; their form errors are catalogue keys.
 - 2026-12-17 – Task 099 done (PR #181): customers, sites, partners, members, workspace, crews and Deleted in Hebrew.
+- 2026-12-17 – Task 098 done (PR #180): overview, projects and tasks in Hebrew.
 - 2026-12-17 – Task 100 in review (lane 1): visits, photos and files, reports, reading forms and readings in Hebrew and English; upload refusals and form errors as catalogue keys; typed labels and file names stay as typed and isolated.
