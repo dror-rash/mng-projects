@@ -1,6 +1,6 @@
 # Task 098: Translate the overview, projects and tasks
 
-- **Status:** todo
+- **Status:** in-progress
 - **Milestone:** M14 Hebrew and English
 - **Zone / package:** `apps/dashboard` (`features/projects`, `features/tasks`, `features/layout`, `features/navigation`, `features/workspaces` header parts, home page), `e2e`
 - **Feature file:** `docs/features/language.feature` (`@task:098`)
@@ -43,5 +43,6 @@ One feature folder at a time, keeping each commit green. The value-set helpers c
 
 ## Progress log
 - 2026-11-11 – Drafted with `language.feature` (`@wip`).
+- 2026-12-17 – Started in lane 2 (branch `feat/translate-overview-projects-tasks`); planner READY.
 
 ## Parking lot
