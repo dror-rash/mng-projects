@@ -150,7 +150,7 @@ describe("TaskBoard", () => {
 
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.firstChild?.textContent)).toEqual(["לביצוע", "בתהליך", "הושלם"]);
     expect(screen.getByText("עדיפות גבוהה")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "העבר ל־בתהליך" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "העברה ל־בתהליך" })).toBeInTheDocument();
   });
 
   it("shows the tasks without move, delete or drag controls when read-only", () => {
