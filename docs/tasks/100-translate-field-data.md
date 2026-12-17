@@ -1,6 +1,6 @@
 # Task 100: Translate visits, photos and files, reading forms, readings and reports
 
-- **Status:** todo
+- **Status:** in-progress
 - **Milestone:** M14 Hebrew and English
 - **Zone / package:** `apps/dashboard` (`features/visits`, `features/attachments`, `features/reading-forms`, `features/readings`), `e2e`
 - **Feature file:** `docs/features/language.feature` (`@task:100`)
@@ -40,5 +40,6 @@ As task 098. The attachment-limit messages become keys, with their unit tests.
 
 ## Progress log
 - 2026-11-11 – Drafted with `language.feature` (`@wip`).
+- 2026-12-17 – Started in lane 1 (branch `feat/translate-field-data`). Owner answered the planner's NOT READY questions: move the language cookie after setup, use the heading step for "ביקורים", accept "תאריך הביקור" / "שמירת ביקור", add a translated-label check to the typed-text scenario.
 
 ## Parking lot
