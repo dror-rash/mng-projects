@@ -86,7 +86,7 @@ describe("EditTaskForm", () => {
     render(<EditTaskForm projectId="p" task={task(null)} customers={customers} members={[]} />, { wrapper: Hebrew });
 
     expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(expect.arrayContaining(["גבוהה", "בינונית", "נמוכה"]));
-    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await userEvent.click(screen.getByRole("button", { name: "שמירת שינויים" }));
 
     expect(await screen.findByText("יש להזין כותרת למשימה")).toBeTruthy();
   });

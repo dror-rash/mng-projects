@@ -48,7 +48,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
   // Starting a project for this customer: admins, like changing it (partners start their own with task 049).
   const canStartProjects = customer.canChange;
   const isTopLevel = customer.parentId === null;
-  const [contacts, notes, projects, projectCounts, openTasks, subCompanies, sites, locale, t, statusText] = await Promise.all([
+  const [contacts, notes, projects, projectCounts, openTasks, subCompanies, sites, locale, t, statusText, taskStatusText] = await Promise.all([
     listContacts(session.user.id, customer.id),
     listNotes(session.user.id, customer.id),
     listCustomerProjects(session.user.id, customer.workspaceId, customer.id),
@@ -59,8 +59,8 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
     pageLocale(),
     getTranslations("customerPage"),
     getTranslations("organizationStatus"),
+    getTranslations("taskStatus"),
   ]);
-  const taskStatusText = await getTranslations("taskStatus");
 
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} {...await recordWorkspace(session.user.id, workspace, customer.workspaceId)} className="max-w-4xl space-y-6 p-6">
