@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { parseProjectStatus, projectStatus, projectStatusLabel } from "./project-status";
+import en from "../../messages/en.json";
+import he from "../../messages/he.json";
+
+import { parseProjectStatus, PROJECT_STATUSES, projectStatus, projectStatusLabelKey } from "./project-status";
 
 describe("projectStatus", () => {
   it("is no tasks when the project has none", () => {
@@ -51,9 +54,16 @@ describe("parseProjectStatus", () => {
   });
 });
 
-describe("projectStatusLabel", () => {
-  it("gives the label for a status", () => {
-    expect(projectStatusLabel("not_started")).toBe("Not started");
-    expect(projectStatusLabel("canceled")).toBe("Canceled");
+describe("projectStatusLabelKey", () => {
+  it("gives the message key for a status", () => {
+    expect(projectStatusLabelKey("not_started")).toBe("notStarted");
+    expect(projectStatusLabelKey("canceled")).toBe("canceled");
+  });
+});
+
+describe("PROJECT_STATUSES", () => {
+  it("labels every status in English and Hebrew", () => {
+    expect(PROJECT_STATUSES.map((s) => en.projectStatus[s.labelKey])).toEqual(["No tasks", "Not started", "In progress", "Done", "Canceled"]);
+    expect(PROJECT_STATUSES.map((s) => he.projectStatus[s.labelKey])).toEqual(["אין משימות", "טרם התחיל", "בתהליך", "הושלם", "בוטל"]);
   });
 });

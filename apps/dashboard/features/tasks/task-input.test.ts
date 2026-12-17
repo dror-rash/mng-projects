@@ -1,4 +1,8 @@
+import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
+
+import en from "../../messages/en.json";
+import he from "../../messages/he.json";
 
 import { parseTaskInput } from "./task-input";
 
@@ -17,7 +21,7 @@ describe("parseTaskInput", () => {
   });
 
   it("rejects an empty title", () => {
-    expect(parseTaskInput(form({ title: "   " }))).toEqual({ ok: false, field: "title", error: "Task title is required" });
+    expect(parseTaskInput(form({ title: "   " }))).toEqual({ ok: false, field: "title", error: "taskForm.errors.titleRequired" });
   });
 
   it("reports the title first when several fields are invalid", () => {
@@ -56,7 +60,7 @@ describe("parseTaskInput", () => {
     expect(parseTaskInput(form({ title: "Call", priority: "urgent" }))).toEqual({
       ok: false,
       field: "priority",
-      error: "Choose a priority",
+      error: "taskForm.errors.choosePriority",
     });
   });
 
@@ -69,7 +73,7 @@ describe("parseTaskInput", () => {
     expect(parseTaskInput(form({ title: "Call", dueDate: "2026-02-30" }))).toEqual({
       ok: false,
       field: "dueDate",
-      error: "Enter a valid date",
+      error: "taskForm.errors.invalidDate",
     });
   });
 
@@ -81,5 +85,19 @@ describe("parseTaskInput", () => {
     expect(chosen.ok && chosen.value.assigneeId).toBe("user-1");
     expect(cleared.ok && cleared.value.assigneeId).toBeNull();
     expect(absent.ok && absent.value.assigneeId).toBeUndefined();
+  });
+
+  it("has every error in English and Hebrew", () => {
+    const keys = ["titleRequired", "choosePriority", "invalidDate"].map((key) => `taskForm.errors.${key}`);
+    expect(keys.map((key) => createTranslator({ locale: "en", messages: en })(key))).toEqual([
+      "Task title is required",
+      "Choose a priority",
+      "Enter a valid date",
+    ]);
+    expect(keys.map((key) => createTranslator({ locale: "he", messages: he })(key))).toEqual([
+      "יש להזין כותרת למשימה",
+      "יש לבחור עדיפות",
+      "יש להזין תאריך תקין",
+    ]);
   });
 });

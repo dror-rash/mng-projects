@@ -1,10 +1,23 @@
 import { describe, expect, it } from "vitest";
 
-import { byPriority, normalizeTaskPriority, parseTaskPriority, priorityLabel, TASK_PRIORITIES } from "./task-priority";
+import { createTranslator } from "next-intl";
+
+import en from "../../messages/en.json";
+import he from "../../messages/he.json";
+
+import { byPriority, normalizeTaskPriority, parseTaskPriority, priorityLabelKey, TASK_PRIORITIES } from "./task-priority";
 
 describe("TASK_PRIORITIES", () => {
-  it("lists priorities from most to least urgent", () => {
-    expect(TASK_PRIORITIES.map((p) => p.label)).toEqual(["High", "Medium", "Low"]);
+  it("lists priorities from most to least urgent, each labelled in English and Hebrew", () => {
+    expect(TASK_PRIORITIES.map((p) => en.taskPriority[p.labelKey])).toEqual(["High", "Medium", "Low"]);
+    expect(TASK_PRIORITIES.map((p) => he.taskPriority[p.labelKey])).toEqual(["גבוהה", "בינונית", "נמוכה"]);
+  });
+
+  it("says a task's priority in a sentence in both languages", () => {
+    const line = (locale: "en" | "he", messages: typeof en) =>
+      createTranslator({ locale, messages, namespace: "taskPriority" })("line", { priority: messages.taskPriority.high });
+    expect(line("en", en)).toBe("High priority");
+    expect(line("he", he)).toBe("עדיפות גבוהה");
   });
 });
 
@@ -18,10 +31,10 @@ describe("parseTaskPriority", () => {
   });
 });
 
-describe("priorityLabel", () => {
-  it("names the priority, treating an unknown stored value as Medium", () => {
-    expect(priorityLabel("low")).toBe("Low");
-    expect(priorityLabel("legacy")).toBe("Medium");
+describe("priorityLabelKey", () => {
+  it("gives the message key for a stored priority, treating an unknown one as Medium", () => {
+    expect(priorityLabelKey("low")).toBe("low");
+    expect(priorityLabelKey("legacy")).toBe("medium");
   });
 });
 

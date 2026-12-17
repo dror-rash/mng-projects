@@ -1,4 +1,8 @@
+import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
+
+import en from "../../messages/en.json";
+import he from "../../messages/he.json";
 
 import { parseProjectInput } from "./project-input";
 
@@ -16,11 +20,13 @@ describe("parseProjectInput", () => {
     });
   });
 
-  it("rejects an empty name", () => {
+  it("rejects an empty name with a message key, said in English and Hebrew", () => {
     expect(parseProjectInput(form({ name: "   ", description: "x" }))).toEqual({
       ok: false,
-      error: "Project name is required",
+      error: "projectForm.errors.nameRequired",
     });
+    expect(createTranslator({ locale: "en", messages: en })("projectForm.errors.nameRequired")).toBe("Project name is required");
+    expect(createTranslator({ locale: "he", messages: he })("projectForm.errors.nameRequired")).toBe("יש להזין שם לפרויקט");
   });
 
   it("stores an empty description as null", () => {
