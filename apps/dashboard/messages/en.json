@@ -126,7 +126,29 @@
       "customerNotPartners": "Choose a customer assigned to this partner",
       "chooseSite": "Choose a site",
       "siteNotCustomers": "Choose a site of this customer"
-    }
+    },
+    "name": "Project name",
+    "namePlaceholder": "e.g. Website Redesign",
+    "description": "Description",
+    "descriptionPlaceholder": "Short description of this project",
+    "customer": "Customer",
+    "chooseCustomerOption": "Choose a customer",
+    "site": "Site",
+    "chooseSiteOption": "Choose a site",
+    "noSites": "<bdi>{name}</bdi> has no sites yet.",
+    "addSite": "Add a site",
+    "askAdmin": "Ask an admin to add one.",
+    "owner": "Owner",
+    "internalOwner": "Internal",
+    "stage": "Stage",
+    "create": "Create Project",
+    "save": "Save changes",
+    "copy": "Copy project",
+    "cancel": "Cancel",
+    "newHeading": "New project",
+    "editHeading": "Edit project",
+    "copyHeading": "Copy to new project",
+    "copyNote": "The new project gets this project's description and tasks, without assignees. This project stays as it is."
   },
   "taskForm": {
     "errors": {
@@ -136,7 +158,19 @@
       "customerNotYours": "Choose one of your customers",
       "assigneeNotMember": "Choose someone in this workspace",
       "taskGone": "This task no longer exists"
-    }
+    },
+    "newTitle": "Task title",
+    "newTitlePlaceholder": "e.g. Write homepage copy",
+    "add": "Add task",
+    "title": "Title",
+    "description": "Description",
+    "priority": "Priority",
+    "dueDate": "Due date",
+    "assignee": "Assignee",
+    "unassigned": "Unassigned",
+    "customer": "Customer",
+    "noCustomer": "No customer",
+    "save": "Save changes"
   },
   "taskBoard": {
     "noTasks": "No tasks",
@@ -185,5 +219,98 @@
     "recentlyStarted": "Recently started",
     "viewAllProjects": "View all projects",
     "noProjects": "No projects yet. <link>Create your first project</link>."
+  },
+  "projects": {
+    "heading": "All projects",
+    "newProject": "New project",
+    "empty": "No projects yet. Add your first one with “New project”.",
+    "emptyReadOnly": "No projects yet.",
+    "views": {
+      "label": "View",
+      "table": "Table",
+      "tiles": "Tiles"
+    },
+    "count": "{count, plural, one {# project} other {# projects}}",
+    "countFiltered": "{shown} of {total} projects",
+    "clearFilters": "Clear filters",
+    "noMatch": "No projects match these filters.",
+    "columns": {
+      "name": "Project",
+      "customer": "Customer",
+      "status": "Status",
+      "stage": "Stage",
+      "progress": "Progress",
+      "overdue": "Overdue",
+      "started": "Started"
+    },
+    "table": {
+      "caption": "Projects",
+      "tasksDone": "{done} of {total} done",
+      "overdue": "{count} overdue"
+    },
+    "progressLabel": "{name} progress",
+    "noTasksYet": "No tasks yet",
+    "tiles": {
+      "forCustomer": "For <customer>{name}</customer>",
+      "started": "Started {date}",
+      "tasksDone": "{done} of {total, plural, one {# task} other {# tasks}} done"
+    },
+    "filters": {
+      "label": "Filter projects",
+      "search": "Search projects",
+      "searchPlaceholder": "Project name",
+      "customer": "Customer",
+      "anyCustomer": "Any customer",
+      "status": "Status",
+      "anyStatus": "Any status",
+      "stage": "Stage",
+      "anyStage": "Any stage",
+      "overdueOnly": "Overdue only",
+      "apply": "Apply"
+    }
+  },
+  "projectDelete": {
+    "heading": "Delete “<bdi>{name}</bdi>”?",
+    "description": "This deletes the project and all of its tasks. An admin can restore them from Deleted.",
+    "confirm": "Yes, delete project",
+    "cancel": "Cancel"
+  },
+  "projectPage": {
+    "customer": "Customer: <customer>{name}</customer>",
+    "copiedFrom": "Copied from <link>{name}</link>",
+    "edit": "Edit project",
+    "copy": "Copy to new project",
+    "cancel": "Cancel project",
+    "reopen": "Reopen project",
+    "delete": "Delete project",
+    "notFound": {
+      "heading": "Project not found",
+      "body": "It may have been deleted, or you don't have access to it.",
+      "back": "Back to dashboard"
+    }
+  },
+  "taskPage": {
+    "breadcrumb": "Breadcrumb",
+    "assignedTo": "Assigned to <bdi>{name}</bdi>",
+    "unassigned": "Unassigned",
+    "due": "Due <time>{date}</time>",
+    "overdue": "Overdue",
+    "noDueDate": "No due date",
+    "customer": "Customer: <customer>{name}</customer>",
+    "noCustomer": "No customer",
+    "noDescription": "No description yet.",
+    "editHeading": "Edit task",
+    "delete": "Delete task",
+    "notFound": {
+      "heading": "Task not found",
+      "body": "It may have been deleted, or you don't have access to it.",
+      "back": "All projects"
+    }
+  },
+  "myTasks": {
+    "heading": "My tasks",
+    "empty": "Nothing assigned to you right now.",
+    "due": "Due <time>{date}</time>",
+    "overdue": "Overdue"
   }
 }

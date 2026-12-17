@@ -44,13 +44,13 @@ export async function ProjectTable({
   /** The page's language, for the start date (UTC). */
   locale: Locale;
 }) {
-  const statusText = await getTranslations("projectStatus");
+  const [statusText, t] = await Promise.all([getTranslations("projectStatus"), getTranslations("projects")]);
   return (
     <Table>
-      <TableCaption className="sr-only">Projects</TableCaption>
+      <TableCaption className="sr-only">{t("table.caption")}</TableCaption>
       <TableHeader>
         <TableRow>
-          {PROJECT_SORTS.map(({ column, label }) => {
+          {PROJECT_SORTS.map(({ column, labelKey }) => {
             const direction = sort.column === column ? (sort.dir === "asc" ? "ascending" : "descending") : undefined;
             return (
               <TableHead key={column} aria-sort={direction}>
@@ -58,7 +58,7 @@ export async function ProjectTable({
                   href={sortHref(nextSort(sort, column))}
                   className="inline-flex items-center gap-1 hover:text-foreground"
                 >
-                  {label}
+                  {t(`columns.${labelKey}`)}
                   <TableSortIndicator direction={direction} />
                 </Link>
               </TableHead>
@@ -94,14 +94,14 @@ export async function ProjectTable({
               </TableCell>
               <TableCell className="whitespace-nowrap">{project.stageLabel}</TableCell>
               <TableCell className="min-w-40 space-y-1">
-                <Meter label={`${project.name} progress`} value={summary.completionRate} />
+                <Meter label={t("progressLabel", { name: project.name })} value={summary.completionRate} />
                 <div className="text-xs text-muted-foreground">
-                  {summary.total === 0 ? "No tasks yet" : `${summary.done} of ${summary.total} done`}
+                  {summary.total === 0 ? t("noTasksYet") : t("table.tasksDone", { done: summary.done, total: summary.total })}
                 </div>
               </TableCell>
               <TableCell className="whitespace-nowrap">
                 {project.overdue > 0 ? (
-                  <span className="font-medium text-destructive">{project.overdue} overdue</span>
+                  <span className="font-medium text-destructive">{t("table.overdue", { count: project.overdue })}</span>
                 ) : (
                   <span className="text-muted-foreground">—</span>
                 )}

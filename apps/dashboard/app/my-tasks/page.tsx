@@ -18,22 +18,27 @@ export default async function MyTasksPage() {
   const { session, workspace } = await requireWorkspace("/my-tasks");
   const tasks = (await listMyOpenTasks(session.user.id)).sort(byDueThenPriority);
   const today = todayUtc();
-  const [locale, statusText, priorityText] = await Promise.all([pageLocale(), getTranslations("taskStatus"), getTranslations("taskPriority")]);
+  const [locale, statusText, priorityText, text] = await Promise.all([
+    pageLocale(),
+    getTranslations("taskStatus"),
+    getTranslations("taskPriority"),
+    getTranslations("myTasks"),
+  ]);
 
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} workspaceName={workspace.name} className="max-w-4xl space-y-6 p-6">
-      <h1 className="text-2xl font-bold tracking-tight">My tasks</h1>
+      <h1 className="text-2xl font-bold tracking-tight">{text("heading")}</h1>
 
       <section aria-labelledby="my-tasks-heading">
         <Card>
           <CardHeader>
             <CardTitle id="my-tasks-heading" className="text-base">
-              My tasks
+              {text("heading")}
             </CardTitle>
           </CardHeader>
           <CardContent>
             {tasks.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Nothing assigned to you right now.</p>
+              <p className="text-sm text-muted-foreground">{text("empty")}</p>
             ) : (
               <ul className="divide-y">
                 {tasks.map((t) => (
@@ -51,9 +56,12 @@ export default async function MyTasksPage() {
                       <span>{priorityText("line", { priority: priorityText(priorityLabelKey(t.priority)) })}</span>
                       {t.dueDate && (
                         <span>
-                          Due <time dateTime={t.dueDate}>{formatDueDate(t.dueDate, locale, "short", today)}</time>{" "}
+                          {text.rich("due", {
+                            date: formatDueDate(t.dueDate, locale, "short", today),
+                            time: (chunks) => <time dateTime={t.dueDate ?? undefined}>{chunks}</time>,
+                          })}{" "}
                           {dueState(t.dueDate, t.status, today) === "overdue" && (
-                            <span className="font-medium text-destructive">Overdue</span>
+                            <span className="font-medium text-destructive">{text("overdue")}</span>
                           )}
                         </span>
                       )}

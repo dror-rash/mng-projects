@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { workspaceAccess } from "@/features/access/require-change";
 import { ClientMessages } from "@/features/language/client-messages";
@@ -28,24 +29,25 @@ export default async function CopyProjectPage({ params }: { params: Promise<{ pr
   }
 
   const partnerId = access.role === "partner" ? access.partnerId : null;
-  const [customers, sites, partners] = await Promise.all([
+  const [customers, sites, partners, t] = await Promise.all([
     listCustomerNames(session.user.id, project.workspaceId, partnerId),
     listSiteChoices(session.user.id, project.workspaceId, partnerId),
     access.role === "admin" ? listPartners(session.user.id, project.workspaceId) : null,
+    getTranslations("projectForm"),
   ]);
   const owners = partners?.length
-    ? [{ value: INTERNAL_OWNER, label: "Internal" }, ...partners.map((p) => ({ value: p.id, label: p.name }))]
+    ? [{ value: INTERNAL_OWNER, label: t("internalOwner") }, ...partners.map((p) => ({ value: p.id, label: p.name }))]
     : undefined;
 
   return (
     <main className="mx-auto flex min-h-screen max-w-lg items-center p-6">
       <Card className="w-full">
         <CardHeader>
-          <CardTitle>Copy to new project</CardTitle>
+          <CardTitle>{t("copyHeading")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            The new project gets this project&apos;s description and tasks, without assignees. This project stays as it is.
+            {t("copyNote")}
           </p>
           {/* Only the fields the form uses cross to the client (copied_from_id may name a project the viewer
               can't see). */}

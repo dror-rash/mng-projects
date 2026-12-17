@@ -31,40 +31,41 @@ export function ProjectFilterForm({
   stages: StageOption[];
 }) {
   const statusText = useTranslations("projectStatus");
+  const t = useTranslations("projects.filters");
   const applyNow = (event: React.ChangeEvent<HTMLSelectElement | HTMLInputElement>) => event.currentTarget.form?.requestSubmit();
 
   return (
-    <Form action="/projects" role="search" aria-label="Filter projects" className="flex flex-wrap items-end gap-3">
+    <Form action="/projects" role="search" aria-label={t("label")} className="flex flex-wrap items-end gap-3">
       {filters.view === "tiles" && <input type="hidden" name="view" value="tiles" />}
       {Object.entries(sortParams).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
       <div className="space-y-1">
-        <label htmlFor="q" className="text-sm font-medium">Search projects</label>
-        <Input id="q" name="q" type="search" placeholder="Project name" defaultValue={filters.q ?? ""} className="w-56" />
+        <label htmlFor="q" className="text-sm font-medium">{t("search")}</label>
+        <Input id="q" name="q" type="search" placeholder={t("searchPlaceholder")} defaultValue={filters.q ?? ""} className="w-56" />
       </div>
       <div className="space-y-1">
-        <label htmlFor="customer" className="text-sm font-medium">Customer</label>
+        <label htmlFor="customer" className="text-sm font-medium">{t("customer")}</label>
         <NativeSelect id="customer" name="customer" defaultValue={filters.customer ?? ""} onChange={applyNow}>
-          <option value="">Any customer</option>
+          <option value="">{t("anyCustomer")}</option>
           {customers.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
           ))}
         </NativeSelect>
       </div>
       <div className="space-y-1">
-        <label htmlFor="status" className="text-sm font-medium">Status</label>
+        <label htmlFor="status" className="text-sm font-medium">{t("status")}</label>
         <NativeSelect id="status" name="status" defaultValue={filters.status ?? ""} onChange={applyNow}>
-          <option value="">Any status</option>
+          <option value="">{t("anyStatus")}</option>
           {PROJECT_STATUSES.map((s) => (
             <option key={s.status} value={s.status}>{statusText(s.labelKey)}</option>
           ))}
         </NativeSelect>
       </div>
       <div className="space-y-1">
-        <label htmlFor="stage" className="text-sm font-medium">Stage</label>
+        <label htmlFor="stage" className="text-sm font-medium">{t("stage")}</label>
         <NativeSelect id="stage" name="stage" defaultValue={filters.stage ?? ""} onChange={applyNow}>
-          <option value="">Any stage</option>
+          <option value="">{t("anyStage")}</option>
           {stages.map((s) => (
             <option key={s.value} value={s.value}>{s.label}</option>
           ))}
@@ -72,9 +73,9 @@ export function ProjectFilterForm({
       </div>
       <label className="flex h-9 items-center gap-2 text-sm">
         <input type="checkbox" name="overdue" value="1" defaultChecked={filters.overdue} onChange={applyNow} className="size-4" />
-        Overdue only
+        {t("overdueOnly")}
       </label>
-      <Button type="submit" variant="outline">Apply</Button>
+      <Button type="submit" variant="outline">{t("apply")}</Button>
     </Form>
   );
 }

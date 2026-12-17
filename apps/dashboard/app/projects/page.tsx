@@ -40,13 +40,14 @@ export default async function AllProjectsPage({ searchParams }: { searchParams: 
     withParams("/projects", Object.fromEntries(FILTER_KEYS.map((key) => [key, firstParam(params[key])]))),
   );
 
-  const [projects, projectCounts, overdue, customers, stages, t, locale] = await Promise.all([
+  const [projects, projectCounts, overdue, customers, stages, t, text, locale] = await Promise.all([
     listProjects(session.user.id, workspace.id),
     countTasksByProjectAndStatus(session.user.id, workspace.id),
     countOverdueTasksByProject(session.user.id, workspace.id, todayUtc()),
     listCustomerNames(session.user.id, workspace.id),
     stageLabels(),
     getTranslations("stageBoard"),
+    getTranslations("projects"),
     pageLocale(),
   ]);
   const filters = parseProjectFilters(params, customers.map((c) => c.id));
@@ -76,22 +77,22 @@ export default async function AllProjectsPage({ searchParams }: { searchParams: 
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} workspaceName={workspace.name} className="max-w-6xl space-y-6 p-6">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold tracking-tight">All projects</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{text("heading")}</h1>
         {canChange(workspace.role) && (
           <Button asChild>
-            <Link href="/projects/new">New project</Link>
+            <Link href="/projects/new">{text("newProject")}</Link>
           </Button>
         )}
       </div>
 
       {projects.length === 0 ? (
         <Card className="border-dashed p-8 text-center text-muted-foreground">
-          {canChange(workspace.role) ? "No projects yet. Add your first one with “New project”." : "No projects yet."}
+          {canChange(workspace.role) ? text("empty") : text("emptyReadOnly")}
         </Card>
       ) : (
         <>
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <ClientMessages namespaces={["projectStatus"]}>
+            <ClientMessages namespaces={["projectStatus", "projects"]}>
               <ProjectFilterForm
                 key={JSON.stringify(filters)}
                 filters={filters}
@@ -100,12 +101,12 @@ export default async function AllProjectsPage({ searchParams }: { searchParams: 
                 stages={stages.options}
               />
             </ClientMessages>
-            <nav aria-label="View" className="flex gap-2">
+            <nav aria-label={text("views.label")} className="flex gap-2">
               <FilterChip selected={filters.view === "table"}>
-                <Link href={link({ view: "table" })}>Table</Link>
+                <Link href={link({ view: "table" })}>{text("views.table")}</Link>
               </FilterChip>
               <FilterChip selected={filters.view === "tiles"}>
-                <Link href={link({ view: "tiles" })}>Tiles</Link>
+                <Link href={link({ view: "tiles" })}>{text("views.tiles")}</Link>
               </FilterChip>
               <FilterChip selected={filters.view === "board"}>
                 <Link href={link({ view: "board" })}>{t("view")}</Link>
@@ -115,18 +116,18 @@ export default async function AllProjectsPage({ searchParams }: { searchParams: 
 
           <p className="text-sm text-muted-foreground" aria-live="polite">
             {shown.length === projects.length
-              ? `${projects.length} ${projects.length === 1 ? "project" : "projects"}`
-              : `${shown.length} of ${projects.length} projects`}
+              ? text("count", { count: projects.length })
+              : text("countFiltered", { shown: shown.length, total: projects.length })}
             {shown.length !== projects.length && (
               <>
                 {" · "}
-                <Link href={clearFilters} className="underline">Clear filters</Link>
+                <Link href={clearFilters} className="underline">{text("clearFilters")}</Link>
               </>
             )}
           </p>
 
           {shown.length === 0 ? (
-            <Card className="border-dashed p-8 text-center text-muted-foreground">No projects match these filters.</Card>
+            <Card className="border-dashed p-8 text-center text-muted-foreground">{text("noMatch")}</Card>
           ) : board ? (
             <StageBoard phases={board.phases} text={board.text} linkCustomers={canSeeCustomers(workspace.role)} />
           ) : filters.view === "tiles" ? (

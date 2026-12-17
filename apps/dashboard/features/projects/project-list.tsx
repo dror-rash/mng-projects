@@ -2,6 +2,7 @@ import { formatDay, type Locale } from "@repo/i18n";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@repo/ui/card";
 import { Meter } from "@repo/ui/meter";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 import type { TaskSummary } from "@/features/tasks/progress";
 
@@ -16,7 +17,7 @@ type Project = {
 
 const NO_TASKS: TaskSummary = { total: 0, done: 0, open: 0, completionRate: 0 };
 
-export function ProjectList({
+export async function ProjectList({
   projects,
   progress,
   showCustomer = true,
@@ -32,6 +33,7 @@ export function ProjectList({
   /** The page's language, for the start date (UTC). */
   locale: Locale;
 }) {
+  const t = await getTranslations("projects");
   return (
     <ul className="grid gap-4 md:grid-cols-2">
       {projects.map((project) => {
@@ -48,23 +50,26 @@ export function ProjectList({
                 {project.description && <CardDescription dir="auto">{project.description}</CardDescription>}
                 {showCustomer && project.organizationId && project.customerName && (
                   <p className="text-xs text-muted-foreground">
-                    For{" "}
-                    {linkCustomers ? (
-                      <Link href={`/customers/${project.organizationId}`} dir="auto" className="font-medium text-foreground hover:underline">
-                        {project.customerName}
-                      </Link>
-                    ) : (
-                      <span dir="auto" className="font-medium text-foreground">{project.customerName}</span>
-                    )}
+                    {t.rich("tiles.forCustomer", {
+                      name: project.customerName,
+                      customer: (chunks) =>
+                        linkCustomers ? (
+                          <Link href={`/customers/${project.organizationId}`} dir="auto" className="font-medium text-foreground hover:underline">
+                            {chunks}
+                          </Link>
+                        ) : (
+                          <span dir="auto" className="font-medium text-foreground">{chunks}</span>
+                        ),
+                    })}
                   </p>
                 )}
               </CardHeader>
               <CardContent className="space-y-2">
-                <Meter label={`${project.name} progress`} value={summary.completionRate} />
+                <Meter label={t("progressLabel", { name: project.name })} value={summary.completionRate} />
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>Started {formatDay(project.createdAt, locale)}</span>
+                  <span>{t("tiles.started", { date: formatDay(project.createdAt, locale) })}</span>
                   <span className="font-medium text-foreground">
-                    {summary.total === 0 ? "No tasks yet" : `${summary.done} of ${summary.total} ${summary.total === 1 ? "task" : "tasks"} done`}
+                    {summary.total === 0 ? t("noTasksYet") : t("tiles.tasksDone", { done: summary.done, total: summary.total })}
                   </span>
                 </div>
               </CardContent>

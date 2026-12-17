@@ -34,13 +34,14 @@ export default async function TaskPage({ params }: { params: Promise<{ projectId
 
   // A partner's project offers only the partner's customers (rule 7a) and assignees (rule 7). The task's
   // customer is a link only for those who can open customer pages; partners see its name only.
-  const [customers, members, customerPage, locale, statusText, priorityText] = await Promise.all([
+  const [customers, members, customerPage, locale, statusText, priorityText, t] = await Promise.all([
     listCustomerNames(session.user.id, project.workspaceId, project.partnerId),
     listAssigneeOptions(session.user.id, project),
     task.organizationId && task.customerName ? getOrganizationForUser(session.user.id, task.organizationId, "customer") : null,
     pageLocale(),
     getTranslations("taskStatus"),
     getTranslations("taskPriority"),
+    getTranslations("taskPage"),
   ]);
   // Only the fields the edit form uses cross to the client. A customer that isn't one of the choices (a
   // partner can't see it, rule 7a) goes as hidden, never its id; the form then leaves it as it is.
@@ -61,7 +62,7 @@ export default async function TaskPage({ params }: { params: Promise<{ projectId
 
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} {...await recordWorkspace(session.user.id, workspace, project.workspaceId)} className="max-w-3xl space-y-6 p-6">
-      <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
+      <nav aria-label={t("breadcrumb")} className="text-sm text-muted-foreground">
         <Link href={projectTabPath(project.id, "overview")} dir="auto" className="hover:underline">
           {project.name}
         </Link>
@@ -74,36 +75,39 @@ export default async function TaskPage({ params }: { params: Promise<{ projectId
             {statusText(taskStatusLabelKey(task.status))}
           </span>
           <span>{priorityText("line", { priority: priorityText(priorityLabelKey(task.priority)) })}</span>
-          <span>{task.assigneeName ? <>Assigned to <bdi>{task.assigneeName}</bdi></> : "Unassigned"}</span>
+          <span>{task.assigneeName ? t.rich("assignedTo", { name: task.assigneeName, bdi: (chunks) => <bdi>{chunks}</bdi> }) : t("unassigned")}</span>
           {task.dueDate ? (
             <span>
-              Due <time dateTime={task.dueDate}>{formatDueDate(task.dueDate, locale)}</time>{" "}
+              {t.rich("due", { date: formatDueDate(task.dueDate, locale), time: (chunks) => <time dateTime={task.dueDate ?? undefined}>{chunks}</time> })}{" "}
               {dueState(task.dueDate, task.status, todayUtc()) === "overdue" && (
-                <span className="ms-2 font-medium text-destructive">Overdue</span>
+                <span className="ms-2 font-medium text-destructive">{t("overdue")}</span>
               )}
             </span>
           ) : (
-            <span>No due date</span>
+            <span>{t("noDueDate")}</span>
           )}
           {task.customerName ? (
             <span>
-              Customer:{" "}
-              {customerPage ? (
-                <Link href={`/customers/${customerPage.id}`} dir="auto" className="font-medium text-foreground hover:underline">
-                  {task.customerName}
-                </Link>
-              ) : (
-                <span dir="auto" className="font-medium text-foreground">{task.customerName}</span>
-              )}
+              {t.rich("customer", {
+                name: task.customerName,
+                customer: (chunks) =>
+                  customerPage ? (
+                    <Link href={`/customers/${customerPage.id}`} dir="auto" className="font-medium text-foreground hover:underline">
+                      {chunks}
+                    </Link>
+                  ) : (
+                    <span dir="auto" className="font-medium text-foreground">{chunks}</span>
+                  ),
+              })}
             </span>
           ) : (
-            <span>No customer</span>
+            <span>{t("noCustomer")}</span>
           )}
         </div>
         {task.description ? (
           <p dir="auto" className="whitespace-pre-wrap pt-2 text-muted-foreground">{task.description}</p>
         ) : (
-          <p className="pt-2 text-sm text-muted-foreground">No description yet.</p>
+          <p className="pt-2 text-sm text-muted-foreground">{t("noDescription")}</p>
         )}
       </section>
 
@@ -111,7 +115,7 @@ export default async function TaskPage({ params }: { params: Promise<{ projectId
       {project.canWork && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Edit task</CardTitle>
+            <CardTitle className="text-base">{t("editHeading")}</CardTitle>
           </CardHeader>
           <CardContent>
             {/* Keyed on the last save, so the form starts from the saved values after each save
@@ -132,7 +136,7 @@ export default async function TaskPage({ params }: { params: Promise<{ projectId
         <form action={deleteTaskFromPageAction}>
           <input type="hidden" name="projectId" value={project.id} />
           <input type="hidden" name="taskId" value={task.id} />
-          <Button type="submit" variant="outline">Delete task</Button>
+          <Button type="submit" variant="outline">{t("delete")}</Button>
         </form>
       )}
     </AppFrame>

@@ -3,6 +3,7 @@
 import { FieldError } from "@repo/ui/field-error";
 import { NativeSelect } from "@repo/ui/native-select";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { type SiteChoice, siteOptionsFor } from "@/features/sites/site-options";
@@ -37,6 +38,7 @@ export function CustomerSiteFields({
   customerError?: string;
   siteError?: string;
 }) {
+  const t = useTranslations("projectForm");
   // A partner's select has no empty choice, so the browser shows the first customer: start the sites from it.
   const startCustomer = initialCustomer || (chooseCustomer ? "" : (customers[0]?.id ?? ""));
   const [customerId, setCustomerId] = useState(startCustomer);
@@ -49,7 +51,7 @@ export function CustomerSiteFields({
   return (
     <>
       <div className="space-y-1">
-        <label htmlFor="customerId" className="text-sm font-medium">Customer</label>
+        <label htmlFor="customerId" className="text-sm font-medium">{t("customer")}</label>
         <NativeSelect
           id="customerId"
           name="customerId"
@@ -58,7 +60,7 @@ export function CustomerSiteFields({
           aria-invalid={customerError ? true : undefined}
           aria-describedby={customerError ? "customerId-error" : undefined}
         >
-          {chooseCustomer && <option value="">Choose a customer</option>}
+          {chooseCustomer && <option value="">{t("chooseCustomerOption")}</option>}
           {customers.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
           ))}
@@ -66,7 +68,7 @@ export function CustomerSiteFields({
         <FieldError id="customerId-error" message={customerError} />
       </div>
       <div className="space-y-1">
-        <label htmlFor="siteId" className="text-sm font-medium">Site</label>
+        <label htmlFor="siteId" className="text-sm font-medium">{t("site")}</label>
         {/* Keyed on the customer: another customer's site list starts at "Choose a site". */}
         <NativeSelect
           key={customerId}
@@ -76,20 +78,20 @@ export function CustomerSiteFields({
           aria-invalid={siteError ? true : undefined}
           {...(siteDescribedBy ? { "aria-describedby": siteDescribedBy } : {})}
         >
-          <option value="">Choose a site</option>
+          <option value="">{t("chooseSiteOption")}</option>
           {options.map((o) => (
             <option key={o.id} value={o.id}>{o.label}</option>
           ))}
         </NativeSelect>
         {customer && options.length === 0 && (
           <p id="siteId-hint" className="text-xs text-muted-foreground">
-            <bdi>{customer.name}</bdi> has no sites yet.{" "}
+            {t.rich("noSites", { name: customer.name, bdi: (chunks) => <bdi>{chunks}</bdi> })}{" "}
             {canAddSite ? (
               <Link href={`/sites/new?customer=${customer.id}`} className="font-medium text-foreground underline">
-                Add a site
+                {t("addSite")}
               </Link>
             ) : (
-              "Ask an admin to add one."
+              t("askAdmin")
             )}
           </p>
         )}

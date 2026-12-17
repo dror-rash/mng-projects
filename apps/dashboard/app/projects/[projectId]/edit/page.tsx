@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { workspaceAccess } from "@/features/access/require-change";
 import { ClientMessages } from "@/features/language/client-messages";
@@ -21,17 +22,18 @@ export default async function EditProjectPage({ params }: { params: Promise<{ pr
     notFound();
   }
   // The role where the project is, which may not be the current workspace.
-  const [access, customers, sites] = await Promise.all([
+  const [access, customers, sites, t] = await Promise.all([
     workspaceAccess(session.user.id, project.workspaceId),
     listCustomerNames(session.user.id, project.workspaceId, project.partnerId),
     listSiteChoices(session.user.id, project.workspaceId, project.partnerId),
+    getTranslations("projectForm"),
   ]);
 
   return (
     <main className="mx-auto flex min-h-screen max-w-lg items-center p-6">
       <Card className="w-full">
         <CardHeader>
-          <CardTitle>Edit project</CardTitle>
+          <CardTitle>{t("editHeading")}</CardTitle>
         </CardHeader>
         <CardContent>
           {/* The owner never changes (rule 4a); a partner's project keeps one of the partner's customers. Only

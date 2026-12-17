@@ -5,16 +5,16 @@ import { PROJECT_STATUSES, type ProjectStatus } from "./project-status";
 
 export type SortDirection = "asc" | "desc";
 
-/** The projects table's columns, in order, with the direction a first click sorts them. */
+/** The projects table's columns, in order, with their label's key in `projects.columns` and the direction a first click sorts them. */
 export const PROJECT_SORTS = [
-  { column: "name", label: "Project", first: "asc" },
-  { column: "customer", label: "Customer", first: "asc" },
-  { column: "status", label: "Status", first: "asc" },
-  { column: "stage", label: "Stage", first: "asc" },
-  { column: "progress", label: "Progress", first: "desc" },
-  { column: "overdue", label: "Overdue", first: "desc" },
-  { column: "started", label: "Started", first: "desc" },
-] as const satisfies readonly { column: string; label: string; first: SortDirection }[];
+  { column: "name", labelKey: "name", first: "asc" },
+  { column: "customer", labelKey: "customer", first: "asc" },
+  { column: "status", labelKey: "status", first: "asc" },
+  { column: "stage", labelKey: "stage", first: "asc" },
+  { column: "progress", labelKey: "progress", first: "desc" },
+  { column: "overdue", labelKey: "overdue", first: "desc" },
+  { column: "started", labelKey: "started", first: "desc" },
+] as const satisfies readonly { column: string; labelKey: string; first: SortDirection }[];
 
 export type ProjectSortColumn = (typeof PROJECT_SORTS)[number]["column"];
 

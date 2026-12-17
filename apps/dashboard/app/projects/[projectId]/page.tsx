@@ -47,7 +47,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
 
   // The customer is a link only for those who can open customer pages; partners see its name only. The
   // project it was copied from shows only to those who can see that one too (rule 4a).
-  const [customerPage, copiedFrom, stageChangedAt, stages, ticks, tabText, locale, lifecycleText] = await Promise.all([
+  const [customerPage, copiedFrom, stageChangedAt, stages, ticks, tabText, locale, lifecycleText, t] = await Promise.all([
     project.customerName ? getOrganizationForUser(session.user.id, project.organizationId, "customer") : null,
     project.copiedFromId ? getProjectForUser(session.user.id, project.copiedFromId) : null,
     getStageChangedAt(session.user.id, project.id),
@@ -56,6 +56,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
     getTranslations("projectTabs"),
     pageLocale(),
     getTranslations("projectLifecycle"),
+    getTranslations("projectPage"),
   ]);
   // The stage's day (task 101): its latest change, or when the project was made if it has no history yet.
   const stageSince = todayUtc(stageChangedAt ?? project.createdAt);
@@ -77,41 +78,48 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           {/* Every project has a customer (task 071); its name shows to whoever may see it. */}
           {project.customerName && (
             <p className="text-sm text-muted-foreground">
-              Customer:{" "}
-              {customerPage ? (
-                <Link href={`/customers/${customerPage.id}`} dir="auto" className="font-medium text-foreground hover:underline">
-                  {project.customerName}
-                </Link>
-              ) : (
-                <span dir="auto" className="font-medium text-foreground">{project.customerName}</span>
-              )}
+              {t.rich("customer", {
+                name: project.customerName,
+                customer: (chunks) =>
+                  customerPage ? (
+                    <Link href={`/customers/${customerPage.id}`} dir="auto" className="font-medium text-foreground hover:underline">
+                      {chunks}
+                    </Link>
+                  ) : (
+                    <span dir="auto" className="font-medium text-foreground">{chunks}</span>
+                  ),
+              })}
             </p>
           )}
           {copiedFrom && (
             <p className="text-sm text-muted-foreground">
-              Copied from{" "}
-              <Link href={`/projects/${copiedFrom.id}`} dir="auto" className="font-medium text-foreground hover:underline">
-                {copiedFrom.name}
-              </Link>
+              {t.rich("copiedFrom", {
+                name: copiedFrom.name,
+                link: (chunks) => (
+                  <Link href={`/projects/${copiedFrom.id}`} dir="auto" className="font-medium text-foreground hover:underline">
+                    {chunks}
+                  </Link>
+                ),
+              })}
             </p>
           )}
         </div>
         {project.canChange && (
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline" size="sm">
-              <Link href={`/projects/${project.id}/edit`}>Edit project</Link>
+              <Link href={`/projects/${project.id}/edit`}>{t("edit")}</Link>
             </Button>
             <Button asChild variant="outline" size="sm">
-              <Link href={`/projects/${project.id}/copy`}>Copy to new project</Link>
+              <Link href={`/projects/${project.id}/copy`}>{t("copy")}</Link>
             </Button>
             {/* Cancel or reopen (rule 4b): the project and its tasks stay editable either way. */}
             <form action={setProjectLifecycleAction}>
               <input type="hidden" name="projectId" value={project.id} />
               <input type="hidden" name="lifecycle" value={canceled ? "active" : "canceled"} />
-              <Button type="submit" variant="outline" size="sm">{canceled ? "Reopen project" : "Cancel project"}</Button>
+              <Button type="submit" variant="outline" size="sm">{canceled ? t("reopen") : t("cancel")}</Button>
             </form>
             <Button asChild variant="ghost" size="sm">
-              <Link href={`/projects/${project.id}/delete`}>Delete project</Link>
+              <Link href={`/projects/${project.id}/delete`}>{t("delete")}</Link>
             </Button>
           </div>
         )}
