@@ -375,10 +375,10 @@
     "addPhotos": "הוספת תמונות",
     "addFiles": "הוספת קבצים",
     "uploadReport": "העלאת דוח",
-    "adding": "מוסיפים את {name}…",
-    "added": "נוספו: {names}",
-    "failed": "לא הצלחנו להוסיף את {name}. אפשר לנסות שוב.",
-    "refused": "לא הצלחנו להוסיף את {name}: {reason}"
+    "adding": "מוסיפים את ⁨{name}⁩…",
+    "added": "נוספו: ⁨{names}⁩",
+    "failed": "לא הצלחנו להוסיף את ⁨{name}⁩. אפשר לנסות שוב.",
+    "refused": "לא הצלחנו להוסיף את ⁨{name}⁩: {reason}"
   },
   "formStatus": {
     "draft": "טיוטה",
@@ -487,12 +487,12 @@
   },
   "readingForm": {
     "errors": {
-      "notANumber": "בשדה {label} יש להזין מספר",
-      "chooseYesNo": "בשדה {label} יש לבחור כן או לא",
-      "chooseFromList": "בשדה {label} יש לבחור מהרשימה",
-      "notADate": "בשדה {label} יש להזין תאריך",
-      "tooLong": "בשדה {label} אפשר להזין עד {max} תווים",
-      "required": "השדה {label} הוא שדה חובה",
+      "notANumber": "בשדה ⁨{label}⁩ יש להזין מספר",
+      "chooseYesNo": "בשדה ⁨{label}⁩ יש לבחור כן או לא",
+      "chooseFromList": "בשדה ⁨{label}⁩ יש לבחור מהרשימה",
+      "notADate": "בשדה ⁨{label}⁩ יש להזין תאריך",
+      "tooLong": "בשדה ⁨{label}⁩ אפשר להזין עד {max} תווים",
+      "required": "השדה ⁨{label}⁩ הוא שדה חובה",
       "chooseForm": "יש לבחור טופס מהרשימה"
     },
     "required": "חובה",

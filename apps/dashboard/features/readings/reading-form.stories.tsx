@@ -15,12 +15,17 @@ const fields: ReadingField[] = [
   { id: "f5", label: "Checked on", type: "date", required: false, unit: null, options: null },
 ];
 
-/** An action that refuses with `error` on `field`, sending back what was posted (as `invalid()` does). */
-const refuses = (error: string, field?: string) => async (_prev: FormState, data: FormData): Promise<FormState> => {
-  const values: Record<string, string> = {};
-  data.forEach((value, key) => (values[key] = String(value)));
-  return field ? { error, field, values } : { error, values };
-};
+/**
+ * An action that refuses with the message key `error` (and its `errorValues`) on `field`, sending back what was
+ * posted (as `invalid()` does).
+ */
+const refuses =
+  (error: string, field?: string, errorValues?: Record<string, string>) =>
+  async (_prev: FormState, data: FormData): Promise<FormState> => {
+    const values: Record<string, string> = {};
+    data.forEach((value, key) => (values[key] = String(value)));
+    return { error, ...(errorValues && { errorValues }), ...(field && { field }), values };
+  };
 
 const accepts = async (_prev: FormState, _data: FormData): Promise<FormState> => ({});
 
@@ -41,7 +46,7 @@ export const EveryType: Story = {};
 
 /** A required field left empty: the error shows on it, and the other values stay. */
 export const RequiredMissing: Story = {
-  args: { action: refuses("Voltage is required", fieldInputName("f1")) },
+  args: { action: refuses("readingForm.errors.required", fieldInputName("f1"), { label: "Voltage" }) },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.selectOptions(canvas.getByLabelText("Cable condition"), "Worn");
@@ -53,7 +58,7 @@ export const RequiredMissing: Story = {
 
 /** The form was archived meanwhile (or the page was tampered with): the message shows above the button. */
 export const FormNoLongerOffered: Story = {
-  args: { action: refuses("Choose a form from the list") },
+  args: { action: refuses("readingForm.errors.chooseForm") },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Save reading" }));

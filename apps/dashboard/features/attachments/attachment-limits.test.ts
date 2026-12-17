@@ -8,6 +8,7 @@ import {
   GALLERY_KINDS,
   parseAttachmentKind,
   REPORT_KIND,
+  storedUploadRefusal,
   unfinishedUploadsRefusal,
   uploadLabelKey,
   uploadRefusal,
@@ -58,6 +59,15 @@ describe("uploadRefusal", () => {
   });
 });
 
+describe("storedUploadRefusal", () => {
+  it("refuses an upload that didn't arrive, or arrived as another type, then checks the kind's limits", () => {
+    expect(storedUploadRefusal("photo", "image/jpeg", null)).toBe("attachments.errors.didntArrive");
+    expect(storedUploadRefusal("photo", "image/jpeg", { contentType: "image/png", size: 10 })).toBe("attachments.errors.notWhatItSaid");
+    expect(storedUploadRefusal("photo", "image/jpeg", { contentType: "image/jpeg", size: 21 * MB })).toBe("attachments.errors.photoSize");
+    expect(storedUploadRefusal("photo", "image/jpeg", { contentType: "image/jpeg", size: 10 })).toBeNull();
+  });
+});
+
 describe("uploadLabelKey", () => {
   it("names each kind's upload button, in English and Hebrew", () => {
     const kinds = ["photo", "file", "report"] as const;
@@ -77,6 +87,8 @@ describe("refusal messages", () => {
       uploadRefusal("report", "application/pdf", 51 * MB),
       uploadRefusal("file", "application/pdf", 0),
       unfinishedUploadsRefusal(10),
+      storedUploadRefusal("photo", "image/jpeg", null),
+      storedUploadRefusal("photo", "image/jpeg", { contentType: "image/png", size: 10 }),
     ];
     for (const key of refusals) {
       const [, name] = key!.split(".errors.");

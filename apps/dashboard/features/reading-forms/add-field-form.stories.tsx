@@ -21,7 +21,7 @@ export const Default: Story = {};
 
 /** A field without a label: the error shows under Label. */
 export const MissingLabel: Story = {
-  args: { action: async () => ({ error: "Field label is required", field: "label" }) },
+  args: { action: async () => ({ error: "readingForms.errors.labelRequired", field: "label" }) },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Add field" }));
@@ -31,7 +31,7 @@ export const MissingLabel: Story = {
 
 /** A choice with one option: the error shows under Options. */
 export const TooFewOptions: Story = {
-  args: { action: async () => ({ error: "Add at least two options, one per line", field: "options" }) },
+  args: { action: async () => ({ error: "readingForms.errors.twoOptions", field: "options" }) },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.type(canvas.getByLabelText("Label"), "Cable condition");
@@ -44,7 +44,7 @@ export const TooFewOptions: Story = {
 
 /** The form was published in another tab: the message shows above the fields. */
 export const PublishedMeanwhile: Story = {
-  args: { action: async () => ({ error: "A published form can't change" }) },
+  args: { action: async () => ({ error: "readingForms.errors.publishedCantChange" }) },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.type(canvas.getByLabelText("Label"), "Extra");

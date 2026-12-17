@@ -45,10 +45,11 @@ export function AttachmentUploader({
         contentType: file.type || "application/octet-stream",
         size: file.size,
       });
-      if (!start.ok) return errorText(start.error) ?? start.error;
+      if (!start.ok) return errorText(start.error);
       const sent = await fetch(start.uploadUrl, { method: "PUT", headers: start.headers, body: file });
       if (!sent.ok) return t("failed", { name: file.name });
       const finish = await finishUploadAction({ attachmentId });
+      // `errorText` gives back a non-empty error; the fallback only satisfies the message value's type.
       return finish.ok ? null : t("refused", { name: file.name, reason: errorText(finish.error) ?? finish.error });
     } catch {
       return t("failed", { name: file.name });

@@ -54,7 +54,7 @@ describe("AddFieldForm after adding a field", () => {
   });
 
   it("keeps everything when the field is refused", async () => {
-    const refuse = async () => ({ error: "Field label is required", field: "label" });
+    const refuse = async () => ({ error: "readingForms.errors.labelRequired", field: "label" });
     render(<AddFieldForm action={refuse} workspaceId="w1" formId="t1" />, { wrapper: English });
     const unit = screen.getByLabelText("Unit") as HTMLInputElement;
 

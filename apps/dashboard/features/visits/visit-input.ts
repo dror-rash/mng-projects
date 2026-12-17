@@ -7,9 +7,9 @@ export type VisitInput = { visitId: string; visitedOn: CalendarDate; memberIds: 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /**
- * Parses the visit form; errors are `visitForm` message keys (ADR-0011). The day is required and not after `today` (UTC); at least one person. The people
- * still have to be the project's choices (checked by the action). A client id that isn't a UUID means a
- * tampered form: it throws, like other tampered ids.
+ * Parses the visit form; errors are `visitForm` message keys (ADR-0011). The day is required and not after
+ * `today` (UTC); at least one person. The people still have to be the project's choices (checked by the
+ * action). A client id that isn't a UUID means a tampered form: it throws, like other tampered ids.
  */
 export function parseVisitInput(
   formData: FormData,

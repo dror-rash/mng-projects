@@ -10,7 +10,7 @@ import { cleanText } from "@/features/forms/clean-text";
 import { requireProjectWorkAccess } from "@/features/projects/require-project-access";
 import { getProjectVisit } from "@/features/visits/queries";
 
-import { allowedOnVisit, maxUploadBytes, parseAttachmentKind, uploadRefusal } from "./attachment-limits";
+import { allowedOnVisit, maxUploadBytes, parseAttachmentKind, storedUploadRefusal, uploadRefusal } from "./attachment-limits";
 import { prepareUpload, removeStaleObjects } from "./unfinished-uploads";
 
 // Photos and files (task 059) and reports (task 064). The browser uploads straight to storage. An upload's life:
@@ -149,11 +149,7 @@ export async function finishUploadAction(input: { attachmentId: string }): Promi
   }
   const stored = await stat(upload.storageKey);
   const kind = parseAttachmentKind(upload.kind)!;
-  const refusal = !stored
-    ? "attachments.errors.didntArrive"
-    : stored.contentType !== upload.contentType
-      ? "attachments.errors.notWhatItSaid"
-      : uploadRefusal(kind, stored.contentType, stored.size);
+  const refusal = storedUploadRefusal(kind, upload.contentType, stored);
   const confirmed = await withAccess(session.user.id, async () => {
     if (refusal) {
       await getDb().delete(schema.attachment).where(eq(schema.attachment.id, upload.id));

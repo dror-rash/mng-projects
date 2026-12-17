@@ -198,7 +198,13 @@ describe("upload and attachment events", () => {
 
   it("logs nothing for an upload that didn't arrive", async () => {
     stat.mockResolvedValue(null);
-    expect(await finishUploadAction({ attachmentId: "upload-1" })).toMatchObject({ ok: false });
+    expect(await finishUploadAction({ attachmentId: "upload-1" })).toEqual({ ok: false, error: "attachments.errors.didntArrive" });
+    expect(logged).toEqual([]);
+  });
+
+  it("refuses a stored file whose type isn't the one it was started with, and logs nothing", async () => {
+    stat.mockResolvedValue({ size: 2048, contentType: "application/pdf" });
+    expect(await finishUploadAction({ attachmentId: "upload-1" })).toEqual({ ok: false, error: "attachments.errors.notWhatItSaid" });
     expect(logged).toEqual([]);
   });
 

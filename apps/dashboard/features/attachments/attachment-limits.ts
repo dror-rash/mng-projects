@@ -89,6 +89,20 @@ export function uploadRefusal(kind: AttachmentKind, contentType: string, sizeByt
 }
 
 /**
+ * Why a stored upload of `kind`, started as `declaredType`, is refused when it is confirmed (a message key), or
+ * null when it fits: it didn't arrive, it arrived as another type, or it breaks the kind's limits.
+ */
+export function storedUploadRefusal(
+  kind: AttachmentKind,
+  declaredType: string,
+  stored: { contentType: string | null; size: number } | null,
+): string | null {
+  if (!stored) return "attachments.errors.didntArrive";
+  if (stored.contentType !== declaredType) return "attachments.errors.notWhatItSaid";
+  return uploadRefusal(kind, declaredType, stored.size);
+}
+
+/**
  * At most this many uploads of one person in one workspace may be unfinished (recorded, not yet confirmed)
  * at a time (task 087). The uploader sends files one at a time, so a normal user has one in progress plus
  * any their connection dropped; those count until they're cleared, an hour after they started.
