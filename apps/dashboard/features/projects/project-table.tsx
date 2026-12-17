@@ -3,11 +3,12 @@ import { Badge } from "@repo/ui/badge";
 import { Meter } from "@repo/ui/meter";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, TableSortIndicator } from "@repo/ui/table";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 import type { TaskSummary } from "@/features/tasks/progress";
 
 import { nextSort, PROJECT_SORTS, type ProjectSort } from "./project-sort";
-import { type ProjectStatus, projectStatusLabel } from "./project-status";
+import { type ProjectStatus, projectStatusLabelKey } from "./project-status";
 
 type Project = {
   id: string;
@@ -25,7 +26,7 @@ type Project = {
 const NO_TASKS: TaskSummary = { total: 0, done: 0, open: 0, completionRate: 0 };
 
 /** All projects as rows: one line each, so many projects can be scanned and compared. Headers sort by their column. */
-export function ProjectTable({
+export async function ProjectTable({
   projects,
   progress,
   sort,
@@ -43,6 +44,7 @@ export function ProjectTable({
   /** The page's language, for the start date (UTC). */
   locale: Locale;
 }) {
+  const statusText = await getTranslations("projectStatus");
   return (
     <Table>
       <TableCaption className="sr-only">Projects</TableCaption>
@@ -88,7 +90,7 @@ export function ProjectTable({
                 )}
               </TableCell>
               <TableCell>
-                <Badge variant="outline">{projectStatusLabel(project.status)}</Badge>
+                <Badge variant="outline">{statusText(projectStatusLabelKey(project.status))}</Badge>
               </TableCell>
               <TableCell className="whitespace-nowrap">{project.stageLabel}</TableCell>
               <TableCell className="min-w-40 space-y-1">

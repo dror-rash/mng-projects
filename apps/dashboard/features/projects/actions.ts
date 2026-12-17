@@ -23,14 +23,14 @@ export async function createProjectAction(_prev: FormState, formData: FormData):
   const result = await withAccess(session.user.id, async () => {
     const owner = await newProjectOwner(session.user.id, workspace, formData);
     if (!owner) {
-      return invalid("Choose an owner", formData, "owner");
+      return invalid("projectForm.errors.chooseOwner", formData, "owner");
     }
     const input = parseProjectInput(formData);
     if (!input.ok) {
       return invalid(input.error, formData);
     }
     // An admin's choice of a partner and a customer that don't go together; otherwise a tampered form.
-    const customerError = owner.partnerId && workspace.role === "admin" ? "Choose a customer assigned to this partner" : "Choose one of your customers";
+    const customerError = owner.partnerId && workspace.role === "admin" ? "projectForm.errors.customerNotPartners" : "projectForm.errors.customerNotYours";
     const checked = await checkCustomerAndSite(workspace.id, owner.partnerId, input.value, formData, customerError);
     if (!checked.ok) {
       return checked.state;
@@ -66,7 +66,7 @@ export async function updateProjectAction(_prev: FormState, formData: FormData):
     if (!input.ok) {
       return invalid(input.error, formData);
     }
-    const checked = await checkCustomerAndSite(project.workspaceId, project.partnerId, input.value, formData, "Choose one of your customers");
+    const checked = await checkCustomerAndSite(project.workspaceId, project.partnerId, input.value, formData, "projectForm.errors.customerNotYours");
     if (!checked.ok) {
       return checked.state;
     }

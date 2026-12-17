@@ -1,3 +1,4 @@
+import { ClientMessages } from "@/features/language/client-messages";
 import { pageLocale } from "@/features/language/page-locale";
 import { mapsLink } from "@/features/sites/maps-link";
 import { ProjectSiteSection } from "@/features/sites/project-site-section";
@@ -41,17 +42,19 @@ export async function OverviewTab({ userId, project }: { userId: string; project
         />
       )}
 
-      {project.canWork && <AddTaskForm projectId={project.id} />}
+      <ClientMessages namespaces={["taskBoard", "taskStatus", "taskPriority", "taskForm"]}>
+        {project.canWork && <AddTaskForm projectId={project.id} />}
 
-      <TaskBoard
-        projectId={project.id}
-        tasks={boardTasks}
-        today={todayUtc()}
-        locale={locale}
-        moveAction={updateTaskStatusAction}
-        deleteAction={project.canChange ? deleteTaskAction : undefined}
-        readOnly={!project.canWork}
-      />
+        <TaskBoard
+          projectId={project.id}
+          tasks={boardTasks}
+          today={todayUtc()}
+          locale={locale}
+          moveAction={updateTaskStatusAction}
+          deleteAction={project.canChange ? deleteTaskAction : undefined}
+          readOnly={!project.canWork}
+        />
+      </ClientMessages>
     </>
   );
 }

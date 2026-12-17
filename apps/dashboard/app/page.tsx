@@ -3,6 +3,7 @@ import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@repo/ui/card";
 import { StackedBar } from "@repo/ui/stacked-bar";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 import { canSeeCustomers } from "@/features/access/scope";
 import { pageLocale } from "@/features/language/page-locale";
@@ -27,11 +28,12 @@ const RECENT_PROJECTS = 5;
 
 export default async function DashboardPage() {
   const { session, workspace } = await requireWorkspace("/");
-  const [allProjects, overviewCounts, projectCounts, locale] = await Promise.all([
+  const [allProjects, overviewCounts, projectCounts, locale, statusText] = await Promise.all([
     listProjects(session.user.id, workspace.id),
     countWorkspaceOverview(session.user.id, workspace.id, overviewWindow(new Date())),
     countTasksByProjectAndStatus(session.user.id, workspace.id),
     pageLocale(),
+    getTranslations("taskStatus"),
   ]);
   const projectCount = allProjects.length;
   const recentProjects = allProjects.slice(0, RECENT_PROJECTS);
@@ -88,7 +90,7 @@ export default async function DashboardPage() {
               <CardTitle className="text-base">Tasks by status</CardTitle>
             </CardHeader>
             <CardContent>
-              <StackedBar label="Tasks by status" segments={byStatus} emptyText="No tasks yet. Open a project to add some." />
+              <StackedBar label="Tasks by status" segments={byStatus.map(({ labelKey, ...segment }) => ({ ...segment, label: statusText(labelKey) }))} emptyText="No tasks yet. Open a project to add some." />
             </CardContent>
           </Card>
 

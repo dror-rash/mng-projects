@@ -29,13 +29,13 @@ export async function copyProjectAction(_prev: FormState, formData: FormData): P
     }
     const owner = await newProjectOwner(session.user.id, workspace, formData);
     if (!owner) {
-      return invalid("Choose an owner", formData, "owner");
+      return invalid("projectForm.errors.chooseOwner", formData, "owner");
     }
     const input = parseProjectInput(formData);
     if (!input.ok) {
       return invalid(input.error, formData);
     }
-    const customerError = owner.partnerId && workspace.role === "admin" ? "Choose a customer assigned to this partner" : "Choose one of your customers";
+    const customerError = owner.partnerId && workspace.role === "admin" ? "projectForm.errors.customerNotPartners" : "projectForm.errors.customerNotYours";
     const checked = await checkCustomerAndSite(workspace.id, owner.partnerId, input.value, formData, customerError);
     if (!checked.ok) {
       return checked.state;

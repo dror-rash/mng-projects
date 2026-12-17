@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 
 import type { FormState } from "@/features/forms/form-state";
+import { useErrorText } from "@/features/forms/use-error-text";
 import type { SiteChoice } from "@/features/sites/site-options";
 
 import { createProjectAction, updateProjectAction } from "./actions";
@@ -71,12 +72,14 @@ export function ProjectForm({
   );
   const value = (field: "name" | "description" | "customerId" | "siteId" | "owner" | "stage", fallback: string) =>
     state.values?.[field] ?? fallback;
+  // The actions answer with a catalogue key (ADR-0011).
+  const error = useErrorText()(state.error);
   // Errors without a field are about the name, the only other required input.
-  const nameError = state.field ? undefined : state.error;
-  const customerError = state.field === "customerId" ? state.error : undefined;
-  const siteError = state.field === "siteId" ? state.error : undefined;
-  const ownerError = state.field === "owner" ? state.error : undefined;
-  const stageError = state.field === "stage" ? state.error : undefined;
+  const nameError = state.field ? undefined : error;
+  const customerError = state.field === "customerId" ? error : undefined;
+  const siteError = state.field === "siteId" ? error : undefined;
+  const ownerError = state.field === "owner" ? error : undefined;
+  const stageError = state.field === "stage" ? error : undefined;
   const owner = value("owner", defaultOwner ?? owners?.[0]?.value ?? "");
   const stage = value("stage", stages?.[0]?.value ?? "");
   const start = project ?? copyOf;

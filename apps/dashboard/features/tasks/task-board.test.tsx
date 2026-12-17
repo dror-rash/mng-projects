@@ -3,7 +3,12 @@ import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
+import { MessagesProvider } from "@/features/language/messages-provider";
+
 import { type BoardTask, TaskBoard } from "./task-board";
+
+// The board's text is in English here, whatever language its dates are in.
+const English = ({ children }: { children: React.ReactNode }) => <MessagesProvider locale="en">{children}</MessagesProvider>;
 
 const task = (overrides: Partial<BoardTask> = {}): BoardTask => ({
   id: "task-1",
@@ -36,6 +41,7 @@ function column(name: string) {
 function renderBoard(tasks: BoardTask[], moveAction: (formData: FormData) => Promise<void> = vi.fn(async () => {})) {
   return render(
     <TaskBoard projectId="project-1" tasks={tasks} today="2026-10-30" locale="en" moveAction={moveAction} deleteAction={vi.fn(async () => {})} />,
+    { wrapper: English },
   );
 }
 
@@ -59,6 +65,7 @@ function renderBoardRightToLeft(tasks: BoardTask[], moveAction: (formData: FormD
   layOutColumns("rtl");
   return render(
     <TaskBoard projectId="project-1" tasks={tasks} today="2026-10-30" locale="he" moveAction={moveAction} deleteAction={vi.fn(async () => {})} />,
+    { wrapper: English },
   );
 }
 
@@ -128,6 +135,24 @@ describe("TaskBoard", () => {
     expect(column("To do").getByRole("link", { name: "Write homepage copy" })).toBeInTheDocument();
   });
 
+  it("speaks the page's language: Hebrew columns, priority and Move to buttons", () => {
+    render(
+      <MessagesProvider locale="he">
+        <TaskBoard
+          projectId="project-1"
+          tasks={[task({ priority: "high" })]}
+          today="2026-10-30"
+          locale="he"
+          moveAction={vi.fn(async () => {})}
+        />
+      </MessagesProvider>,
+    );
+
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.firstChild?.textContent)).toEqual(["לביצוע", "בתהליך", "הושלם"]);
+    expect(screen.getByText("עדיפות גבוהה")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "העבר ל־בתהליך" })).toBeInTheDocument();
+  });
+
   it("shows the tasks without move, delete or drag controls when read-only", () => {
     render(
       <TaskBoard
@@ -139,6 +164,7 @@ describe("TaskBoard", () => {
         deleteAction={vi.fn(async () => {})}
         readOnly
       />,
+      { wrapper: English },
     );
 
     expect(column("To do").getByRole("link", { name: "Write homepage copy" })).toBeInTheDocument();

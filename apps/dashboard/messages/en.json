@@ -93,5 +93,67 @@
     "waitingForCustomer": "Waiting for customer",
     "empty": "Nothing needs action.",
     "viewAll": "View all on the board"
+  },
+  "taskStatus": {
+    "todo": "To do",
+    "inProgress": "In progress",
+    "done": "Done"
+  },
+  "taskPriority": {
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low",
+    "line": "{priority} priority"
+  },
+  "projectStatus": {
+    "noTasks": "No tasks",
+    "notStarted": "Not started",
+    "inProgress": "In progress",
+    "done": "Done",
+    "canceled": "Canceled"
+  },
+  "projectLifecycle": {
+    "active": "Active",
+    "canceled": "Canceled"
+  },
+  "projectForm": {
+    "errors": {
+      "nameRequired": "Project name is required",
+      "chooseStage": "Choose a stage",
+      "chooseOwner": "Choose an owner",
+      "chooseCustomer": "Choose a customer",
+      "customerNotYours": "Choose one of your customers",
+      "customerNotPartners": "Choose a customer assigned to this partner",
+      "chooseSite": "Choose a site",
+      "siteNotCustomers": "Choose a site of this customer"
+    }
+  },
+  "taskForm": {
+    "errors": {
+      "titleRequired": "Task title is required",
+      "choosePriority": "Choose a priority",
+      "invalidDate": "Enter a valid date",
+      "customerNotYours": "Choose one of your customers",
+      "assigneeNotMember": "Choose someone in this workspace",
+      "taskGone": "This task no longer exists"
+    }
+  },
+  "taskBoard": {
+    "noTasks": "No tasks",
+    "moveTo": "Move to {status}",
+    "deleteTask": "Delete task",
+    "drag": "Drag {title}",
+    "due": "Due <time>{date}</time>",
+    "overdue": "Overdue",
+    "assignedTo": "Assigned to <bdi>{name}</bdi>",
+    "forCustomer": "For <bdi>{name}</bdi>",
+    "pickedUp": "Picked up {title}.",
+    "over": "{title} is over {status}.",
+    "notOver": "{title} is not over a column.",
+    "moved": "Moved {title} to {status}.",
+    "stays": "{title} stays in {status}.",
+    "cancelled": "Cancelled. {title} stays in {status}.",
+    "instructions": "To move this task to another column, press Space or Enter to pick it up, use the arrow keys to choose a column, then press Space or Enter to drop it, or Escape to cancel. The Move to buttons do the same.",
+    "moveFailed": "Couldn't move {title}. It is back in {status}."
   }
 }

@@ -4,6 +4,7 @@ import { Button } from "@repo/ui/button";
 import { Input } from "@repo/ui/input";
 import { NativeSelect } from "@repo/ui/native-select";
 import Form from "next/form";
+import { useTranslations } from "next-intl";
 
 import type { ProjectFilters } from "./project-filters";
 import { PROJECT_STATUSES } from "./project-status";
@@ -29,6 +30,7 @@ export function ProjectFilterForm({
   /** Every stage in order, translated (task 101). */
   stages: StageOption[];
 }) {
+  const statusText = useTranslations("projectStatus");
   const applyNow = (event: React.ChangeEvent<HTMLSelectElement | HTMLInputElement>) => event.currentTarget.form?.requestSubmit();
 
   return (
@@ -55,7 +57,7 @@ export function ProjectFilterForm({
         <NativeSelect id="status" name="status" defaultValue={filters.status ?? ""} onChange={applyNow}>
           <option value="">Any status</option>
           {PROJECT_STATUSES.map((s) => (
-            <option key={s.status} value={s.status}>{s.label}</option>
+            <option key={s.status} value={s.status}>{statusText(s.labelKey)}</option>
           ))}
         </NativeSelect>
       </div>

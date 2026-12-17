@@ -14,7 +14,7 @@ import { toggleChecklistItemAction } from "@/features/projects/checklist-actions
 import { listChecklistTicks } from "@/features/projects/checklist-queries";
 import { nextStep } from "@/features/projects/next-step";
 import { NextStepCard } from "@/features/projects/next-step-card";
-import { isCanceled, projectLifecycleLabel } from "@/features/projects/project-lifecycle";
+import { isCanceled, projectLifecycleLabelKey } from "@/features/projects/project-lifecycle";
 import { openProjectTab, parseProjectTab, PROJECT_TABS, projectTabPath } from "@/features/projects/project-tabs";
 import { ProjectTabs } from "@/features/projects/project-tabs-nav";
 import { getProjectForUser } from "@/features/projects/queries";
@@ -47,7 +47,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
 
   // The customer is a link only for those who can open customer pages; partners see its name only. The
   // project it was copied from shows only to those who can see that one too (rule 4a).
-  const [customerPage, copiedFrom, stageChangedAt, stages, ticks, tabText, locale] = await Promise.all([
+  const [customerPage, copiedFrom, stageChangedAt, stages, ticks, tabText, locale, lifecycleText] = await Promise.all([
     project.customerName ? getOrganizationForUser(session.user.id, project.organizationId, "customer") : null,
     project.copiedFromId ? getProjectForUser(session.user.id, project.copiedFromId) : null,
     getStageChangedAt(session.user.id, project.id),
@@ -55,6 +55,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
     listChecklistTicks(session.user.id, project.id),
     getTranslations("projectTabs"),
     pageLocale(),
+    getTranslations("projectLifecycle"),
   ]);
   // The stage's day (task 101): its latest change, or when the project was made if it has no history yet.
   const stageSince = todayUtc(stageChangedAt ?? project.createdAt);
@@ -70,7 +71,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 dir="auto" className="text-2xl font-bold tracking-tight">{project.name}</h1>
-            {canceled && <Badge variant="outline">{projectLifecycleLabel(project.lifecycle)}</Badge>}
+            {canceled && <Badge variant="outline">{lifecycleText(projectLifecycleLabelKey(project.lifecycle))}</Badge>}
           </div>
           {project.description && <p dir="auto" className="text-muted-foreground">{project.description}</p>}
           {/* Every project has a customer (task 071); its name shows to whoever may see it. */}

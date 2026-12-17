@@ -6,11 +6,14 @@ import { Input } from "@repo/ui/input";
 import { useActionState } from "react";
 
 import type { FormState } from "@/features/forms/form-state";
+import { useErrorText } from "@/features/forms/use-error-text";
 
 import { createTaskAction } from "./actions";
 
 export function AddTaskForm({ projectId }: { projectId: string }) {
   const [state, formAction, pending] = useActionState<FormState, FormData>(createTaskAction, {});
+  // The action answers with a catalogue key (ADR-0011).
+  const error = useErrorText()(state.error);
 
   return (
     <form action={formAction} className="max-w-xl space-y-1">
@@ -22,13 +25,13 @@ export function AddTaskForm({ projectId }: { projectId: string }) {
           name="title"
           placeholder="e.g. Write homepage copy"
           defaultValue={state.values?.title ?? ""}
-          aria-invalid={state.error ? true : undefined}
-          aria-describedby={state.error ? "title-error" : undefined}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "title-error" : undefined}
           required
         />
         <Button type="submit" disabled={pending}>Add task</Button>
       </div>
-      <FieldError id="title-error" message={state.error} />
+      <FieldError id="title-error" message={error} />
     </form>
   );
 }

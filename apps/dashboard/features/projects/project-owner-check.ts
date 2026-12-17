@@ -67,7 +67,7 @@ export type CheckedProjectInput = ProjectInput & { organizationId: string; siteI
 
 /**
  * Checks a project's customer and site (task 055) and gives back the input with both set, or the form
- * error, in order: no customer, a customer the project may not have (`customerError`), no site, a site
+ * error (a catalogue key, like `customerError`), in order: no customer, a customer the project may not have (`customerError`), no site, a site
  * that isn't one of the customer's choices (a tampered form: another customer's, another workspace's,
  * another partner's, made up).
  */
@@ -80,16 +80,16 @@ export async function checkCustomerAndSite(
 ): Promise<{ ok: true; value: CheckedProjectInput } | { ok: false; state: FormState }> {
   const { organizationId, siteId } = input;
   if (!organizationId) {
-    return { ok: false, state: invalid("Choose a customer", formData, "customerId") };
+    return { ok: false, state: invalid("projectForm.errors.chooseCustomer", formData, "customerId") };
   }
   if (!(await customerAllowed(workspaceId, partnerId, organizationId))) {
     return { ok: false, state: invalid(customerError, formData, "customerId") };
   }
   if (!siteId) {
-    return { ok: false, state: invalid("Choose a site", formData, "siteId") };
+    return { ok: false, state: invalid("projectForm.errors.chooseSite", formData, "siteId") };
   }
   if (!(await siteAllowed(workspaceId, partnerId, organizationId, siteId))) {
-    return { ok: false, state: invalid("Choose a site of this customer", formData, "siteId") };
+    return { ok: false, state: invalid("projectForm.errors.siteNotCustomers", formData, "siteId") };
   }
   return { ok: true, value: { ...input, organizationId, siteId } };
 }

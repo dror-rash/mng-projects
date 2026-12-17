@@ -5,9 +5,11 @@ import { FieldError } from "@repo/ui/field-error";
 import { Input } from "@repo/ui/input";
 import { NativeSelect } from "@repo/ui/native-select";
 import { Textarea } from "@repo/ui/textarea";
+import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 
 import type { FormState } from "@/features/forms/form-state";
+import { useErrorText } from "@/features/forms/use-error-text";
 
 import { MAX_DUE_DATE, MIN_DUE_DATE } from "./due-dates";
 import { normalizeTaskPriority, parseTaskPriority, TASK_PRIORITIES } from "./task-priority";
@@ -42,14 +44,17 @@ export function EditTaskForm({
   members: MemberOption[];
 }) {
   const [state, formAction, pending] = useActionState<FormState, FormData>(updateTaskAction, {});
-  // Errors without a field are about the title, the only other required input.
-  const titleError = state.field === "title" ? state.error : undefined;
+  const priorityText = useTranslations("taskPriority");
+  // The action answers with a catalogue key (ADR-0011).
+  const errorText = useErrorText();
+  const error = errorText(state.error);
+  const titleError = state.field === "title" ? error : undefined;
   // Errors that belong to no field (e.g. "This task no longer exists") show above the form.
-  const formError = state.field ? undefined : state.error;
-  const customerError = state.field === "customerId" ? state.error : undefined;
-  const priorityError = state.field === "priority" ? state.error : undefined;
-  const dueDateError = state.field === "dueDate" ? state.error : undefined;
-  const assigneeError = state.field === "assigneeId" ? state.error : undefined;
+  const formError = state.field ? undefined : error;
+  const customerError = state.field === "customerId" ? error : undefined;
+  const priorityError = state.field === "priority" ? error : undefined;
+  const dueDateError = state.field === "dueDate" ? error : undefined;
+  const assigneeError = state.field === "assigneeId" ? error : undefined;
   // An assignee who isn't one of the choices (an auditor, rule 7) shows as "Unassigned". Until I choose
   // someone, the form doesn't post the field, so the server keeps them rather than clearing them.
   const assigneeHidden =
@@ -106,7 +111,7 @@ export function EditTaskForm({
           aria-describedby={priorityError ? "priority-error" : undefined}
         >
           {TASK_PRIORITIES.map((p) => (
-            <option key={p.priority} value={p.priority}>{p.label}</option>
+            <option key={p.priority} value={p.priority}>{priorityText(p.labelKey)}</option>
           ))}
         </NativeSelect>
         <FieldError id="priority-error" message={priorityError} />

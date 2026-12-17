@@ -5,6 +5,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { canChange, canSeeCustomers } from "@/features/access/scope";
+import { ClientMessages } from "@/features/language/client-messages";
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
 import { firstParam, withParams } from "@/features/navigation/search-params";
@@ -90,13 +91,15 @@ export default async function AllProjectsPage({ searchParams }: { searchParams: 
       ) : (
         <>
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <ProjectFilterForm
-              key={JSON.stringify(filters)}
-              filters={filters}
-              sortParams={sortParams(sort)}
-              customers={customers}
-              stages={stages.options}
-            />
+            <ClientMessages namespaces={["projectStatus"]}>
+              <ProjectFilterForm
+                key={JSON.stringify(filters)}
+                filters={filters}
+                sortParams={sortParams(sort)}
+                customers={customers}
+                stages={stages.options}
+              />
+            </ClientMessages>
             <nav aria-label="View" className="flex gap-2">
               <FilterChip selected={filters.view === "table"}>
                 <Link href={link({ view: "table" })}>Table</Link>

@@ -1,14 +1,15 @@
 import { Badge } from "@repo/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
 import { dueState, formatDueDate, todayUtc } from "@/features/tasks/due-dates";
 import { byDueThenPriority } from "@/features/tasks/my-tasks";
 import { listMyOpenTasks } from "@/features/tasks/queries";
-import { priorityLabel } from "@/features/tasks/task-priority";
-import { TASK_STATUSES } from "@/features/tasks/task-status";
+import { priorityLabelKey } from "@/features/tasks/task-priority";
+import { taskStatusLabelKey } from "@/features/tasks/task-status";
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export default async function MyTasksPage() {
   const { session, workspace } = await requireWorkspace("/my-tasks");
   const tasks = (await listMyOpenTasks(session.user.id)).sort(byDueThenPriority);
   const today = todayUtc();
-  const locale = await pageLocale();
+  const [locale, statusText, priorityText] = await Promise.all([pageLocale(), getTranslations("taskStatus"), getTranslations("taskPriority")]);
 
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} workspaceName={workspace.name} className="max-w-4xl space-y-6 p-6">
@@ -46,8 +47,8 @@ export default async function MyTasksPage() {
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                      <Badge variant="outline">{TASK_STATUSES.find((s) => s.status === t.status)?.label ?? "To do"}</Badge>
-                      <span>{priorityLabel(t.priority)} priority</span>
+                      <Badge variant="outline">{statusText(taskStatusLabelKey(t.status))}</Badge>
+                      <span>{priorityText("line", { priority: priorityText(priorityLabelKey(t.priority)) })}</span>
                       {t.dueDate && (
                         <span>
                           Due <time dateTime={t.dueDate}>{formatDueDate(t.dueDate, locale, "short", today)}</time>{" "}

@@ -3,6 +3,7 @@ import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
@@ -20,7 +21,7 @@ import { ProjectList } from "@/features/projects/project-list";
 import { listCustomerProjects } from "@/features/projects/queries";
 import { summarizeProjectStatusCounts } from "@/features/tasks/progress";
 import { countTasksByProjectAndStatus, listCustomerOpenTasks } from "@/features/tasks/queries";
-import { TASK_STATUSES } from "@/features/tasks/task-status";
+import { taskStatusLabelKey } from "@/features/tasks/task-status";
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
 export const dynamic = "force-dynamic";
@@ -56,6 +57,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
     listCustomerSites(session.user.id, customer.id),
     pageLocale(),
   ]);
+  const taskStatusText = await getTranslations("taskStatus");
 
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} {...await recordWorkspace(session.user.id, workspace, customer.workspaceId)} className="max-w-4xl space-y-6 p-6">
@@ -179,7 +181,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
                     <span className="flex items-center gap-2 text-xs text-muted-foreground">
                       <bdi>{t.projectName}</bdi>
                       <Badge variant="outline">
-                        {TASK_STATUSES.find((s) => s.status === t.status)?.label ?? "To do"}
+                        {taskStatusText(taskStatusLabelKey(t.status))}
                       </Badge>
                     </span>
                   </li>

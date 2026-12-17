@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { canChange, canSeeCustomers } from "@/features/access/scope";
 import { AppFrame } from "@/features/layout/app-frame";
 import { firstParam, withParams } from "@/features/navigation/search-params";
+import { ClientMessages } from "@/features/language/client-messages";
 import { listCustomerNames } from "@/features/organizations/customer-names";
 import { listPartners } from "@/features/partners/queries";
 import { initialCustomerAndSite, newProjectCancelHref } from "@/features/projects/initial-customer-site";
@@ -53,18 +54,20 @@ export default async function NewProjectPage({ searchParams }: { searchParams: S
           <CardTitle>New project</CardTitle>
         </CardHeader>
         <CardContent>
-          <ProjectForm
-            workspaceId={workspace.id}
-            customers={customers}
-            sites={sites}
-            defaultCustomerId={start.customerId}
-            defaultSiteId={start.siteId}
-            cancelHref={cancelHref}
-            owners={owners}
-            customerRequired={partnerId !== null}
-            canAddSite={workspace.role === "admin"}
-            stages={stages.options}
-          />
+          <ClientMessages namespaces={["projectForm"]}>
+            <ProjectForm
+              workspaceId={workspace.id}
+              customers={customers}
+              sites={sites}
+              defaultCustomerId={start.customerId}
+              defaultSiteId={start.siteId}
+              cancelHref={cancelHref}
+              owners={owners}
+              customerRequired={partnerId !== null}
+              canAddSite={workspace.role === "admin"}
+              stages={stages.options}
+            />
+          </ClientMessages>
         </CardContent>
       </Card>
     </AppFrame>

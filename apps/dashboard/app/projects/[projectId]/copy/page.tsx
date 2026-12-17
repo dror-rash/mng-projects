@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import { notFound } from "next/navigation";
 
 import { workspaceAccess } from "@/features/access/require-change";
+import { ClientMessages } from "@/features/language/client-messages";
 import { listCustomerNames } from "@/features/organizations/customer-names";
 import { listPartners } from "@/features/partners/queries";
 import { ProjectForm } from "@/features/projects/project-form";
@@ -48,16 +49,18 @@ export default async function CopyProjectPage({ params }: { params: Promise<{ pr
           </p>
           {/* Only the fields the form uses cross to the client (copied_from_id may name a project the viewer
               can't see). */}
-          <ProjectForm
-            copyOf={{ id: project.id, name: project.name, organizationId: project.organizationId, siteId: project.siteId }}
-            workspaceId={project.workspaceId}
-            customers={customers}
-            sites={sites}
-            owners={owners}
-            defaultOwner={projectOwnerValue(project.partnerId)}
-            customerRequired={partnerId !== null}
-            canAddSite={access.role === "admin"}
-          />
+          <ClientMessages namespaces={["projectForm"]}>
+            <ProjectForm
+              copyOf={{ id: project.id, name: project.name, organizationId: project.organizationId, siteId: project.siteId }}
+              workspaceId={project.workspaceId}
+              customers={customers}
+              sites={sites}
+              owners={owners}
+              defaultOwner={projectOwnerValue(project.partnerId)}
+              customerRequired={partnerId !== null}
+              canAddSite={access.role === "admin"}
+            />
+          </ClientMessages>
         </CardContent>
       </Card>
     </main>

@@ -2,7 +2,9 @@ import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
+import { ClientMessages } from "@/features/language/client-messages";
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
 import { recordWorkspace } from "@/features/layout/record-workspace";
@@ -14,8 +16,8 @@ import { deleteTaskFromPageAction } from "@/features/tasks/actions";
 import { EditTaskForm } from "@/features/tasks/edit-task-form";
 import { getProjectTask } from "@/features/tasks/queries";
 import { dueState, formatDueDate, todayUtc } from "@/features/tasks/due-dates";
-import { priorityLabel } from "@/features/tasks/task-priority";
-import { parseTaskStatus, TASK_STATUSES } from "@/features/tasks/task-status";
+import { priorityLabelKey } from "@/features/tasks/task-priority";
+import { taskStatusLabelKey } from "@/features/tasks/task-status";
 import { listAssigneeOptions } from "@/features/workspaces/members";
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
@@ -32,13 +34,14 @@ export default async function TaskPage({ params }: { params: Promise<{ projectId
 
   // A partner's project offers only the partner's customers (rule 7a) and assignees (rule 7). The task's
   // customer is a link only for those who can open customer pages; partners see its name only.
-  const [customers, members, customerPage, locale] = await Promise.all([
+  const [customers, members, customerPage, locale, statusText, priorityText] = await Promise.all([
     listCustomerNames(session.user.id, project.workspaceId, project.partnerId),
     listAssigneeOptions(session.user.id, project),
     task.organizationId && task.customerName ? getOrganizationForUser(session.user.id, task.organizationId, "customer") : null,
     pageLocale(),
+    getTranslations("taskStatus"),
+    getTranslations("taskPriority"),
   ]);
-  const status = TASK_STATUSES.find((s) => s.status === (parseTaskStatus(task.status) ?? "todo"))!;
   // Only the fields the edit form uses cross to the client. A customer that isn't one of the choices (a
   // partner can't see it, rule 7a) goes as hidden, never its id; the form then leaves it as it is.
   const customerHidden = task.organizationId !== null && !customers.some((c) => c.id === task.organizationId);
@@ -68,9 +71,9 @@ export default async function TaskPage({ params }: { params: Promise<{ projectId
         <h1 dir="auto" className="text-2xl font-bold tracking-tight">{task.title}</h1>
         <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
           <span className="inline-block rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">
-            {status.label}
+            {statusText(taskStatusLabelKey(task.status))}
           </span>
-          <span>{priorityLabel(task.priority)} priority</span>
+          <span>{priorityText("line", { priority: priorityText(priorityLabelKey(task.priority)) })}</span>
           <span>{task.assigneeName ? <>Assigned to <bdi>{task.assigneeName}</bdi></> : "Unassigned"}</span>
           {task.dueDate ? (
             <span>
@@ -113,13 +116,15 @@ export default async function TaskPage({ params }: { params: Promise<{ projectId
           <CardContent>
             {/* Keyed on the last save, so the form starts from the saved values after each save
                 (React resets a submitted form to its initial defaults otherwise). */}
-            <EditTaskForm
-              key={task.updatedAt.toISOString()}
-              projectId={project.id}
-              task={editableTask}
-              customers={customers}
-              members={members}
-            />
+            <ClientMessages namespaces={["taskForm", "taskPriority"]}>
+              <EditTaskForm
+                key={task.updatedAt.toISOString()}
+                projectId={project.id}
+                task={editableTask}
+                customers={customers}
+                members={members}
+              />
+            </ClientMessages>
           </CardContent>
         </Card>
       )}

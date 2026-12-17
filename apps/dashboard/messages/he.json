@@ -93,5 +93,67 @@
     "waitingForCustomer": "ממתין ללקוח",
     "empty": "אין כרגע מה לטפל.",
     "viewAll": "הצג הכול בלוח"
+  },
+  "taskStatus": {
+    "todo": "לביצוע",
+    "inProgress": "בתהליך",
+    "done": "הושלם"
+  },
+  "taskPriority": {
+    "high": "גבוהה",
+    "medium": "בינונית",
+    "low": "נמוכה",
+    "line": "עדיפות {priority}"
+  },
+  "projectStatus": {
+    "noTasks": "אין משימות",
+    "notStarted": "טרם התחיל",
+    "inProgress": "בתהליך",
+    "done": "הושלם",
+    "canceled": "בוטל"
+  },
+  "projectLifecycle": {
+    "active": "פעיל",
+    "canceled": "בוטל"
+  },
+  "projectForm": {
+    "errors": {
+      "nameRequired": "יש להזין שם לפרויקט",
+      "chooseStage": "יש לבחור שלב",
+      "chooseOwner": "יש לבחור בעלים",
+      "chooseCustomer": "יש לבחור לקוח",
+      "customerNotYours": "יש לבחור אחד מהלקוחות שלך",
+      "customerNotPartners": "יש לבחור לקוח שמשויך לשותף הזה",
+      "chooseSite": "יש לבחור אתר",
+      "siteNotCustomers": "יש לבחור אתר של הלקוח הזה"
+    }
+  },
+  "taskForm": {
+    "errors": {
+      "titleRequired": "יש להזין כותרת למשימה",
+      "choosePriority": "יש לבחור עדיפות",
+      "invalidDate": "יש להזין תאריך תקין",
+      "customerNotYours": "יש לבחור אחד מהלקוחות שלך",
+      "assigneeNotMember": "יש לבחור מישהו מסביבת העבודה הזו",
+      "taskGone": "המשימה הזו כבר לא קיימת"
+    }
+  },
+  "taskBoard": {
+    "noTasks": "אין משימות",
+    "moveTo": "העבר ל־{status}",
+    "deleteTask": "מחיקת משימה",
+    "drag": "גרירת {title}",
+    "due": "יעד: <time>{date}</time>",
+    "overdue": "באיחור",
+    "assignedTo": "באחריות <bdi>{name}</bdi>",
+    "forCustomer": "עבור <bdi>{name}</bdi>",
+    "pickedUp": "{title} נבחרה להעברה.",
+    "over": "{title} מעל {status}.",
+    "notOver": "{title} לא מעל אף עמודה.",
+    "moved": "{title} הועברה ל־{status}.",
+    "stays": "{title} נשארת ב־{status}.",
+    "cancelled": "בוטל. {title} נשארת ב־{status}.",
+    "instructions": "כדי להעביר את המשימה לעמודה אחרת, לחצו על רווח או Enter כדי להרים אותה, בחרו עמודה במקשי החיצים, ואז לחצו על רווח או Enter כדי להניח אותה, או על Escape כדי לבטל. כפתורי ״העבר ל־״ עושים את אותו הדבר.",
+    "moveFailed": "לא הצלחנו להעביר את {title}. היא חזרה ל־{status}."
   }
 }

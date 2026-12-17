@@ -88,7 +88,7 @@ describe("parseTaskInput", () => {
   });
 
   it("has every error in English and Hebrew", () => {
-    const keys = ["titleRequired", "choosePriority", "invalidDate"].map((key) => `taskForm.errors.${key}`);
+    const keys = (["titleRequired", "choosePriority", "invalidDate"] as const).map((key) => `taskForm.errors.${key}` as const);
     expect(keys.map((key) => createTranslator({ locale: "en", messages: en })(key))).toEqual([
       "Task title is required",
       "Choose a priority",

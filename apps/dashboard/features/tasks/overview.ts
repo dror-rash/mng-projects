@@ -1,7 +1,7 @@
 import { type WeeklyActivity, weekAgo } from "./activity";
 import { type CalendarDate, dueSoonUntil, todayUtc } from "./due-dates";
 import { type StatusCount, summarizeStatusCounts, type TaskSummary } from "./progress";
-import { groupTasksByStatus, parseTaskStatus, type TASK_STATUSES } from "./task-status";
+import { groupTasksByStatus, parseTaskStatus, type TASK_STATUSES, type TaskStatusLabelKey } from "./task-status";
 
 /** The dates the home counts are taken against, from one clock read so they can't straddle midnight. */
 export type OverviewWindow = { today: CalendarDate; dueSoonUntil: CalendarDate; since: Date };
@@ -22,8 +22,8 @@ export type Overview = {
   overdue: number;
   dueSoon: number;
   thisWeek: WeeklyActivity;
-  /** "Tasks by status" segments, each in its status's chart slot. */
-  byStatus: { label: string; value: number; slot: (typeof TASK_STATUSES)[number]["chartSlot"] }[];
+  /** "Tasks by status" segments, each in its status's chart slot, labelled by a `taskStatus` message key. */
+  byStatus: { labelKey: TaskStatusLabelKey; value: number; slot: (typeof TASK_STATUSES)[number]["chartSlot"] }[];
 };
 
 const sum = (rows: OverviewCount[], pick: (row: OverviewCount) => number) => rows.reduce((n, row) => n + pick(row), 0);
@@ -37,7 +37,7 @@ export function summarizeOverview(rows: OverviewCount[]): Overview {
     dueSoon: sum(open, (row) => row.dueSoon),
     thisWeek: { created: sum(rows, (row) => row.created), completed: sum(rows, (row) => row.completed) },
     byStatus: groupTasksByStatus(rows).map((column) => ({
-      label: column.label,
+      labelKey: column.labelKey,
       value: sum(column.tasks, (row) => row.count),
       slot: column.chartSlot,
     })),

@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import { notFound } from "next/navigation";
 
 import { workspaceAccess } from "@/features/access/require-change";
+import { ClientMessages } from "@/features/language/client-messages";
 import { listCustomerNames } from "@/features/organizations/customer-names";
 import { ProjectForm } from "@/features/projects/project-form";
 import { getProjectForUser } from "@/features/projects/queries";
@@ -36,19 +37,21 @@ export default async function EditProjectPage({ params }: { params: Promise<{ pr
           {/* The owner never changes (rule 4a); a partner's project keeps one of the partner's customers. Only
               the fields the form uses cross to the client: the row also holds ids the viewer mustn't get
               (copied_from_id may name another partner's project). */}
-          <ProjectForm
-            project={{
-              id: project.id,
-              name: project.name,
-              description: project.description,
-              organizationId: project.organizationId,
-              siteId: project.siteId,
-            }}
-            customers={customers}
-            sites={sites}
-            customerRequired={access?.role === "partner"}
-            canAddSite={access?.role === "admin"}
-          />
+          <ClientMessages namespaces={["projectForm"]}>
+            <ProjectForm
+              project={{
+                id: project.id,
+                name: project.name,
+                description: project.description,
+                organizationId: project.organizationId,
+                siteId: project.siteId,
+              }}
+              customers={customers}
+              sites={sites}
+              customerRequired={access?.role === "partner"}
+              canAddSite={access?.role === "admin"}
+            />
+          </ClientMessages>
         </CardContent>
       </Card>
     </main>
