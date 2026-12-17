@@ -2,8 +2,9 @@ import { Badge } from "@repo/ui/badge";
 import { Card } from "@repo/ui/card";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@repo/ui/table";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
-import { organizationStatusLabel } from "./organization-kinds";
+import { organizationStatusLabelKey } from "./organization-kinds";
 
 type CustomerRow = {
   id: string;
@@ -16,12 +17,14 @@ type CustomerRow = {
   primaryContactName: string | null;
 };
 
-const COLUMNS = ["Customer", "Status", "Sub-companies", "Sites", "Projects", "Primary contact"];
+// Keys in the `customers.table` messages (ADR-0011).
+const COLUMNS = ["customer", "status", "subCompanies", "sites", "projects", "primaryContact"] as const;
 
 /**
  * The Customers table (task 072): top-level customers, each named by its link with its tags under it,
  * with its status, how many sub-companies, sites and projects it has (with its sub-companies'), and its
- * primary contact. Says so when there are none, or none match the filters (`filtered`).
+ * primary contact. Says so when there are none, or none match the filters (`filtered`). Its text comes from the
+ * `customers` and `organizationStatus` messages (a Server Component here; `MessagesProvider` in tests).
  */
 export function CustomersTable({
   customers,
@@ -33,18 +36,20 @@ export function CustomersTable({
   /** Admins add customers: the empty table says how. */
   canAdd: boolean;
 }) {
+  const t = useTranslations("customers");
+  const statusText = useTranslations("organizationStatus");
   if (customers.length === 0) {
     return (
       <Card className="border-dashed p-8 text-center text-muted-foreground">
         {filtered ? (
           <>
-            No customers match these filters.{" "}
-            <Link href="/customers" className="underline">Clear filters</Link>
+            {t("noMatch")}{" "}
+            <Link href="/customers" className="underline">{t("clearFilters")}</Link>
           </>
         ) : canAdd ? (
-          "No customers yet. Add your first one with “New customer”."
+          t("emptyCanAdd")
         ) : (
-          "No customers yet."
+          t("empty")
         )}
       </Card>
     );
@@ -52,11 +57,11 @@ export function CustomersTable({
 
   return (
     <Table>
-      <TableCaption className="sr-only">Customers</TableCaption>
+      <TableCaption className="sr-only">{t("table.caption")}</TableCaption>
       <TableHeader>
         <TableRow>
           {COLUMNS.map((column) => (
-            <TableHead key={column}>{column}</TableHead>
+            <TableHead key={column}>{t(`table.${column}`)}</TableHead>
           ))}
         </TableRow>
       </TableHeader>
@@ -69,19 +74,19 @@ export function CustomersTable({
               </Link>
               {c.tags.length > 0 && (
                 <div className="mt-1 flex flex-wrap gap-1">
-                  {c.tags.map((t) => (
-                    <Badge key={t} variant="outline">{t}</Badge>
+                  {c.tags.map((tag) => (
+                    <Badge key={tag} variant="outline" dir="auto">{tag}</Badge>
                   ))}
                 </div>
               )}
             </TableHead>
             <TableCell>
-              <Badge>{organizationStatusLabel(c.status)}</Badge>
+              <Badge>{statusText(organizationStatusLabelKey(c.status))}</Badge>
             </TableCell>
             <TableCell className="tabular-nums">{c.subCompanyCount}</TableCell>
             <TableCell className="tabular-nums">{c.siteCount}</TableCell>
             <TableCell className="tabular-nums">{c.projectCount}</TableCell>
-            <TableCell>{c.primaryContactName ?? <span className="text-muted-foreground">—</span>}</TableCell>
+            <TableCell>{c.primaryContactName ? <bdi>{c.primaryContactName}</bdi> : <span className="text-muted-foreground">—</span>}</TableCell>
           </TableRow>
         ))}
       </TableBody>

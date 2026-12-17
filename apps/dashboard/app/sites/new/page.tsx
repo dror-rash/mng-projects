@@ -1,6 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
+import { ClientMessages } from "@/features/language/client-messages";
 import { AppFrame } from "@/features/layout/app-frame";
 import { recordWorkspace } from "@/features/layout/record-workspace";
 import { firstParam } from "@/features/navigation/search-params";
@@ -20,15 +22,23 @@ export default async function NewSitePage({ searchParams }: { searchParams: Sear
   if (!customer?.canChange) {
     notFound();
   }
+  const t = await getTranslations("siteForm");
+  const bdi = (chunks: React.ReactNode) => <bdi>{chunks}</bdi>;
 
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} {...await recordWorkspace(session.user.id, workspace, customer.workspaceId)} className="max-w-3xl p-6">
       <Card>
         <CardHeader>
-          <CardTitle>New site for {customer.parentName ? <><bdi>{customer.parentName}</bdi> › <bdi>{customer.name}</bdi></> : <bdi>{customer.name}</bdi>}</CardTitle>
+          <CardTitle>
+            {customer.parentName
+              ? t.rich("newHeadingSub", { parent: customer.parentName, name: customer.name, bdi })
+              : t.rich("newHeading", { name: customer.name, bdi })}
+          </CardTitle>
         </CardHeader>
         <CardContent>
-          <SiteForm customerId={customer.id} />
+          <ClientMessages namespaces={["siteForm"]}>
+            <SiteForm customerId={customer.id} />
+          </ClientMessages>
         </CardContent>
       </Card>
     </AppFrame>

@@ -20,7 +20,7 @@ export async function createPartnerAction(_prev: FormState, formData: FormData):
     await requireAdmin(session.user.id, workspace.id);
     const name = parsePartnerName(formData.get("name"));
     if (!name.ok) {
-      return invalid(name.error, formData, name.field);
+      return invalid(name.error, formData, name.field, name.values);
     }
     const id = crypto.randomUUID();
     await getDb().insert(schema.partner).values({ id, workspaceId: workspace.id, name: name.name });
@@ -55,7 +55,7 @@ function revalidatePartner(partnerId: string) {
   revalidatePath(`/partners/${partnerId}`);
 }
 
-const CHOOSE_A_CUSTOMER = "Choose a customer";
+const CHOOSE_A_CUSTOMER = "partnerPage.errors.chooseCustomer";
 
 /** Assigns one of the workspace's customers to the partner (admins only, design rule 3). */
 export async function assignCustomerAction(_prev: FormState, formData: FormData): Promise<FormState> {

@@ -17,14 +17,14 @@ describe("parseContactInput", () => {
   });
 
   it("requires a name", () => {
-    expect(parseContactInput(form({ name: "  " }))).toEqual({ ok: false, field: "name", error: "Contact name is required" });
+    expect(parseContactInput(form({ name: "  " }))).toEqual({ ok: false, field: "name", error: "contactForm.errors.nameRequired" });
   });
 
   it("rejects an invalid email", () => {
     expect(parseContactInput(form({ name: "Dana", email: "dana@" }))).toEqual({
       ok: false,
       field: "email",
-      error: "Enter a valid email address",
+      error: "contactForm.errors.invalidEmail",
     });
   });
 });

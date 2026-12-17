@@ -50,6 +50,7 @@ const meta = {
     theme: "light",
     locale: "en",
     labels: { menu: "Menu", language: "Language", openMenu: "Open menu", closeMenu: "Close menu" },
+    switcherLabels: { label: "Acme Solar: switch workspace", otherWorkspace: "in another workspace", role: "Admin" },
   },
   decorators: [onPage()],
 } satisfies Meta<typeof SidebarMenu>;
@@ -60,10 +61,22 @@ type Story = StoryObj<typeof meta>;
 export const Admin: Story = {};
 
 /** Partners and workers don't see Customers (`navFor`). */
-export const Partner: Story = { args: { role: "partner", items: items("partner") } };
+export const Partner: Story = {
+  args: {
+    role: "partner",
+    items: items("partner"),
+    switcherLabels: { label: "Acme Solar: switch workspace", otherWorkspace: "in another workspace", role: "Partner" },
+  },
+};
 
 /** A record from another workspace: the switcher names it and says so. */
-export const InAnotherWorkspace: Story = { args: { workspaceName: "Northwind Energy", otherWorkspace: true } };
+export const InAnotherWorkspace: Story = {
+  args: {
+    workspaceName: "Northwind Energy",
+    otherWorkspace: true,
+    switcherLabels: { label: "Northwind Energy: switch workspace", otherWorkspace: "in another workspace", role: "Admin" },
+  },
+};
 
 /** No name: the avatar takes the email's first letter. */
 export const WithoutName: Story = { args: { name: null } };
@@ -73,4 +86,9 @@ export const Dark: Story = { args: { theme: "dark" }, parameters: page({ dark: t
 export const RightToLeft: Story = {
   args: { locale: "he", items: items("admin").map((item) => ({ ...item, label: { overview: "סקירה", allProjects: "כל הפרויקטים", customers: "לקוחות" }[item.labelKey] })) },
   globals: { direction: "rtl", language: "he" },
+};
+
+/** The switcher's text in Hebrew (task 099); switch the toolbar to right-to-left to see it in place. */
+export const SwitcherInHebrew: Story = {
+  args: { switcherLabels: { label: "Acme Solar: החלפת סביבת עבודה", otherWorkspace: "בסביבת עבודה אחרת", role: "מנהל" } },
 };

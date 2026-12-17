@@ -1,29 +1,31 @@
 import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 type SiteRow = { id: string; name: string; address: string | null };
 
 /**
  * A customer's own sites (task 054); a sub-company's sites are on its own page (task 072). Admins get
- * "New site" (`canAdd`).
+ * "New site" (`canAdd`). Its text comes from the `sites` messages.
  */
 export function SitesSection({ customerId, sites, canAdd }: { customerId: string; sites: SiteRow[]; canAdd: boolean }) {
+  const t = useTranslations("sites");
   return (
     <section aria-labelledby="sites-heading">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0">
-          <CardTitle id="sites-heading" className="text-base">Sites</CardTitle>
+          <CardTitle id="sites-heading" className="text-base">{t("heading")}</CardTitle>
           {canAdd && (
             <Button asChild variant="outline" size="sm">
-              <Link href={`/sites/new?customer=${customerId}`}>New site</Link>
+              <Link href={`/sites/new?customer=${customerId}`}>{t("new")}</Link>
             </Button>
           )}
         </CardHeader>
         <CardContent>
           {sites.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              {canAdd ? <>No sites yet. Use &ldquo;New site&rdquo; for each place where work happens.</> : "No sites yet."}
+              {canAdd ? t("emptyCanAdd") : t("empty")}
             </p>
           ) : (
             <ul className="divide-y">

@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { MessagesProvider } from "@/features/language/messages-provider";
+
 import { CrewSection } from "./crew-section";
 
 const crew = [
@@ -11,6 +13,8 @@ const meta = {
   title: "Dashboard/CrewSection",
   component: CrewSection,
   parameters: { layout: "padded" },
+  // Its text in the toolbar's language.
+  decorators: [(Story, { globals }) => <MessagesProvider locale={globals.language}><Story /></MessagesProvider>],
   args: { projectId: "p1", crew },
 } satisfies Meta<typeof CrewSection>;
 

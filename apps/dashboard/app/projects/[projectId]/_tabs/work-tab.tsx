@@ -7,6 +7,7 @@ import { removeCrewMemberAction } from "@/features/crews/actions";
 import { AddToCrewForm } from "@/features/crews/add-to-crew-form";
 import { CrewSection } from "@/features/crews/crew-section";
 import { listCrew, listCrewChoices } from "@/features/crews/queries";
+import { ClientMessages } from "@/features/language/client-messages";
 import { pageLocale } from "@/features/language/page-locale";
 import { listProjectReadings } from "@/features/readings/queries";
 import { ReadingsSection } from "@/features/readings/readings-section";
@@ -47,7 +48,13 @@ export async function WorkTab({ userId, project }: { userId: string; project: Pa
         projectId={project.id}
         crew={crew}
         removeAction={manageCrew ? removeCrewMemberAction : undefined}
-        addForm={manageCrew ? <AddToCrewForm projectId={project.id} workers={crewChoices} /> : undefined}
+        addForm={
+          manageCrew ? (
+            <ClientMessages namespaces={["crew"]}>
+              <AddToCrewForm projectId={project.id} workers={crewChoices} />
+            </ClientMessages>
+          ) : undefined
+        }
       />
     </>
   );

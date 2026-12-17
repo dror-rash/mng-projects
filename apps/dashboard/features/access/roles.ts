@@ -1,15 +1,19 @@
 /**
  * Roles per workspace membership (ADR-0006). A `partner` membership also names a partner company. A
  * `worker` is an internal technician who sees only the projects whose crew they're on (task 056, ADR-0008).
+ * `labelKey` is a key in the `role` messages (ADR-0011, task 099): labels are for display only, the stored
+ * roles and their parsing don't depend on them.
  */
 export const WORKSPACE_ROLES = [
-  { role: "admin", label: "Admin" },
-  { role: "auditor", label: "Auditor" },
-  { role: "worker", label: "Worker" },
-  { role: "partner", label: "Partner" },
+  { role: "admin", labelKey: "admin" },
+  { role: "auditor", labelKey: "auditor" },
+  { role: "worker", labelKey: "worker" },
+  { role: "partner", labelKey: "partner" },
 ] as const;
 
 export type WorkspaceRole = (typeof WORKSPACE_ROLES)[number]["role"];
+
+export type WorkspaceRoleLabelKey = (typeof WORKSPACE_ROLES)[number]["labelKey"];
 
 export function parseWorkspaceRole(value: unknown): WorkspaceRole | null {
   return WORKSPACE_ROLES.find((r) => r.role === value)?.role ?? null;
@@ -47,9 +51,15 @@ export function parseRoleChoice(value: unknown): RoleChoice | null {
   return role ? { role, partnerId: null } : null;
 }
 
-/** A role as people read it: "Partner: Northwind" for a partner's user (just "Partner" without the name). */
-export function roleChoiceLabel(role: string, partnerName: string | null): string {
-  return role === "partner" && partnerName ? `Partner: ${partnerName}` : workspaceRoleLabel(role);
+/**
+ * A role as people read it, as a key in the `role` messages and its values: "Partner: Northwind"
+ * (`partnerOf`) for a partner's user, just "Partner" without the name. Translate with `t(key, values)`.
+ */
+export function roleChoiceMessage(
+  role: string,
+  partnerName: string | null,
+): { key: WorkspaceRoleLabelKey } | { key: "partnerOf"; values: { name: string } } {
+  return role === "partner" && partnerName ? { key: "partnerOf", values: { name: partnerName } } : { key: workspaceRoleLabelKey(role) };
 }
 
 /** A stored role, with anything unknown read as the least privileged one (auditor: sees, never changes). */
@@ -57,8 +67,9 @@ export function normalizeWorkspaceRole(value: unknown): WorkspaceRole {
   return parseWorkspaceRole(value) ?? "auditor";
 }
 
-export function workspaceRoleLabel(value: string): string {
-  return WORKSPACE_ROLES.find((r) => r.role === value)?.label ?? value;
+/** The message key of a stored role; an unknown one reads as auditor, like `normalizeWorkspaceRole`. */
+export function workspaceRoleLabelKey(value: string): WorkspaceRoleLabelKey {
+  return WORKSPACE_ROLES.find((r) => r.role === normalizeWorkspaceRole(value))!.labelKey;
 }
 
 /**
