@@ -49,7 +49,7 @@ describe("restore events", () => {
 
   it("logs nothing for an item whose parent is still deleted, or one that can't be found", async () => {
     db.row = { projectDeletedAt: new Date() };
-    expect(await restore("task", "task-1")).toMatchObject({ error: expect.any(String) });
+    expect(await restore("task", "task-1")).toMatchObject({ error: "deleted.errors.restoreProjectFirst" });
     db.row = undefined;
     await expect(restore("task", "made-up")).rejects.toThrow("Not found");
     await expect(restore("everything", "task-1")).rejects.toThrow("Not found");

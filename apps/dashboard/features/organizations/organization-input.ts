@@ -19,7 +19,10 @@ export type OrganizationInput = {
   parentId?: string | null;
 };
 
-type Result = { ok: true; value: OrganizationInput } | { ok: false; field: string; error: string };
+/** `error` is a key in the catalogue (ADR-0011), filled in with `values`: the form translates it. */
+type Result =
+  | { ok: true; value: OrganizationInput }
+  | { ok: false; field: string; error: string; values?: Record<string, number> };
 
 // No query/fragment/list characters: the address ends up in a mailto: link.
 const EMAIL = /^[^\s@?&#,<>"]+@[^\s@?&#,<>"]+\.[^\s@?&#,<>"]+$/;
@@ -66,36 +69,36 @@ function normalizeWebsite(raw: string): string | null {
 export function parseOrganizationInput(formData: FormData): Result {
   const text = (field: string) => cleanText(formData.get(field));
   const optional = (field: string) => text(field) || null;
-  const tooLong = (field: string, label: string, max: number): Result | null =>
-    text(field).length > max ? { ok: false, field, error: `Keep the ${label} under ${max} characters` } : null;
+  const tooLong = (field: string, max: number): Result | null =>
+    text(field).length > max ? { ok: false, field, error: `customerForm.errors.${field}TooLong`, values: { max } } : null;
 
   const name = text("name");
-  if (!name) return { ok: false, field: "name", error: "Customer name is required" };
+  if (!name) return { ok: false, field: "name", error: "customerForm.errors.nameRequired" };
 
   const lengthError =
-    tooLong("name", "name", MAX.name) ??
-    tooLong("email", "email", MAX.short) ??
-    tooLong("phone", "phone", MAX.short) ??
-    tooLong("website", "website", MAX.website) ??
-    tooLong("companyId", "company / tax ID", MAX.short) ??
-    tooLong("address", "address", MAX.address) ??
-    tooLong("about", "general information", MAX.about);
+    tooLong("name", MAX.name) ??
+    tooLong("email", MAX.short) ??
+    tooLong("phone", MAX.short) ??
+    tooLong("website", MAX.website) ??
+    tooLong("companyId", MAX.short) ??
+    tooLong("address", MAX.address) ??
+    tooLong("about", MAX.about);
   if (lengthError) return lengthError;
 
   const status = parseOrganizationStatus(text("status"));
-  if (!status) return { ok: false, field: "status", error: "Choose a status" };
+  if (!status) return { ok: false, field: "status", error: "customerForm.errors.chooseStatus" };
 
   const email = optional("email");
-  if (email && !isValidEmail(email)) return { ok: false, field: "email", error: "Enter a valid email address" };
+  if (email && !isValidEmail(email)) return { ok: false, field: "email", error: "customerForm.errors.invalidEmail" };
 
   const rawWebsite = optional("website");
   const website = rawWebsite ? normalizeWebsite(rawWebsite) : null;
-  if (rawWebsite && !website) return { ok: false, field: "website", error: "Enter a valid website address" };
+  if (rawWebsite && !website) return { ok: false, field: "website", error: "customerForm.errors.invalidWebsite" };
 
   const tags = normalizeTags(text("tags"));
-  if (tags.length > MAX.tags) return { ok: false, field: "tags", error: `Use at most ${MAX.tags} tags` };
+  if (tags.length > MAX.tags) return { ok: false, field: "tags", error: "customerForm.errors.tooManyTags", values: { max: MAX.tags } };
   if (tags.some((t) => t.length > MAX.tag)) {
-    return { ok: false, field: "tags", error: `Keep each tag under ${MAX.tag} characters` };
+    return { ok: false, field: "tags", error: "customerForm.errors.tagTooLong", values: { max: MAX.tag } };
   }
 
   return {

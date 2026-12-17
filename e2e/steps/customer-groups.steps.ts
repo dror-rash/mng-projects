@@ -49,10 +49,9 @@ Then("the customers listed are {string}", async ({ page }, expected: string) => 
 });
 
 When("I open the edit page of the customer {string}", async ({ page }, name: string) => {
-  await page.goto(`/dashboard/customers/${await myRecordId(page, "organization", name)}`);
-  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
-  await page.getByRole("link", { name: "Edit customer" }).click();
-  await expect(page.getByLabel("Part of", { exact: true })).toBeVisible();
+  // By URL, not the "Edit customer" link, so it works in any language (task 099).
+  await page.goto(`/dashboard/customers/${await myRecordId(page, "organization", name)}/edit`);
+  await expect(page.locator('form [name="email"]')).toBeVisible();
 });
 
 When("I restore {string} from the Deleted page", async ({ page }, name: string) => {

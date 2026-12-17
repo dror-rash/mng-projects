@@ -1,11 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { MessagesProvider } from "@/features/language/messages-provider";
+
 import { CustomersTable } from "./customers-table";
 
 const meta = {
   title: "Dashboard/CustomersTable",
   component: CustomersTable,
   parameters: { layout: "padded" },
+  // The table's text in the toolbar's language.
+  decorators: [(Story, { globals }) => <MessagesProvider locale={globals.language}><Story /></MessagesProvider>],
   args: {
     filtered: false,
     canAdd: true,

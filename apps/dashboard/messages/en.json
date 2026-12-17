@@ -498,5 +498,419 @@
     "required": "Required",
     "save": "Save reading",
     "cancel": "Cancel"
+  },
+  "organizationStatus": {
+    "lead": "Lead",
+    "active": "Active",
+    "past": "Past"
+  },
+  "organizationKind": {
+    "customer": "Customer",
+    "customers": "Customers"
+  },
+  "role": {
+    "admin": "Admin",
+    "auditor": "Auditor",
+    "worker": "Worker",
+    "partner": "Partner",
+    "partnerOf": "Partner: {name}"
+  },
+  "customers": {
+    "heading": "Customers",
+    "newCustomer": "New customer",
+    "statusFilter": "Filter by status",
+    "allStatuses": "All statuses",
+    "tagFilter": "Filter by tag",
+    "tags": "Tags:",
+    "anyTag": "Any tag",
+    "table": {
+      "caption": "Customers",
+      "customer": "Customer",
+      "status": "Status",
+      "subCompanies": "Sub-companies",
+      "sites": "Sites",
+      "projects": "Projects",
+      "primaryContact": "Primary contact"
+    },
+    "noMatch": "No customers match these filters.",
+    "clearFilters": "Clear filters",
+    "emptyCanAdd": "No customers yet. Add your first one with “New customer”.",
+    "empty": "No customers yet."
+  },
+  "customerForm": {
+    "newHeading": "New customer",
+    "newSubHeading": "New sub-company",
+    "editHeading": "Edit customer",
+    "name": "Name",
+    "status": "Status",
+    "email": "Email",
+    "phone": "Phone",
+    "website": "Website",
+    "companyId": "Company / tax ID",
+    "address": "Address",
+    "tags": "Tags",
+    "tagsPlaceholder": "e.g. retail, enterprise",
+    "tagsHint": "Separate tags with commas.",
+    "about": "General information",
+    "save": "Save customer",
+    "cancel": "Cancel",
+    "partOf": "Part of",
+    "partOfNone": "None",
+    "partOfHint": "Choose a company if this is one of its sub-companies or brands.",
+    "partOfLocked": "<bdi>{name}</bdi> has sub-companies, so it can't be part of another company.",
+    "errors": {
+      "nameRequired": "Customer name is required",
+      "nameTooLong": "Keep the name under {max} characters",
+      "emailTooLong": "Keep the email under {max} characters",
+      "phoneTooLong": "Keep the phone under {max} characters",
+      "websiteTooLong": "Keep the website under {max} characters",
+      "companyIdTooLong": "Keep the company / tax ID under {max} characters",
+      "addressTooLong": "Keep the address under {max} characters",
+      "aboutTooLong": "Keep the general information under {max} characters",
+      "chooseStatus": "Choose a status",
+      "invalidEmail": "Enter a valid email address",
+      "invalidWebsite": "Enter a valid website address",
+      "tooManyTags": "Use at most {max} tags",
+      "tagTooLong": "Keep each tag under {max} characters",
+      "notAParentChoice": "Choose a company from the list",
+      "hasSubCompanies": "{name} has sub-companies, so it can't be part of another company.",
+      "parentProjectsAtSites": "Projects of {parent} are at its sites: {projects}"
+    }
+  },
+  "customerPage": {
+    "breadcrumb": "Breadcrumb",
+    "customers": "Customers",
+    "partOf": "Part of <link>{name}</link>",
+    "edit": "Edit customer",
+    "delete": "Delete customer",
+    "details": "Details",
+    "email": "Email",
+    "phone": "Phone",
+    "website": "Website",
+    "companyId": "Company / tax ID",
+    "address": "Address",
+    "about": "General information",
+    "nothingYetCanEdit": "Nothing yet. Use “Edit customer” to add it.",
+    "nothingYet": "Nothing yet.",
+    "projects": "Projects",
+    "newProject": "New project",
+    "noProjectsCanStart": "No projects for this customer yet. Use “New project” to start one.",
+    "noProjects": "No projects for this customer yet.",
+    "openTasks": "Open tasks",
+    "noOpenTasks": "No open tasks for this customer.",
+    "notFound": {
+      "heading": "Customer not found",
+      "body": "It may have been deleted, or you don't have access to it.",
+      "back": "All customers"
+    }
+  },
+  "customerDelete": {
+    "title": "Delete “<bdi>{name}</bdi>”?",
+    "subCompaniesFirst": "Delete its sub-companies first: <bdi>{names}</bdi>",
+    "inUse": "Projects for this customer or at its sites: <bdi>{projects}</bdi>. Move or delete them first.",
+    "explain": "This deletes the customer with its contacts and notes. An admin can restore it from Deleted.",
+    "back": "Back to <bdi>{name}</bdi>",
+    "confirm": "Yes, delete customer",
+    "cancel": "Cancel"
+  },
+  "subCompanies": {
+    "heading": "Sub-companies",
+    "new": "New sub-company",
+    "emptyCanAdd": "No sub-companies. Use “New sub-company” for a brand or company it owns.",
+    "empty": "No sub-companies.",
+    "siteCount": "{count, plural, =0 {No sites} one {# site} other {# sites}}"
+  },
+  "contacts": {
+    "heading": "Contacts",
+    "empty": "No contact people yet.",
+    "primary": "Primary",
+    "makePrimary": "Make <hidden>{name}</hidden> primary",
+    "edit": "Edit <hidden>{name}</hidden>",
+    "remove": "Remove <hidden>{name}</hidden>",
+    "addHeading": "Add a contact person",
+    "errors": {
+      "contactGone": "This contact no longer exists"
+    }
+  },
+  "contactForm": {
+    "editHeading": "Edit contact at <bdi>{name}</bdi>",
+    "name": "Contact name",
+    "role": "Role",
+    "rolePlaceholder": "e.g. Head of Marketing",
+    "phone": "Contact phone",
+    "email": "Contact email",
+    "add": "Add contact",
+    "save": "Save contact",
+    "cancel": "Cancel",
+    "notFound": {
+      "heading": "Contact not found",
+      "body": "It may have been removed, or you don't have access to it.",
+      "back": "All customers"
+    },
+    "errors": {
+      "nameRequired": "Contact name is required",
+      "invalidEmail": "Enter a valid email address",
+      "contactGone": "This contact no longer exists"
+    }
+  },
+  "notes": {
+    "heading": "Notes",
+    "empty": "No notes yet.",
+    "at": "{time} UTC",
+    "by": "· by <bdi>{name}</bdi>",
+    "delete": "Delete note <hidden>from {time}</hidden>"
+  },
+  "noteForm": {
+    "label": "Note",
+    "placeholder": "e.g. Kick-off call went well; they want a quote for phase 2.",
+    "add": "Add note",
+    "errors": {
+      "bodyRequired": "Write something before adding the note"
+    }
+  },
+  "sites": {
+    "heading": "Sites",
+    "new": "New site",
+    "emptyCanAdd": "No sites yet. Use “New site” for each place where work happens.",
+    "empty": "No sites yet."
+  },
+  "sitePage": {
+    "breadcrumb": "Breadcrumb",
+    "customers": "Customers",
+    "siteOf": "Site of <customer>{name}</customer>",
+    "edit": "Edit site",
+    "delete": "Delete site",
+    "where": "Where",
+    "openInMaps": "Open in maps",
+    "address": "Address",
+    "coordinates": "Coordinates",
+    "accessNotes": "Access notes",
+    "nothingYetCanEdit": "Nothing yet. Use “Edit site” to add gate codes, hours or safety notes.",
+    "nothingYet": "Nothing yet.",
+    "projects": "Projects",
+    "newProject": "New project",
+    "noProjects": "No projects at this site yet.",
+    "notFound": {
+      "heading": "Site not found",
+      "body": "It may have been deleted, or you don't have access to it.",
+      "back": "All customers"
+    }
+  },
+  "siteContacts": {
+    "heading": "On-site contacts",
+    "empty": "No one to meet on site yet.",
+    "edit": "Edit <hidden>{name}</hidden>",
+    "remove": "Remove <hidden>{name}</hidden>",
+    "addHeading": "Add someone to meet on site"
+  },
+  "projectSite": {
+    "heading": "Site",
+    "openInMaps": "Open in maps",
+    "accessNotes": "Access notes",
+    "onSiteContacts": "On-site contacts",
+    "noContacts": "No one to meet on site yet."
+  },
+  "siteForm": {
+    "newHeading": "New site for <bdi>{name}</bdi>",
+    "newHeadingSub": "New site for <bdi>{parent}</bdi> › <bdi>{name}</bdi>",
+    "editHeading": "Edit site",
+    "name": "Site name",
+    "namePlaceholder": "e.g. Haifa warehouse",
+    "address": "Address",
+    "accessNotes": "Access notes",
+    "accessNotesPlaceholder": "Gate codes, opening hours, who to report to, safety notes",
+    "location": "Location (optional)",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "save": "Save site",
+    "cancel": "Cancel",
+    "errors": {
+      "nameRequired": "Site name is required",
+      "nameTooLong": "Keep the name under {max} characters",
+      "addressTooLong": "Keep the address under {max} characters",
+      "accessNotesTooLong": "Keep the access notes under {max} characters",
+      "bothCoordinates": "Enter both latitude and longitude, or neither",
+      "invalidLatitude": "Enter a latitude between -90 and 90",
+      "invalidLongitude": "Enter a longitude between -180 and 180"
+    }
+  },
+  "siteDelete": {
+    "title": "Delete “<bdi>{name}</bdi>”?",
+    "inUse": "Projects at this site: <bdi>{projects}</bdi>. Move them to another site first.",
+    "explain": "This deletes the site with its on-site contacts. An admin can restore it from Deleted.",
+    "back": "Back to the site",
+    "confirm": "Yes, delete site",
+    "cancel": "Cancel"
+  },
+  "partners": {
+    "heading": "Partners",
+    "new": "New partner",
+    "empty": "No partners yet. Partner companies work on their own projects for the customers you assign them.",
+    "table": {
+      "caption": "Partners",
+      "partner": "Partner",
+      "users": "Users",
+      "customers": "Customers"
+    },
+    "userCount": "{count, plural, one {# user} other {# users}}",
+    "customerCount": "{count, plural, one {# customer} other {# customers}}"
+  },
+  "partnerPage": {
+    "breadcrumb": "Breadcrumb",
+    "partners": "Partners",
+    "customers": "Customers",
+    "noCustomers": "No customers assigned yet.",
+    "noMoreCustomers": "No more customers to assign.",
+    "customer": "Customer",
+    "chooseCustomer": "Choose a customer",
+    "assign": "Assign customer",
+    "unassign": "Unassign <hidden>{name}</hidden>",
+    "users": "Users",
+    "noUsers": "No users yet.",
+    "inviteUsers": "Invite people as users of <bdi>{name}</bdi> from the <link>members page</link>.",
+    "deleteHeading": "Delete partner",
+    "deleteExplain": "Its users lose access to this workspace and its invite links stop working. Its projects are kept for admins and auditors. You can restore it from Deleted.",
+    "delete": "Delete partner",
+    "errors": {
+      "chooseCustomer": "Choose a customer"
+    }
+  },
+  "partnerForm": {
+    "newHeading": "New partner",
+    "name": "Name",
+    "create": "Create partner",
+    "cancel": "Cancel",
+    "errors": {
+      "nameRequired": "Enter a name",
+      "nameTooLong": "Use at most {max} characters"
+    }
+  },
+  "members": {
+    "heading": "Members",
+    "you": "(you)",
+    "roleFor": "Role for {name}",
+    "changeRole": "Change role <hidden>{name}</hidden>",
+    "alsoRevoke": "Also revoke open invite links",
+    "remove": "Remove <hidden>{name}</hidden>",
+    "invitesHeading": "Invite links",
+    "inviteDetails": "Created {created} · {expiry} · {role}",
+    "expired": "expired",
+    "expires": "expires {date}",
+    "revoke": "Revoke invite link <hidden>created {created}</hidden>",
+    "leave": "Leave workspace",
+    "inviteRole": "Role",
+    "createInvite": "Create invite link",
+    "inviteLink": "Invite link",
+    "copyInvite": "Copy invite link",
+    "copied": "Copied",
+    "copyFailed": "Copy failed",
+    "inviteHint": "Copy it now: it won't be shown again. Anyone with the link can join as {role} for 7 days.",
+    "errors": {
+      "adminsOnly": "Only admins can manage this workspace",
+      "notAMember": "Not a member of this workspace",
+      "lastAdmin": "A workspace needs at least one admin",
+      "unknownPartner": "Choose a partner of this workspace",
+      "chooseRole": "Choose a role",
+      "unknownRole": "Unknown role",
+      "inviteAlreadyRevoked": "This invite link was already revoked"
+    }
+  },
+  "invite": {
+    "alreadyMember": "You're already a member of this workspace",
+    "alreadyMemberExplain": "Nothing has changed: ask an admin of <bdi>{name}</bdi> if you need another role.",
+    "join": "Join <bdi>{name}</bdi>",
+    "joinExplain": "You'll see its projects, tasks and customers, and can work on them.",
+    "joinButton": "Join workspace",
+    "invalid": "This invite link is invalid or has expired",
+    "noLongerValid": "This invite link is no longer valid",
+    "askAdmin": "Ask a workspace admin for a new link.",
+    "dashboard": "Go to your dashboard"
+  },
+  "workspaces": {
+    "heading": "Workspaces",
+    "yours": "Your workspaces",
+    "details": "{role} · {count, plural, one {# member} other {# members}}",
+    "current": "Current",
+    "membersAndInvites": "Members and invites",
+    "settings": "Settings",
+    "switch": "Switch <hidden>to {name}</hidden>",
+    "newHeading": "New workspace"
+  },
+  "workspaceSwitcher": {
+    "label": "{name}: switch workspace",
+    "otherWorkspace": "in another workspace"
+  },
+  "workspaceForm": {
+    "name": "Workspace name",
+    "namePlaceholder": "e.g. Acme Team",
+    "create": "Create workspace",
+    "rename": "Rename workspace",
+    "errors": {
+      "nameRequired": "Workspace name is required",
+      "nameTooLong": "Workspace name must be {max} characters or fewer"
+    }
+  },
+  "workspaceSettings": {
+    "heading": "Workspace settings",
+    "membersAndInvites": "Members and invites",
+    "readingForms": "Reading forms",
+    "adminsOnly": "Only admins can manage this workspace.",
+    "nameHeading": "Name",
+    "deleteHeading": "Delete workspace",
+    "deleteExplain": "Deletes its projects, tasks, customers and invite links for every member, and removes everyone from it.",
+    "delete": "Delete workspace",
+    "confirmLabel": "Type the name to confirm",
+    "confirmHint": "Type <bdi>{name}</bdi> to confirm. This can't be undone.",
+    "errors": {
+      "adminsOnly": "Only admins can manage this workspace",
+      "wrongName": "Type the workspace name exactly to delete it"
+    }
+  },
+  "crew": {
+    "heading": "Crew",
+    "empty": "No workers on this project yet.",
+    "remove": "Remove <hidden>{name}</hidden>",
+    "noWorkers": "Every worker of this workspace is on the crew, or there are none yet. Invite workers from the members page.",
+    "workerToAdd": "Worker to add",
+    "add": "Add to crew",
+    "errors": {
+      "chooseWorker": "Choose a worker"
+    }
+  },
+  "deleted": {
+    "heading": "Deleted items",
+    "explain": "Deleted items are hidden everywhere else. A deleted project hides its tasks, a deleted customer its contacts, notes and sites, and a deleted site its contacts, until it is restored.",
+    "empty": "Nothing has been deleted.",
+    "table": {
+      "caption": "Deleted items",
+      "item": "Item",
+      "kind": "Kind",
+      "in": "In",
+      "deleted": "Deleted",
+      "restore": "Restore"
+    },
+    "at": "{time} UTC",
+    "by": "· by <bdi>{name}</bdi>",
+    "restore": "Restore <hidden>{name}</hidden>",
+    "errors": {
+      "restoreProjectFirst": "Restore its project first",
+      "restoreParentFirst": "Restore its parent first",
+      "restoreCustomerFirst": "Restore its customer first",
+      "restoreSiteFirst": "Restore its site first",
+      "restoreVisitFirst": "Restore its visit first"
+    }
+  },
+  "deletedKind": {
+    "project": "Project",
+    "task": "Task",
+    "customer": "Customer",
+    "contact": "Contact",
+    "note": "Note",
+    "partner": "Partner",
+    "site": "Site",
+    "siteContact": "Site contact",
+    "visit": "Visit",
+    "attachment": "Photo or file",
+    "report": "Report"
   }
 }

@@ -24,7 +24,8 @@ const NOT_FOUND = "Not found";
 const restored = { deletedAt: null, deletedBy: null };
 
 /**
- * Restores the deleted item of `kind` with `id` as `userId`, inside their `withAccess`: an error to show
+ * Restores the deleted item of `kind` with `id` as `userId`, inside their `withAccess`: an error to show (a
+ * `deleted.errors` message key, ADR-0011)
  * when its parent is still deleted, null when restored; throws when it can't be found for an admin.
  */
 async function restore(userId: string, kind: DeletedKind, id: string): Promise<string | null> {
@@ -62,7 +63,7 @@ async function restore(userId: string, kind: DeletedKind, id: string): Promise<s
         .innerJoin(project, eq(project.id, task.projectId))
         .where(and(eq(task.id, id), isNotNull(task.deletedAt), admin(project.workspaceId)));
       if (!row) throw new Error(NOT_FOUND);
-      if (row.projectDeletedAt) return "Restore its project first";
+      if (row.projectDeletedAt) return "deleted.errors.restoreProjectFirst";
       await db.update(task).set(restored).where(eq(task.id, id));
       return null;
     }
@@ -77,7 +78,7 @@ async function restore(userId: string, kind: DeletedKind, id: string): Promise<s
           and(eq(organization.id, id), eq(organization.kind, "customer"), isNotNull(organization.deletedAt), admin(organization.workspaceId)),
         );
       if (!row) throw new Error(NOT_FOUND);
-      if (row.parentDeletedAt) return "Restore its parent first";
+      if (row.parentDeletedAt) return "deleted.errors.restoreParentFirst";
       await db.update(organization).set(restored).where(eq(organization.id, id));
       return null;
     }
@@ -90,7 +91,7 @@ async function restore(userId: string, kind: DeletedKind, id: string): Promise<s
         .innerJoin(organization, eq(organization.id, table.organizationId))
         .where(and(eq(table.id, id), isNotNull(table.deletedAt), admin(organization.workspaceId)));
       if (!row) throw new Error(NOT_FOUND);
-      if (row.customerDeletedAt) return "Restore its customer first";
+      if (row.customerDeletedAt) return "deleted.errors.restoreCustomerFirst";
       await db.update(table).set(restored).where(eq(table.id, id));
       return null;
     }
@@ -102,7 +103,7 @@ async function restore(userId: string, kind: DeletedKind, id: string): Promise<s
         .innerJoin(organization, eq(organization.id, site.organizationId))
         .where(and(eq(site.id, id), isNotNull(site.deletedAt), admin(site.workspaceId)));
       if (!row) throw new Error(NOT_FOUND);
-      if (row.customerDeletedAt) return "Restore its customer first";
+      if (row.customerDeletedAt) return "deleted.errors.restoreCustomerFirst";
       await db.update(site).set(restored).where(eq(site.id, id));
       return null;
     }
@@ -113,7 +114,7 @@ async function restore(userId: string, kind: DeletedKind, id: string): Promise<s
         .innerJoin(site, eq(site.id, siteContact.siteId))
         .where(and(eq(siteContact.id, id), isNotNull(siteContact.deletedAt), admin(site.workspaceId)));
       if (!row) throw new Error(NOT_FOUND);
-      if (row.siteDeletedAt) return "Restore its site first";
+      if (row.siteDeletedAt) return "deleted.errors.restoreSiteFirst";
       await db.update(siteContact).set(restored).where(eq(siteContact.id, id));
       return null;
     }
@@ -125,7 +126,7 @@ async function restore(userId: string, kind: DeletedKind, id: string): Promise<s
         .innerJoin(project, eq(project.id, visit.projectId))
         .where(and(eq(visit.id, id), isNotNull(visit.deletedAt), admin(project.workspaceId)));
       if (!row) throw new Error(NOT_FOUND);
-      if (row.projectDeletedAt) return "Restore its project first";
+      if (row.projectDeletedAt) return "deleted.errors.restoreProjectFirst";
       await db.update(visit).set(restored).where(eq(visit.id, id));
       return null;
     }
@@ -146,8 +147,8 @@ async function restore(userId: string, kind: DeletedKind, id: string): Promise<s
           ),
         );
       if (!row) throw new Error(NOT_FOUND);
-      if (row.projectDeletedAt) return "Restore its project first";
-      if (row.visitDeletedAt) return "Restore its visit first";
+      if (row.projectDeletedAt) return "deleted.errors.restoreProjectFirst";
+      if (row.visitDeletedAt) return "deleted.errors.restoreVisitFirst";
       await db.update(attachment).set(restored).where(eq(attachment.id, id));
       return null;
     }

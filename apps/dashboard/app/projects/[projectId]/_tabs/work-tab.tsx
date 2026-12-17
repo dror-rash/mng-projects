@@ -48,7 +48,13 @@ export async function WorkTab({ userId, project }: { userId: string; project: Pa
         projectId={project.id}
         crew={crew}
         removeAction={manageCrew ? removeCrewMemberAction : undefined}
-        addForm={manageCrew ? <AddToCrewForm projectId={project.id} workers={crewChoices} /> : undefined}
+        addForm={
+          manageCrew ? (
+            <ClientMessages namespaces={["crew"]}>
+              <AddToCrewForm projectId={project.id} workers={crewChoices} />
+            </ClientMessages>
+          ) : undefined
+        }
       />
     </>
   );

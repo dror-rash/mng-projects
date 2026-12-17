@@ -8,6 +8,9 @@ type CopyButtonProps = Omit<React.ComponentProps<typeof Button>, "onClick" | "ch
   /** The text put on the clipboard. */
   value: string;
   label?: string;
+  /** What it says once copied, and when copying failed, in the page's language. */
+  copiedLabel?: string;
+  failedLabel?: string;
   /** How long "Copied" (or "Copy failed") shows before the label comes back. */
   resetAfterMs?: number;
 };
@@ -18,6 +21,8 @@ type CopyState = "idle" | "copied" | "failed";
 export function CopyButton({
   value,
   label = "Copy",
+  copiedLabel = "Copied",
+  failedLabel = "Copy failed",
   resetAfterMs = 2000,
   variant = "outline",
   size = "sm",
@@ -42,7 +47,7 @@ export function CopyButton({
 
   return (
     <Button type="button" variant={variant} size={size} onClick={copy} aria-live="polite" {...props}>
-      {state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : label}
+      {state === "copied" ? copiedLabel : state === "failed" ? failedLabel : label}
     </Button>
   );
 }

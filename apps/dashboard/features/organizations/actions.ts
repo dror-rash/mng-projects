@@ -15,8 +15,8 @@ import { parseOrganizationInput } from "./organization-input";
 import { isParentChoice, listProjectsOfCustomer, listSubCompanies } from "./queries";
 import { requireOrganizationAccess } from "./require-organization-access";
 
-/** The "Part of" error for a parent the form wouldn't offer (task 053). */
-const NOT_A_CHOICE = "Choose a company from the list";
+/** The "Part of" error for a parent the form wouldn't offer (task 053). Errors are message keys (ADR-0011). */
+const NOT_A_CHOICE = "customerForm.errors.notAParentChoice";
 
 // Each action does its reads and writes in one `withAccess` transaction, and redirects after it commits.
 
@@ -31,7 +31,7 @@ export async function createCustomerAction(_prev: FormState, formData: FormData)
     await requireAdmin(session.user.id, workspace.id);
     const input = parseOrganizationInput(formData);
     if (!input.ok) {
-      return invalid(input.error, formData, input.field);
+      return invalid(input.error, formData, input.field, input.values);
     }
     const { parentId } = input.value;
     if (parentId && !(await isParentChoice(session.user.id, workspace.id, parentId))) {
@@ -64,11 +64,11 @@ export async function updateCustomerAction(_prev: FormState, formData: FormData)
     const customer = await requireOrganizationAccess(session.user.id, String(formData.get("customerId") ?? ""), "customer");
     const input = parseOrganizationInput(formData);
     if (!input.ok) {
-      return invalid(input.error, formData, input.field);
+      return invalid(input.error, formData, input.field, input.values);
     }
     const { parentId } = input.value;
     if (parentId && customer.hasSubCompanies) {
-      return invalid(`${customer.name} has sub-companies, so it can't be part of another company.`, formData, "parentId");
+      return invalid("customerForm.errors.hasSubCompanies", formData, "parentId", { name: customer.name });
     }
     if (parentId && !(await isParentChoice(session.user.id, customer.workspaceId, parentId, customer.id))) {
       return invalid(NOT_A_CHOICE, formData, "parentId");
@@ -78,7 +78,10 @@ export async function updateCustomerAction(_prev: FormState, formData: FormData)
     if (parentId !== undefined && customer.parentId && parentId !== customer.parentId) {
       const projects = await listParentProjectsAtSitesOf(session.user.id, customer.id, customer.parentId);
       if (projects.length > 0) {
-        return invalid(`Projects of ${customer.parentName} are at its sites: ${projects.join(", ")}`, formData, "parentId");
+        return invalid("customerForm.errors.parentProjectsAtSites", formData, "parentId", {
+          parent: customer.parentName ?? "",
+          projects: projects.join(", "),
+        });
       }
     }
 

@@ -8,7 +8,7 @@ import type { Theme } from "@repo/ui/theme";
 import { ThemeToggle } from "@repo/ui/theme-toggle";
 import Link from "next/link";
 
-import { type WorkspaceRole, workspaceRoleLabel } from "@/features/access/roles";
+import type { WorkspaceRole } from "@/features/access/roles";
 
 import { initials } from "./initials";
 import type { NavItem } from "./nav";
@@ -46,6 +46,11 @@ export type SidebarMenuProps = AppSidebarProps & {
   /** Saves my language choice (task 095); the server passes `chooseLanguageAction`. */
   saveLanguage?: (locale: Locale) => Promise<unknown>;
   labels: { menu: string; language: string; openMenu: string; closeMenu: string; logOut: string };
+  /**
+   * The workspace switcher's text, translated (task 099): its link's name ("Acme: switch workspace"), what it says
+   * on another workspace's record, and my role.
+   */
+  switcherLabels: { label: string; otherWorkspace: string; role: string };
 };
 
 /**
@@ -53,20 +58,20 @@ export type SidebarMenuProps = AppSidebarProps & {
  * from `lg` up, and below it the top bar whose button opens the same menu in a drawer. Top: the workspace
  * switcher (a link to /workspaces); middle: the nav; bottom: my account and its controls.
  */
-export function SidebarMenu({ email, name, role, workspaceName, otherWorkspace = false, items, theme, locale, saveLanguage, labels }: SidebarMenuProps) {
+export function SidebarMenu({ email, name, workspaceName, otherWorkspace = false, items, theme, locale, saveLanguage, labels, switcherLabels }: SidebarMenuProps) {
   const switcher = (
     <Link
       href="/workspaces"
-      aria-label={`${workspaceName}: switch workspace`}
-      title={`${workspaceName}: switch workspace`}
+      aria-label={switcherLabels.label}
+      title={switcherLabels.label}
       className="flex items-center gap-2 rounded-md p-1 hover:bg-sidebar-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
     >
       <Mark />
       <span className="flex min-w-0 flex-1 flex-col">
         <span dir="auto" className="truncate text-sm font-semibold">{workspaceName}</span>
-        {otherWorkspace && <span className="truncate text-xs text-sidebar-muted">in another workspace</span>}
+        {otherWorkspace && <span className="truncate text-xs text-sidebar-muted">{switcherLabels.otherWorkspace}</span>}
         {/* My role is the current workspace's; on another workspace's record it would mislabel that one. */}
-        {!otherWorkspace && <span className="text-xs text-sidebar-muted">{workspaceRoleLabel(role)}</span>}
+        {!otherWorkspace && <span className="text-xs text-sidebar-muted">{switcherLabels.role}</span>}
       </span>
       <ChevronsUpDownIcon aria-hidden="true" className="size-4 shrink-0 text-sidebar-muted" />
     </Link>

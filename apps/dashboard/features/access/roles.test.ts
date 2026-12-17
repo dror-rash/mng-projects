@@ -1,4 +1,8 @@
+import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
+
+import en from "../../messages/en.json";
+import he from "../../messages/he.json";
 
 import {
   ASSIGNABLE_ROLES,
@@ -6,16 +10,32 @@ import {
   normalizeWorkspaceRole,
   parseAssignableRole,
   parseRoleChoice,
-  roleChoiceLabel,
+  roleChoiceMessage,
+  roleChoiceText,
   roleChoiceValue,
   parseWorkspaceRole,
   WORKSPACE_ROLES,
-  workspaceRoleLabel,
+  workspaceRoleLabelKey,
 } from "./roles";
 
 describe("WORKSPACE_ROLES", () => {
   it("has Admin, Auditor, Worker and Partner", () => {
-    expect(WORKSPACE_ROLES.map((r) => r.label)).toEqual(["Admin", "Auditor", "Worker", "Partner"]);
+    expect(WORKSPACE_ROLES.map((r) => en.role[r.labelKey])).toEqual(["Admin", "Auditor", "Worker", "Partner"]);
+  });
+
+  it("names every role in Hebrew", () => {
+    expect(WORKSPACE_ROLES.map((r) => he.role[r.labelKey])).toEqual(["מנהל", "מבקר", "עובד שטח", "שותף"]);
+  });
+});
+
+describe("workspaceRoleLabelKey", () => {
+  it("gives the message key for a stored role", () => {
+    expect(workspaceRoleLabelKey("worker")).toBe("worker");
+    expect(workspaceRoleLabelKey("partner")).toBe("partner");
+  });
+
+  it("reads an unknown stored role as the least privileged one, auditor", () => {
+    expect(workspaceRoleLabelKey("owner")).toBe("auditor");
   });
 });
 
@@ -33,7 +53,7 @@ describe("parseWorkspaceRole", () => {
 
 describe("parseAssignableRole", () => {
   it("accepts the roles an admin gives on the members page or an invite link", () => {
-    expect(ASSIGNABLE_ROLES.map((r) => r.label)).toEqual(["Admin", "Auditor", "Worker"]);
+    expect(ASSIGNABLE_ROLES.map((r) => en.role[r.labelKey])).toEqual(["Admin", "Auditor", "Worker"]);
     expect(parseAssignableRole("admin")).toBe("admin");
     expect(parseAssignableRole("auditor")).toBe("auditor");
     expect(parseAssignableRole("worker")).toBe("worker");
@@ -52,13 +72,6 @@ describe("normalizeWorkspaceRole", () => {
 
   it("treats an unknown stored role as the least privileged, auditor", () => {
     expect(normalizeWorkspaceRole("member")).toBe("auditor");
-  });
-});
-
-describe("workspaceRoleLabel", () => {
-  it("labels a known role and shows an unknown one as it is", () => {
-    expect(workspaceRoleLabel("auditor")).toBe("Auditor");
-    expect(workspaceRoleLabel("member")).toBe("member");
   });
 });
 
@@ -108,8 +121,17 @@ describe("role choices (invite links and the members page)", () => {
   });
 
   it("labels a partner choice with the partner's name", () => {
-    expect(roleChoiceLabel("auditor", null)).toBe("Auditor");
-    expect(roleChoiceLabel("partner", "Northwind")).toBe("Partner: Northwind");
-    expect(roleChoiceLabel("partner", null)).toBe("Partner");
+    expect(roleChoiceMessage("auditor", null)).toEqual({ key: "auditor" });
+    expect(roleChoiceMessage("partner", "Northwind")).toEqual({ key: "partnerOf", values: { name: "Northwind" } });
+    expect(roleChoiceMessage("partner", null)).toEqual({ key: "partner" });
+    expect(en.role.partnerOf).toBe("Partner: {name}");
+    expect(he.role.partnerOf).toBe("שותף: {name}");
+  });
+
+  it("puts a role choice in the page's language", () => {
+    const t = createTranslator({ locale: "he", messages: he, namespace: "role" });
+    const hebrew = (key: string, values?: { name: string }) => (t as (k: string, v?: { name: string }) => string)(key, values);
+    expect(roleChoiceText(hebrew, roleChoiceMessage("partner", "Northwind"))).toBe("שותף: Northwind");
+    expect(roleChoiceText(hebrew, roleChoiceMessage("worker", null))).toBe("עובד שטח");
   });
 });

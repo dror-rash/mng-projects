@@ -5,26 +5,37 @@ import { CopyButton } from "@repo/ui/copy-button";
 import { FieldError } from "@repo/ui/field-error";
 import { Input } from "@repo/ui/input";
 import { NativeSelect } from "@repo/ui/native-select";
+import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
-import { ASSIGNABLE_ROLES, roleChoiceLabel, roleChoiceValue } from "@/features/access/roles";
+import { ASSIGNABLE_ROLES, roleChoiceText, roleChoiceValue } from "@/features/access/roles";
+import { useErrorText } from "@/features/forms/use-error-text";
 
 import { createInviteAction, type InviteState } from "./actions";
+import { useRoleLabel } from "./member-forms";
 
 /**
  * Creates an invite link for a role, or for a user of one of `partners`, and shows it once (only its hash
- * is stored). Auditor is chosen to start with: the least a link can give (ADR-0006).
+ * is stored). Auditor is chosen to start with: the least a link can give (ADR-0006). Its text comes from the
+ * `members` and `role` messages.
  */
 export function InviteForm({ workspaceId, partners }: { workspaceId: string; partners: { id: string; name: string }[] }) {
   const [state, formAction, pending] = useActionState<InviteState, FormData>(createInviteAction, {});
+  const t = useTranslations("members");
+  const roleLabel = useRoleLabel();
+  const error = useErrorText()(state.error, state.errorValues);
   const role = state.role ?? state.values?.role ?? "auditor";
+  const roleText = useTranslations("role");
+  // The role the created link gives, as the action named it (a `role` message).
+  const linkRole = state.roleLabel ?? { key: "auditor" as const };
+  const linkRoleText = roleChoiceText(roleText, linkRole);
 
   return (
     <form action={formAction} className="space-y-3">
       <input type="hidden" name="workspaceId" value={workspaceId} />
       <div className="flex flex-wrap items-end gap-2">
         <div className="space-y-1">
-          <label htmlFor="invite-role" className="text-sm font-medium">Role</label>
+          <label htmlFor="invite-role" className="text-sm font-medium">{t("inviteRole")}</label>
           {/* Keyed on the role just submitted, so it stays chosen: React resets the form after a submit,
               and a select only applies defaultValue when it mounts. */}
           <NativeSelect
@@ -36,28 +47,28 @@ export function InviteForm({ workspaceId, partners }: { workspaceId: string; par
           >
             {ASSIGNABLE_ROLES.map((r) => (
               <option key={r.role} value={r.role}>
-                {r.label}
+                {roleLabel(r.role, null)}
               </option>
             ))}
             {partners.map((p) => (
               <option key={p.id} value={roleChoiceValue("partner", p.id)}>
-                {roleChoiceLabel("partner", p.name)}
+                {roleLabel("partner", p.name)}
               </option>
             ))}
           </NativeSelect>
         </div>
-        <Button type="submit" size="sm" disabled={pending}>Create invite link</Button>
+        <Button type="submit" size="sm" disabled={pending}>{t("createInvite")}</Button>
       </div>
-      <FieldError message={state.error} />
+      <FieldError message={error} />
       {state.link && (
         <div className="space-y-1">
-          <label htmlFor="invite-link" className="text-sm font-medium">Invite link</label>
+          <label htmlFor="invite-link" className="text-sm font-medium">{t("inviteLink")}</label>
           <div className="flex gap-2">
             <Input id="invite-link" readOnly value={state.link} aria-describedby="invite-link-hint" onFocus={(e) => e.currentTarget.select()} />
-            <CopyButton value={state.link} label="Copy invite link" />
+            <CopyButton value={state.link} label={t("copyInvite")} copiedLabel={t("copied")} failedLabel={t("copyFailed")} />
           </div>
           <p id="invite-link-hint" className="text-xs text-muted-foreground">
-            Copy it now: it won&apos;t be shown again. Anyone with the link can join as {state.roleLabel ?? "Auditor"} for 7 days.
+            {t("inviteHint", { role: linkRoleText })}
           </p>
         </div>
       )}
