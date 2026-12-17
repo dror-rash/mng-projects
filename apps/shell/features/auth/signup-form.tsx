@@ -1,19 +1,28 @@
 "use client";
 
 import { authClient } from "@repo/auth/client";
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@repo/auth/error-codes";
 import { safeNext } from "@repo/auth/redirect";
 import { Button } from "@repo/ui/button";
-import { Input } from "@repo/ui/input";
+import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 
+import { type AuthErrorKeys, authErrors } from "./auth-error-key";
+import { AuthField } from "./auth-field";
+
+const NO_ERRORS: AuthErrorKeys = { fields: {} };
+
 export function SignupForm({ next }: { next?: string }) {
-  const [error, setError] = useState<string | null>(null);
+  const t = useTranslations();
+  const [errors, setErrors] = useState<AuthErrorKeys>(NO_ERRORS);
   const [pending, setPending] = useState(false);
+  const message = (key: string | undefined) =>
+    key && t(key, { min: MIN_PASSWORD_LENGTH, max: MAX_PASSWORD_LENGTH });
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
-    setError(null);
+    setErrors(NO_ERRORS);
     const form = new FormData(event.currentTarget);
 
     const { error } = await authClient.signUp.email({
@@ -23,7 +32,8 @@ export function SignupForm({ next }: { next?: string }) {
     });
 
     if (error) {
-      setError(error.message ?? "Could not create the account. Try again.");
+      // The server checks the fields (noValidate): its codes become catalogue keys, never its English message.
+      setErrors(authErrors(error, "signup"));
       setPending(false);
       return;
     }
@@ -31,21 +41,26 @@ export function SignupForm({ next }: { next?: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
-      <div className="space-y-1">
-        <label htmlFor="name" className="text-sm font-medium">Name</label>
-        <Input id="name" name="name" autoComplete="name" required />
-      </div>
-      <div className="space-y-1">
-        <label htmlFor="email" className="text-sm font-medium">Email</label>
-        <Input id="email" name="email" type="email" autoComplete="email" required />
-      </div>
-      <div className="space-y-1">
-        <label htmlFor="password" className="text-sm font-medium">Password</label>
-        <Input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required />
-      </div>
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <Button type="submit" disabled={pending}>Create account</Button>
+    <form onSubmit={onSubmit} noValidate className="space-y-4">
+      <AuthField id="name" label={t("signup.name")} autoComplete="name" required error={message(errors.fields.name)} />
+      <AuthField
+        id="email"
+        label={t("signup.email")}
+        type="email"
+        autoComplete="email"
+        required
+        error={message(errors.fields.email)}
+      />
+      <AuthField
+        id="password"
+        label={t("signup.password")}
+        type="password"
+        autoComplete="new-password"
+        required
+        error={message(errors.fields.password)}
+      />
+      {errors.form && <p role="alert" className="text-sm text-destructive">{message(errors.form)}</p>}
+      <Button type="submit" disabled={pending}>{t("signup.submit")}</Button>
     </form>
   );
 }
