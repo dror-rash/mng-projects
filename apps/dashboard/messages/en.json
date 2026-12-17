@@ -192,7 +192,12 @@
     "noProjectsCanStart": "No projects for this customer yet. Use “New project” to start one.",
     "noProjects": "No projects for this customer yet.",
     "openTasks": "Open tasks",
-    "noOpenTasks": "No open tasks for this customer."
+    "noOpenTasks": "No open tasks for this customer.",
+    "notFound": {
+      "heading": "Customer not found",
+      "body": "It may have been deleted, or you don't have access to it.",
+      "back": "All customers"
+    }
   },
   "customerDelete": {
     "title": "Delete “<bdi>{name}</bdi>”?",
@@ -232,6 +237,11 @@
     "add": "Add contact",
     "save": "Save contact",
     "cancel": "Cancel",
+    "notFound": {
+      "heading": "Contact not found",
+      "body": "It may have been removed, or you don't have access to it.",
+      "back": "All customers"
+    },
     "errors": {
       "nameRequired": "Contact name is required",
       "invalidEmail": "Enter a valid email address",
@@ -274,7 +284,12 @@
     "nothingYet": "Nothing yet.",
     "projects": "Projects",
     "newProject": "New project",
-    "noProjects": "No projects at this site yet."
+    "noProjects": "No projects at this site yet.",
+    "notFound": {
+      "heading": "Site not found",
+      "body": "It may have been deleted, or you don't have access to it.",
+      "back": "All customers"
+    }
   },
   "siteContacts": {
     "heading": "On-site contacts",

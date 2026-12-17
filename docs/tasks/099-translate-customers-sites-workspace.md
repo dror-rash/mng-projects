@@ -41,5 +41,6 @@ As task 098, one feature folder at a time.
 - 2026-12-17 – Owner approved the status-filter rewrite of "Customers in Hebrew" (links, not a select); role names keep the default, owner reviews wording later.
 - 2026-12-17 – Started in lane 3 (branch `feat/translate-customers-sites-workspace`); planner READY.
 - 2026-12-17 – Spec-writer: removed `@wip` from the two `@task:099` scenarios; `createCustomer` and "I open the edit page of the customer" now find fields by name and the edit page by URL, so they work in Hebrew. Red: Hebrew heading "לקוחות" and label "אימייל" not found.
+- 2026-12-17 – Implementer: green in lane 3. Customers (table, filters, page, contacts, primary contact, notes, sub-companies, new/edit/delete, not-found), sites (page, on-site contacts, Open in maps, project's Site section, forms), partners, members and invite links (role labels מנהל/מבקר/עובד שטח/שותף, display only), workspace settings, the switcher (page and sidebar), crews and Deleted come from the catalogue; their parsers and actions return message keys (098's helpers copied byte-for-byte). Left English: the customer page's open-task status badge (task 098's `taskStatus`) and thrown not-found/in-use errors. `@task:099` 2/2; English batches all green (load timeouts rerun with `--workers=1`).
 
 ## Parking lot
