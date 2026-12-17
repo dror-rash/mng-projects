@@ -2,11 +2,11 @@
 
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@repo/auth/error-codes";
 import { Button } from "@repo/ui/button";
+import { TextField } from "@repo/ui/text-field";
 import { useTranslations } from "next-intl";
 import type { FormEvent } from "react";
 
 import type { AuthErrorKeys } from "./auth-error-key";
-import { AuthField } from "./auth-field";
 
 type FieldsProps = {
   errors: AuthErrorKeys;
@@ -33,7 +33,7 @@ export function LoginFields({ errors, pending, onSubmit }: FieldsProps) {
   const message = useAuthMessage();
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
-      <AuthField
+      <TextField
         id="email"
         label={t("login.email")}
         type="email"
@@ -41,7 +41,7 @@ export function LoginFields({ errors, pending, onSubmit }: FieldsProps) {
         required
         error={message(errors.fields.email)}
       />
-      <AuthField
+      <TextField
         id="password"
         label={t("login.password")}
         type="password"
@@ -61,8 +61,8 @@ export function SignupFields({ errors, pending, onSubmit }: FieldsProps) {
   const message = useAuthMessage();
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
-      <AuthField id="name" label={t("signup.name")} autoComplete="name" required error={message(errors.fields.name)} />
-      <AuthField
+      <TextField id="name" label={t("signup.name")} autoComplete="name" required error={message(errors.fields.name)} />
+      <TextField
         id="email"
         label={t("signup.email")}
         type="email"
@@ -70,7 +70,7 @@ export function SignupFields({ errors, pending, onSubmit }: FieldsProps) {
         required
         error={message(errors.fields.email)}
       />
-      <AuthField
+      <TextField
         id="password"
         label={t("signup.password")}
         type="password"

@@ -1,17 +1,18 @@
-import { FieldError } from "@repo/ui/field-error";
-import { Input } from "@repo/ui/input";
-import type { ComponentProps } from "react";
+import * as React from "react";
 
-type AuthFieldProps = Omit<ComponentProps<typeof Input>, "id" | "name"> & {
+import { FieldError } from "./field-error";
+import { Input } from "./input";
+
+type TextFieldProps = Omit<React.ComponentProps<typeof Input>, "id" | "name"> & {
   /** The input's id and name. */
   id: string;
   label: string;
-  /** The translated error for this field, shown under it as an alert. */
+  /** The field's error, shown under it as an alert that describes the input. */
   error?: string;
 };
 
-/** A login or sign-up field: its label, its input, and its own error tied to it (task 097). */
-export function AuthField({ id, label, error, ...input }: AuthFieldProps) {
+/** A labelled input with its own error tied to it (task 097: the login and sign-up fields). */
+export function TextField({ id, label, error, ...input }: TextFieldProps) {
   const errorId = `${id}-error`;
   return (
     <div className="space-y-1">
