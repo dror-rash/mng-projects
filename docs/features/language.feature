@@ -121,7 +121,7 @@ Feature: Hebrew and English
     Then the note "הלקוח ביקש הצעת מחיר" reads right to left
     And the page is left to right
 
-  @wip @task:097
+  @task:097
   Scenario: The login page in Hebrew
     Given an existing account
     And my language cookie is set to "he"
@@ -130,13 +130,21 @@ Feature: Hebrew and English
     When I log in with the wrong password
     Then I see the error "אימייל או סיסמה שגויים"
 
-  @wip @task:097
+  @task:097
   Scenario: The sign-up page in Hebrew
     Given my language cookie is set to "he"
     And I am on the sign up page
     When I fill in "אימייל" with "not-an-email"
-    And I press "הרשמה"
+    And I press "יצירת חשבון"
     Then I see the error "יש להזין כתובת אימייל תקינה"
+
+  # The forms have noValidate: the message comes from our catalogue, not the browser's bubble.
+  @task:097
+  Scenario: An invalid email on the sign-up page
+    Given I am on the sign up page
+    When I fill in "Email" with "not-an-email"
+    And I press "Create account"
+    Then I see the error "Enter a valid email address"
 
   @task:098
   Scenario: The overview and a project's board in Hebrew

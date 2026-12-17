@@ -3,6 +3,8 @@ import type { BetterAuthOptions } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
 import { authEvents } from "./auth-events";
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "./error-codes";
+import { authFieldChecks } from "./field-checks";
 import { addressOptions, rateLimitOptions } from "./rate-limit";
 import { signInLanguage } from "./sign-in-language";
 import { signInLockout } from "./sign-in-lockout";
@@ -24,15 +26,17 @@ export function authOptions(env: Env) {
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
     trustedOrigins: allowPreviewOrigins ? ["https://*.run.app", "https://*.a.run.app"] : [],
-    emailAndPassword: { enabled: true, minPasswordLength: 8 },
+    emailAndPassword: { enabled: true, minPasswordLength: MIN_PASSWORD_LENGTH, maxPasswordLength: MAX_PASSWORD_LENGTH },
     ...rateLimitOptions(env),
     advanced: {
       // Must be identical in every zone, or one zone can't read another's cookie.
       useSecureCookies: env.NODE_ENV === "production",
       ...addressOptions(),
     },
-    // Failed sign-ins per email (task 090); on whatever AUTH_DISABLE_RATE_LIMIT says. The language cookie at
-    // sign-in (task 095). A log event per sign-up, sign-in and sign-out (task 137). server.ts adds nextCookies last.
-    plugins: [signInLockout(), signInLanguage(), authEvents()],
+    // Failed sign-ins per email (task 090); on whatever AUTH_DISABLE_RATE_LIMIT says. Then the field checks (task
+    // 097): after the lockout, so every attempt is still counted and a locked email always gets the lockout. The
+    // language cookie at sign-in (task 095). A log event per sign-up, sign-in and sign-out (task 137). server.ts
+    // adds nextCookies last. The order matters: before hooks run in this order (field-checks.test.ts).
+    plugins: [signInLockout(), authFieldChecks(), signInLanguage(), authEvents()],
   } satisfies BetterAuthOptions;
 }

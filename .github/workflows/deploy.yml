@@ -55,6 +55,8 @@ jobs:
         run: |
           . infra/scripts/environment.sh
           echo "registry=${REGION}-docker.pkg.dev/${PROJECT}/${IMAGE_REPOSITORY}" >> "$GITHUB_OUTPUT"
+          # The release every revision logs (task 141): the short SHA of the commit BUILD_CONTEXT builds.
+          echo "RELEASE=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
 
       # 0) Database. main: migrate `app` as its owner, then provision app_runtime and the preview logins.
       #    Previews never touch `app` or its owner login: verify the preview logins, migrate `app_preview` as

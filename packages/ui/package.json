@@ -13,6 +13,7 @@
     "./stacked-bar": "./src/components/stacked-bar.tsx",
     "./textarea": "./src/components/textarea.tsx",
     "./field-error": "./src/components/field-error.tsx",
+    "./text-field": "./src/components/text-field.tsx",
     "./native-select": "./src/components/native-select.tsx",
     "./badge": "./src/components/badge.tsx",
     "./filter-chip": "./src/components/filter-chip.tsx",
@@ -44,7 +45,7 @@
     "@repo/i18n": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "lucide-react": "1.89.0",
+    "lucide-react": "1.91.0",
     "tailwind-merge": "^3.7.3"
   },
   "peerDependencies": {
@@ -59,17 +60,17 @@
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.0",
-    "@testing-library/user-event": "^14.6.14",
+    "@testing-library/user-event": "^14.6.15",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^5.0.0",
-    "eslint": "^10.16.0",
-    "jsdom": "^31.0.1",
+    "eslint": "^10.17.0",
+    "jsdom": "^31.3.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "storybook": "^10.6.8",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.0",
-    "vitest": "^3.2.0"
+    "vitest": "^4.1.12"
   }
 }

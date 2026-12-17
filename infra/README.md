@@ -181,11 +181,17 @@ ones: `bash infra/scripts/test-environment.sh` fails when they differ.
 | Runtime login (switches to `app_user`) | `app_runtime` (task 074) | `preview_runtime` |
 | Secrets | `db-password`, `db-runtime-password`, `better-auth-secret` | `db-preview-owner-password`, `db-preview-password`, `better-auth-secret-preview` |
 | Files bucket | `<PROJECT_ID>-files` | `<PROJECT_ID>-files-preview` |
+| Logs (`APP_ENV`, `LOG_LEVEL`; task 141) | `production`, `INFO` | `preview`, `DEBUG` |
 
 - Each runtime identity reads only its environment's runtime database password and auth secret (and, until the
   rollout below is finished, `main`'s also `db-password`: `runtime_transition_secrets` in `main.tf`).
   `deploy-service.sh` sets the revision's identity, env vars, secrets and Cloud SQL instance with `--set-*`, so a
   revision never inherits the other environment's.
+- **Logging env (task 141).** Every revision also gets what the structured logger reads: `GOOGLE_CLOUD_PROJECT`
+  (the project, to link log lines to traces), `APP_ENV` and `LOG_LEVEL` (table above, from `environment.sh`) and
+  `RELEASE`, the short SHA of the commit the image was built from (`deploy.yml`'s Environment step exports
+  `${GITHUB_SHA::7}`; on a PR that is the merge commit, which is what `BUILD_CONTEXT` builds). `deploy-service.sh`
+  refuses to deploy without a 7-character `RELEASE`. Terraform ignores the container's `env`, so it never reverts them.
 - Each deployer deploys only to its environment's services, pushes only to its environment's repository and acts
   only as its environment's runtime identities. The preview shell is built with the preview zones' tagged URLs;
   `main` services never get preview revisions. `deployer-preview` reads only the two preview

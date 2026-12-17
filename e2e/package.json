@@ -14,14 +14,14 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "@repo/config": "workspace:*",
     "@repo/db": "workspace:*",
     "@repo/storage": "workspace:*",
     "@types/node": "^22.0.0",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "playwright-bdd": "^9.2.1",
     "typescript": "^6.0.0",
-    "vitest": "^3.2.0"
+    "vitest": "^4.1.12"
   }
 }

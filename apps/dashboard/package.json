@@ -22,7 +22,7 @@
     "@repo/storage": "workspace:*",
     "@repo/ui": "workspace:*",
     "next": "^15.5.29",
-    "next-intl": "4.16.4",
+    "next-intl": "4.17.2",
     "pg": "^8.23.1",
     "pg-connection-string": "^2.14.1",
     "react": "^19.0.0",
@@ -36,17 +36,17 @@
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
-    "@testing-library/user-event": "^14.6.14",
+    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^22.0.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^5.2.0",
-    "eslint": "^10.16.0",
-    "jsdom": "^31.0.1",
+    "eslint": "^10.17.0",
+    "jsdom": "^31.3.0",
     "storybook": "^10.6.8",
     "tailwindcss": "^4.3.5",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.0",
-    "vitest": "^3.2.7"
+    "vitest": "^4.1.12"
   }
 }
