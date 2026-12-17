@@ -7,7 +7,7 @@
 - **Security review:** yes (dependencies)
 - **Zone / package:** root `package.json` (`pnpm.overrides`); `pnpm-lock.yaml`
 - **Feature file:** none (no behavior change; the existing suites are the acceptance test)
-- **Depends on:** nothing. Unblocks PR #168 (task 138), PR #172 (task 137) and every other PR, whose required CI `security` job fails.
+- **Depends on:** nothing. Unblocks PR #168 (task 141), PR #172 (task 137) and every other PR, whose required CI `security` job fails.
 
 ## Why
 GHSA-p4f5-76q4-ffq7 (critical, vite >=7.0.0 <7.3.8: a network-exposed dev server permits remote code execution) was
