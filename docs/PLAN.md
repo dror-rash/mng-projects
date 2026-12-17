@@ -252,3 +252,5 @@ Owner decisions (2026-11-11):
 - 2026-12-14 – Task 136 done (PR #167). Task 096 started (lane 1).
 - 2026-12-14 – Task 096 in review (lane 1): Heebo for Hebrew (self-hosted), typed text in its own direction, the board's arrow keys follow the reading direction.
 - 2026-12-14 – Task 096 done (PR #170): the M14 foundation (094, 095, 135, 136, 096) is complete; translations 097–100 are next.
+- 2026-12-16 – Task 138 in review (lane 1): faster CI (sharded Playwright, parallel db job, Next build cache, path-based skips).
+- 2026-12-17 – Task 138 done (PR #176): CI about 6 min cold, down from about 17 min.
