@@ -1,6 +1,6 @@
 # Task 138: Faster CI
 
-- **Status:** in-review
+- **Status:** done
 - **Type:** infra
 - **Milestone:** none (tooling upkeep)
 - **Epic:** none
@@ -44,6 +44,8 @@ A PR waits 13–19 minutes for CI (PR #170: `verify` 4.2 min, then `e2e` 13.2 mi
 - 2026-12-16 – infra: all six steps in `ci.yml` (jobs `changes`, `verify`, `playwright (1/4..4/4)`, `db`, `e2e` gate), blob reporter on sharded CI runs, `infra/scripts/ci-changes.sh` and `ci-e2e-gate.sh`, one new `test-workflows.sh` check with probes (157 pass), `test-hooks.sh` 375 pass, lint and typecheck pass. Shard lists 104+104+103+103 = 414 = the unsharded `--list` (CI tags), identical sets. Change detection is a `changes` job for the shards/db/gate; `verify` runs the same script itself, so it never waits. Cache hits, timings and the docs-only path are left to the PR's CI.
 - 2026-12-16 – infra, fix round 1: build cache is `apps/*/.next/cache` only (`.turbo` grew without bound), blob uploads `overwrite: true`, shard divisor `strategy.job-total`, `blob-report` ignored, ARCHITECTURE's rls-pins line names the `db` job. `test-workflows.sh` gains checks with probes for `ci-changes.sh` (temp repositories), the gate's `DOCS_ONLY` and `needs:`-derived arguments, verify's docs-only skips and the shard matrix: 180 pass. `test-hooks.sh` 375 pass, lint and typecheck pass, shard lists still 104+104+103+103 = 414, identical sets.
 - 2026-12-16 – Reviews: reviewer no blockers (3 should-fix), security no Critical/High/Medium (2 Low); all fixed in round 1. QA PASS: test-workflows 180/0, test-hooks 375/0, environment 53, deploy-service 14, monitoring 193, setup 470; lint, typecheck, build; shards 104+104+103+103 = 414, identical to the unsharded list; gate exit codes as specified. Timings, cache hits and the docs-only path are proven on the PR's CI. In review.
+- 2026-12-17 – Done: PR #176 merged. Cold run: about 6 min wall time (shards 4m49s–5m26s, verify 4m20s in parallel, db 1m38s, gate 15s; 414 passed), down from about 17 min. Attempts 1–2 failed on a Docker Hub outage (429 / authentication required), as did the Dependabot PRs on the old CI.
 
 ## Parking lot
 - Turbo's cache for verify's lint/typecheck/test (only the build is cached here).
+- Pull `postgres` and `fake-gcs-server` from a mirror without Docker Hub's anonymous rate limit (e.g. `public.ecr.aws/docker/library/postgres:16.15`): a CI run now pulls Postgres 5 times, and the 2026-12-16 Docker Hub outage blocked every run.
