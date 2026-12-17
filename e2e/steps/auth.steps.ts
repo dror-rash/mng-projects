@@ -38,11 +38,13 @@ When("I sign up with a new account", async ({ page, account }) => {
   await page.getByRole("button", { name: "Create account" }).click();
 });
 
-// The login form's fields and button in either language (task 097). Exact, so in English they match what the
-// plain "Email" / "Password" / "Log in" did; the Hebrew words must equal the shell catalogue's.
-const EMAIL_LABEL = /^(Email|אימייל)$/;
-const PASSWORD_LABEL = /^(Password|סיסמה)$/;
-const LOG_IN_BUTTON = /^(Log in|התחברות)$/;
+// The login form's fields and buttons in either language (task 097). Exact, so in English they match what the
+// plain "Email" / "Password" / "Log in" / "Log out" did; the Hebrew words must equal the shell's and the
+// dashboard's catalogues.
+export const EMAIL_LABEL = /^(Email|אימייל)$/;
+export const PASSWORD_LABEL = /^(Password|סיסמה)$/;
+export const LOG_IN_BUTTON = /^(Log in|התחברות)$/;
+export const LOG_OUT_BUTTON = /^(Log out|התנתקות)$/;
 
 When("I log in with my email and password", async ({ page, account }) => {
   await page.getByLabel(EMAIL_LABEL).fill(account.email);
@@ -59,7 +61,7 @@ When("I log in with the wrong password", async ({ page, account }) => {
 });
 
 When("I log out", async ({ page }) => {
-  await page.getByRole("button", { name: "Log out" }).click();
+  await page.getByRole("button", { name: LOG_OUT_BUTTON }).click();
 });
 
 Then("I see my email address", async ({ page, account }) => {
