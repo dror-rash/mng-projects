@@ -166,7 +166,10 @@ Feature: Hebrew and English
     And my language cookie is set to "he"
     When I open "/dashboard/customers"
     Then I see the heading "לקוחות"
-    And the "סטטוס" select offers "כל הסטטוסים, ליד, פעיל, לשעבר" with "כל הסטטוסים" chosen
+    And I see the "כל הסטטוסים" link
+    And I see the "ליד" link
+    And I see the "פעיל" link
+    And I see the "לשעבר" link
 
   @wip @task:099
   Scenario: A customer form error in Hebrew

@@ -19,7 +19,7 @@ Customers and sites are the start of every job in the owner's flow.
 Field data (task 100).
 
 ## Acceptance criteria
-- [ ] In Hebrew the customers page heading is "לקוחות" and the Status filter offers "ליד, פעיל, לשעבר". ("Customers in Hebrew")
+- [ ] In Hebrew the customers page heading is "לקוחות" and the status filter links are "כל הסטטוסים, ליד, פעיל, לשעבר". ("Customers in Hebrew")
 - [ ] In Hebrew an invalid customer email shows "יש להזין כתובת אימייל תקינה". ("A customer form error in Hebrew")
 - [ ] Every existing scenario passes unchanged in English.
 
@@ -34,9 +34,10 @@ As task 098, one feature folder at a time.
 - **Unit:** organization status and kind helpers, role labels; parity.
 
 ## Open questions
-1. **Hebrew role names:** Admin מנהל, Auditor מבקר, Worker עובד שטח, Partner שותף. *Default:* these, reviewed by the owner.
+1. **Hebrew role names:** Admin מנהל, Auditor מבקר, Worker עובד שטח, Partner שותף. *Default:* these. The owner reviews the wording later (2026-12-17).
 
 ## Progress log
 - 2026-11-11 – Drafted with `language.feature` (`@wip`).
+- 2026-12-17 – Owner approved the status-filter rewrite of "Customers in Hebrew" (links, not a select); role names keep the default, owner reviews wording later.
 
 ## Parking lot
