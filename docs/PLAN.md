@@ -255,3 +255,4 @@ Owner decisions (2026-11-11):
 - 2026-12-16 – Task 138 in review (lane 1): faster CI (sharded Playwright, parallel db job, Next build cache, path-based skips).
 - 2026-12-17 – Task 138 done (PR #176): CI about 6 min cold, down from about 17 min.
 - 2026-12-17 – Task 097 in review (lane 1): login, sign-up and not-found in Hebrew and English, per-field errors from the server (`noValidate`), the language switch on both pages.
+- 2026-12-17 – Task 097 done (PR #178): login, sign-up and not-found in Hebrew and English; the owner reviews the Hebrew wording on the preview.

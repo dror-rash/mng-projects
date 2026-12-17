@@ -1,6 +1,6 @@
 # Task 097: Translate login and sign-up
 
-- **Status:** in-review
+- **Status:** done (PR #178)
 - **Type:** feature
 - **Milestone:** M14 Hebrew and English
 - **Zone / package:** `apps/shell`, `packages/auth` (`SignOutButton` text only), `packages/ui`, `e2e`
@@ -89,6 +89,7 @@ Answered by the owner on 2026-12-17 (all recommendations accepted):
 - 2026-12-17 – Spec-writer: `@wip` removed from the three `@task:097` scenarios; the shared login steps (`I log in with my email and password`, `I log in with the wrong password`, `logInOnce`) find "Email"/"אימייל", "Password"/"סיסמה" and "Log in"/"התחברות" by exact label in either language. Red run: the Hebrew login error is missing, the sign-up page has no "אימייל" label, and the English sign-up form is stopped by the browser's own validation (no `noValidate`, so no POST).
 - 2026-12-17 – Implementer: `authFieldChecks()` and `@repo/auth/error-codes` (lockout now also sends `SIGN_IN_LOCKED`), `authErrorKey`/`authErrors` in the shell, translated login, sign-up and not-found pages with `noValidate`, per-field `FieldError`s (`TextField` in `packages/ui`) and the language switch, `SignOutButton` `label` (dashboard `menu.logOut`). The shared `I log out`, `the teammate logs out` and the shared-computer log-in steps now find their buttons and fields in either language (the Hebrew dashboard's "התנתקות"). The forms render `LoginFields` / `SignupFields` (unit tested rendered to HTML in Node with the real catalogues: per-field errors, `{min}`/`{max}`, Hebrew) and submit through `submitAuth` (clears old errors before sending; unit tested). No component test with a mocked `authClient`: the shell has no DOM test setup and adding one would change the lockfile.
 - 2026-12-17 – Fix round 1: `options.test.ts` runs without `DATABASE_URL`; field-check refusals log `auth.<flow>.failed` (status 400, security review AUTH-1); an unknown field code in `INVALID_FIELDS` shows the form's fallback; the field moved to `packages/ui` as `TextField` with stories.
+- 2026-12-17 – Done: PR #178 merged.
 
 ## Parking lot
 - Gendered Hebrew forms (the default is plural/neutral wording).
