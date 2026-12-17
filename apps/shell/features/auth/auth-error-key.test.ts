@@ -54,10 +54,19 @@ describe("authErrors", () => {
     });
   });
 
-  it("ignores unknown fields and unknown field codes in INVALID_FIELDS", () => {
-    const error = { code: "INVALID_FIELDS", status: 400, fields: { email: "WHAT", extra: "INVALID_EMAIL" } };
+  it("ignores unknown fields in INVALID_FIELDS", () => {
+    const error = { code: "INVALID_FIELDS", status: 400, fields: { email: "INVALID_EMAIL", extra: "INVALID_EMAIL" } };
 
-    expect(authErrors(error, "signup")).toEqual({ fields: { email: "authErrors.signupFailed" } });
+    expect(authErrors(error, "signup")).toEqual({ fields: { email: "authErrors.emailInvalid" } });
+  });
+
+  it("shows an unknown field code in INVALID_FIELDS as the form's fallback, not under the field", () => {
+    const error = { code: "INVALID_FIELDS", status: 400, fields: { name: "NAME_REQUIRED", email: "WHAT" } };
+
+    expect(authErrors(error, "signup")).toEqual({
+      form: "authErrors.signupFailed",
+      fields: { name: "authErrors.nameRequired" },
+    });
   });
 
   it("shows a form error when INVALID_FIELDS names no field", () => {
