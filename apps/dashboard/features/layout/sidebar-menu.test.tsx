@@ -62,4 +62,11 @@ describe("SidebarMenu", () => {
     expect(emails.length).toBeGreaterThanOrEqual(1);
     for (const email of emails) expect(email).toHaveAttribute("dir", "auto");
   });
+
+  it("labels the log out button from the menu's messages", () => {
+    render(<SidebarMenu {...props} labels={{ ...props.labels, logOut: "התנתקות" }} />);
+
+    expect(screen.getAllByRole("button", { name: "התנתקות" }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByRole("button", { name: "Log out" })).not.toBeInTheDocument();
+  });
 });
