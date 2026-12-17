@@ -1,4 +1,8 @@
+import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
+
+import en from "../../messages/en.json";
+import he from "../../messages/he.json";
 
 import { normalizeTags, parseOrganizationInput } from "./organization-input";
 
@@ -30,7 +34,7 @@ describe("parseOrganizationInput", () => {
     expect(parseOrganizationInput(form({ name: " ", status: "lead" }))).toEqual({
       ok: false,
       field: "name",
-      error: "Customer name is required",
+      error: "customerForm.errors.nameRequired",
     });
   });
 
@@ -42,7 +46,7 @@ describe("parseOrganizationInput", () => {
     expect(parseOrganizationInput(form({ name: "Acme", status: "lead", email: "not-an-email" }))).toEqual({
       ok: false,
       field: "email",
-      error: "Enter a valid email address",
+      error: "customerForm.errors.invalidEmail",
     });
   });
 
@@ -60,7 +64,7 @@ describe("parseOrganizationInput", () => {
     expect(parseOrganizationInput(form({ name: "Acme", status: "lead", website: "not a site" }))).toEqual({
       ok: false,
       field: "website",
-      error: "Enter a valid website address",
+      error: "customerForm.errors.invalidWebsite",
     });
   });
 
@@ -96,7 +100,7 @@ describe("parseOrganizationInput hardening", () => {
       expect(parseOrganizationInput(form({ ...base, website }))).toEqual({
         ok: false,
         field: "website",
-        error: "Enter a valid website address",
+        error: "customerForm.errors.invalidWebsite",
       });
     },
   );
@@ -119,13 +123,60 @@ describe("parseOrganizationInput hardening", () => {
     expect(parseOrganizationInput(form({ ...base, name: "x".repeat(201) }))).toEqual({
       ok: false,
       field: "name",
-      error: "Keep the name under 200 characters",
+      error: "customerForm.errors.nameTooLong",
+      values: { max: 200 },
     });
   });
 
   it("limits the number of tags", () => {
     const tags = Array.from({ length: 21 }, (_, i) => `t${i}`).join(",");
-    expect(parseOrganizationInput(form({ ...base, tags }))).toMatchObject({ ok: false, field: "tags" });
+    expect(parseOrganizationInput(form({ ...base, tags }))).toEqual({
+      ok: false,
+      field: "tags",
+      error: "customerForm.errors.tooManyTags",
+      values: { max: 20 },
+    });
+  });
+
+  it("limits the length of each tag", () => {
+    expect(parseOrganizationInput(form({ ...base, tags: "x".repeat(51) }))).toEqual({
+      ok: false,
+      field: "tags",
+      error: "customerForm.errors.tagTooLong",
+      values: { max: 50 },
+    });
+  });
+});
+
+describe("parseOrganizationInput: errors in the page's language (task 099)", () => {
+  it("has an invalid email message in English and Hebrew", () => {
+    expect(createTranslator({ locale: "en", messages: en })("customerForm.errors.invalidEmail")).toBe("Enter a valid email address");
+    expect(createTranslator({ locale: "he", messages: he })("customerForm.errors.invalidEmail")).toBe("יש להזין כתובת אימייל תקינה");
+  });
+
+  it("fills in the limit of a field that is too long", () => {
+    expect(createTranslator({ locale: "en", messages: en })("customerForm.errors.aboutTooLong", { max: 5000 })).toBe(
+      "Keep the general information under 5000 characters",
+    );
+  });
+
+  it("gives a message for every error it returns", () => {
+    const fields = { name: "Acme", status: "lead" };
+    const errors = [
+      form({ name: "" }),
+      form({ ...fields, status: "archived" }),
+      form({ ...fields, email: "x" }),
+      form({ ...fields, website: "x" }),
+      form({ ...fields, tags: "x".repeat(51) }),
+      ...["name", "email", "phone", "website", "companyId", "address", "about"].map((f) => form({ ...fields, [f]: "x".repeat(5001) })),
+    ].map((data) => parseOrganizationInput(data));
+    for (const result of errors) {
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(createTranslator({ locale: "en", messages: en }).has(result.error as never)).toBe(true);
+        expect(createTranslator({ locale: "he", messages: he }).has(result.error as never)).toBe(true);
+      }
+    }
   });
 });
 

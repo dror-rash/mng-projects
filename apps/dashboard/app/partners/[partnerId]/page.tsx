@@ -2,7 +2,9 @@ import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
+import { ClientMessages } from "@/features/language/client-messages";
 import { AppFrame } from "@/features/layout/app-frame";
 import { recordWorkspace } from "@/features/layout/record-workspace";
 import { deletePartnerAction } from "@/features/partners/actions";
@@ -20,40 +22,43 @@ export default async function PartnerPage({ params }: { params: Promise<{ partne
   if (!partner) {
     notFound();
   }
+  const t = await getTranslations("partnerPage");
 
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} {...await recordWorkspace(session.user.id, workspace, partner.workspaceId)} className="max-w-3xl space-y-6 p-6">
-      <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-        <Link href="/partners" className="hover:underline">Partners</Link>
+      <nav aria-label={t("breadcrumb")} className="text-sm text-muted-foreground">
+        <Link href="/partners" className="hover:underline">{t("partners")}</Link>
       </nav>
       <h1 dir="auto" className="text-2xl font-bold tracking-tight">{partner.name}</h1>
 
       <section aria-labelledby="customers-heading">
         <Card>
           <CardHeader>
-            <CardTitle id="customers-heading" className="text-base">Customers</CardTitle>
+            <CardTitle id="customers-heading" className="text-base">{t("customers")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            {partner.customers.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No customers assigned yet.</p>
-            ) : (
-              <ul className="divide-y">
-                {partner.customers.map((customer) => (
-                  <li key={customer.id} className="flex items-center justify-between gap-3 py-2 text-sm first:pt-0">
-                    <Link href={`/customers/${customer.id}`} dir="auto" className="font-medium hover:underline">
-                      {customer.label}
-                    </Link>
-                    {partner.canChange && <UnassignCustomerForm partnerId={partner.id} customer={customer} />}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {partner.canChange &&
-              (partner.assignable.length > 0 ? (
-                <AssignCustomerForm partnerId={partner.id} customers={partner.assignable} />
+            <ClientMessages namespaces={["partnerPage"]}>
+              {partner.customers.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t("noCustomers")}</p>
               ) : (
-                <p className="text-sm text-muted-foreground">No more customers to assign.</p>
-              ))}
+                <ul className="divide-y">
+                  {partner.customers.map((customer) => (
+                    <li key={customer.id} className="flex items-center justify-between gap-3 py-2 text-sm first:pt-0">
+                      <Link href={`/customers/${customer.id}`} dir="auto" className="font-medium hover:underline">
+                        {customer.label}
+                      </Link>
+                      {partner.canChange && <UnassignCustomerForm partnerId={partner.id} customer={customer} />}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {partner.canChange &&
+                (partner.assignable.length > 0 ? (
+                  <AssignCustomerForm partnerId={partner.id} customers={partner.assignable} />
+                ) : (
+                  <p className="text-sm text-muted-foreground">{t("noMoreCustomers")}</p>
+                ))}
+            </ClientMessages>
           </CardContent>
         </Card>
       </section>
@@ -61,11 +66,11 @@ export default async function PartnerPage({ params }: { params: Promise<{ partne
       <section aria-labelledby="users-heading">
         <Card>
           <CardHeader>
-            <CardTitle id="users-heading" className="text-base">Users</CardTitle>
+            <CardTitle id="users-heading" className="text-base">{t("users")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {partner.users.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No users yet.</p>
+              <p className="text-sm text-muted-foreground">{t("noUsers")}</p>
             ) : (
               <ul className="divide-y">
                 {partner.users.map((user) => (
@@ -78,8 +83,15 @@ export default async function PartnerPage({ params }: { params: Promise<{ partne
             )}
             {partner.canChange && (
               <p className="text-sm text-muted-foreground">
-                Invite people as users of <bdi>{partner.name}</bdi> from the{" "}
-                <Link href="/workspace" className="underline">members page</Link>.
+                {t.rich("inviteUsers", {
+                  name: partner.name,
+                  bdi: (chunks) => <bdi>{chunks}</bdi>,
+                  link: (chunks) => (
+                    <Link href="/workspace" className="underline">
+                      {chunks}
+                    </Link>
+                  ),
+                })}
               </p>
             )}
           </CardContent>
@@ -88,14 +100,13 @@ export default async function PartnerPage({ params }: { params: Promise<{ partne
 
       {partner.canChange && (
         <section aria-labelledby="delete-heading" className="space-y-2">
-          <h2 id="delete-heading" className="text-base font-semibold">Delete partner</h2>
+          <h2 id="delete-heading" className="text-base font-semibold">{t("deleteHeading")}</h2>
           <p className="text-sm text-muted-foreground">
-            Its users lose access to this workspace and its invite links stop working. Its projects are kept for
-            admins and auditors. You can restore it from Deleted.
+            {t("deleteExplain")}
           </p>
           <form action={deletePartnerAction}>
             <input type="hidden" name="partnerId" value={partner.id} />
-            <Button type="submit" variant="destructive">Delete partner</Button>
+            <Button type="submit" variant="destructive">{t("delete")}</Button>
           </form>
         </section>
       )}

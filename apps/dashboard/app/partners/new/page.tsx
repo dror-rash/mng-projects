@@ -1,7 +1,9 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { canChangeCustomers } from "@/features/access/scope";
+import { ClientMessages } from "@/features/language/client-messages";
 import { AppFrame } from "@/features/layout/app-frame";
 import { PartnerForm } from "@/features/partners/partner-form";
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
@@ -14,15 +16,18 @@ export default async function NewPartnerPage() {
   if (!canChangeCustomers(workspace.role)) {
     notFound();
   }
+  const t = await getTranslations("partnerForm");
 
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} workspaceName={workspace.name} className="max-w-3xl p-6">
       <Card>
         <CardHeader>
-          <CardTitle>New partner</CardTitle>
+          <CardTitle>{t("newHeading")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <PartnerForm workspaceId={workspace.id} />
+          <ClientMessages namespaces={["partnerForm"]}>
+            <PartnerForm workspaceId={workspace.id} />
+          </ClientMessages>
         </CardContent>
       </Card>
     </AppFrame>

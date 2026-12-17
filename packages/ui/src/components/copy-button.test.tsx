@@ -34,4 +34,13 @@ describe("CopyButton", () => {
 
     expect(await screen.findByRole("button", { name: "Copy failed" })).toBeInTheDocument();
   });
+
+  it("says Copied in the language it is given", async () => {
+    const user = userEvent.setup();
+    render(<CopyButton value="abc" label="העתקה" copiedLabel="הועתק" failedLabel="ההעתקה נכשלה" />);
+
+    await user.click(screen.getByRole("button", { name: "העתקה" }));
+
+    expect(await screen.findByRole("button", { name: "הועתק" })).toBeInTheDocument();
+  });
 });

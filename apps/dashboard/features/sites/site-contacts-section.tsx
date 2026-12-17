@@ -2,6 +2,7 @@ import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import { ContactRow } from "@repo/ui/contact-row";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 type Contact = { id: string; name: string; role: string | null; phone: string | null; email: string | null };
@@ -9,7 +10,7 @@ type Contact = { id: string; name: string; role: string | null; phone: string | 
 /**
  * The people to meet at a site (task 054). Admins get Edit and Remove on each contact and the `addForm`
  * below the list; without `removeAction` (auditors) it is a plain list. The page passes the server action
- * and the form, so this stays free of server code.
+ * and the form, so this stays free of server code. Its text comes from the `siteContacts` messages.
  */
 export function SiteContactsSection({
   siteId,
@@ -22,15 +23,17 @@ export function SiteContactsSection({
   removeAction?: (formData: FormData) => void | Promise<void>;
   addForm?: ReactNode;
 }) {
+  const t = useTranslations("siteContacts");
+  const hidden = (chunks: React.ReactNode) => <span className="sr-only">{chunks}</span>;
   return (
     <section aria-labelledby="site-contacts-heading">
       <Card>
         <CardHeader>
-          <CardTitle id="site-contacts-heading" className="text-base">On-site contacts</CardTitle>
+          <CardTitle id="site-contacts-heading" className="text-base">{t("heading")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
           {contacts.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No one to meet on site yet.</p>
+            <p className="text-sm text-muted-foreground">{t("empty")}</p>
           ) : (
             <ul className="divide-y">
               {contacts.map((c) => (
@@ -45,14 +48,14 @@ export function SiteContactsSection({
                       <>
                         <Button asChild variant="ghost" size="sm">
                           <Link href={`/sites/${siteId}/contacts/${c.id}/edit`}>
-                            Edit <span className="sr-only">{c.name}</span>
+                            {t.rich("edit", { name: c.name, hidden })}
                           </Link>
                         </Button>
                         <form action={removeAction}>
                           <input type="hidden" name="siteId" value={siteId} />
                           <input type="hidden" name="contactId" value={c.id} />
                           <Button type="submit" variant="ghost" size="sm">
-                            Remove <span className="sr-only">{c.name}</span>
+                            {t.rich("remove", { name: c.name, hidden })}
                           </Button>
                         </form>
                       </>
@@ -64,7 +67,7 @@ export function SiteContactsSection({
           )}
           {addForm && (
             <div className="space-y-2 border-t pt-4">
-              <h3 className="text-sm font-medium">Add someone to meet on site</h3>
+              <h3 className="text-sm font-medium">{t("addHeading")}</h3>
               {addForm}
             </div>
           )}

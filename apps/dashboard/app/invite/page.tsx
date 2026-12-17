@@ -2,8 +2,10 @@ import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@repo/ui/card";
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 import { requireSession } from "@/features/auth/require-session";
+import { ClientMessages } from "@/features/language/client-messages";
 import { inviteState, readInviteToken } from "@/features/workspaces/invite-token";
 import { JoinForm } from "@/features/workspaces/join-form";
 import { findInvite } from "@/features/workspaces/members";
@@ -21,6 +23,8 @@ export default async function InvitePage() {
   const valid = invite !== null && state === "valid";
   // A link never changes the role of someone already in the workspace (design rule 8d).
   const alreadyMember = valid && (await listMemberships(session.user.id)).some((m) => m.workspaceId === invite.workspaceId);
+  const t = await getTranslations("invite");
+  const bdi = (chunks: React.ReactNode) => <bdi>{chunks}</bdi>;
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md items-center p-6">
@@ -28,23 +32,25 @@ export default async function InvitePage() {
         {alreadyMember ? (
           <>
             <CardHeader>
-              <CardTitle>You&apos;re already a member of this workspace</CardTitle>
-              <CardDescription>Nothing has changed: ask an admin of <bdi>{invite.workspaceName}</bdi> if you need another role.</CardDescription>
+              <CardTitle>{t("alreadyMember")}</CardTitle>
+              <CardDescription>{t.rich("alreadyMemberExplain", { name: invite.workspaceName, bdi })}</CardDescription>
             </CardHeader>
             <CardContent>
               <Button asChild variant="outline">
-                <Link href="/">Go to your dashboard</Link>
+                <Link href="/">{t("dashboard")}</Link>
               </Button>
             </CardContent>
           </>
         ) : valid ? (
           <>
             <CardHeader>
-              <CardTitle>Join <bdi>{invite.workspaceName}</bdi></CardTitle>
-              <CardDescription>You&apos;ll see its projects, tasks and customers, and can work on them.</CardDescription>
+              <CardTitle>{t.rich("join", { name: invite.workspaceName, bdi })}</CardTitle>
+              <CardDescription>{t("joinExplain")}</CardDescription>
             </CardHeader>
             <CardContent>
-              <JoinForm />
+              <ClientMessages namespaces={["invite"]}>
+                <JoinForm />
+              </ClientMessages>
             </CardContent>
           </>
         ) : (
@@ -52,13 +58,13 @@ export default async function InvitePage() {
             <CardHeader>
               <CardTitle>
                 {/* A deleted partner company's link (design rule 8c). */}
-                {state === "partner-deleted" ? "This invite link is no longer valid" : "This invite link is invalid or has expired"}
+                {state === "partner-deleted" ? t("noLongerValid") : t("invalid")}
               </CardTitle>
-              <CardDescription>Ask a workspace admin for a new link.</CardDescription>
+              <CardDescription>{t("askAdmin")}</CardDescription>
             </CardHeader>
             <CardContent>
               <Button asChild variant="outline">
-                <Link href="/">Go to your dashboard</Link>
+                <Link href="/">{t("dashboard")}</Link>
               </Button>
             </CardContent>
           </>

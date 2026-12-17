@@ -41,4 +41,15 @@ describe("invalid", () => {
 
     expect(invalid("Bad", data).values).toEqual({ name: "x" });
   });
+
+  it("carries the values a message key's placeholders need", () => {
+    const data = new FormData();
+    data.set("name", "Acme");
+
+    expect(invalid("customerForm.errors.deleteSubCompaniesFirst", data, undefined, { names: "Acme Retail" })).toEqual({
+      error: "customerForm.errors.deleteSubCompaniesFirst",
+      errorValues: { names: "Acme Retail" },
+      values: { name: "Acme" },
+    });
+  });
 });

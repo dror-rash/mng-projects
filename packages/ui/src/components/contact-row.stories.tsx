@@ -15,6 +15,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 export const Primary: Story = { args: { primary: true } };
+/** The badge in the page's language (the caller translates it). */
+export const PrimaryInHebrew: Story = { args: { primary: true, primaryLabel: "ראשי", role: "מנהלת שיווק" } };
 export const NameOnly: Story = { args: { role: null, email: null, phone: null } };
 export const WithActions: Story = {
   args: {

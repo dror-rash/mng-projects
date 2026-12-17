@@ -14,8 +14,9 @@ import { requireWorkspaceForAction } from "./require-workspace";
 import { removeWorkspaceFiles } from "./workspace-files";
 import { confirmsWorkspaceName, parseWorkspaceName } from "./workspace-name";
 
-const ADMINS_ONLY = "Only admins can manage this workspace";
-const WRONG_NAME = "Type the workspace name exactly to delete it";
+// Message keys (ADR-0011): the settings forms translate them.
+const ADMINS_ONLY = "workspaceSettings.errors.adminsOnly";
+const WRONG_NAME = "workspaceSettings.errors.wrongName";
 
 /**
  * Locks the workspace row (as `changeMembership` does) and returns its name if `userId` is still an
@@ -42,7 +43,7 @@ export async function renameWorkspaceAction(_prev: FormState, formData: FormData
   }
   const name = parseWorkspaceName(formData.get("name"));
   if (!name.ok) {
-    return invalid(name.error, formData, "name");
+    return invalid(name.error, formData, "name", name.values);
   }
   const renamed = await withAccess(session.user.id, async () => {
     const tx = getDb();

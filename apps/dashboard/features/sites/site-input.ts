@@ -9,7 +9,8 @@ export type SiteInput = {
   longitude: string | null;
 };
 
-type Result = { ok: true; value: SiteInput } | { ok: false; field: string; error: string };
+/** `error` is a key in the catalogue (ADR-0011), filled in with `values`: the form translates it. */
+type Result = { ok: true; value: SiteInput } | { ok: false; field: string; error: string; values?: Record<string, number> };
 
 const MAX = { name: 200, address: 500, accessNotes: 5000 };
 
@@ -28,24 +29,24 @@ export function parseSiteInput(formData: FormData): Result {
   const optional = (field: string) => text(field) || null;
 
   const name = text("name");
-  if (!name) return { ok: false, field: "name", error: "Site name is required" };
-  if (name.length > MAX.name) return { ok: false, field: "name", error: `Keep the name under ${MAX.name} characters` };
+  if (!name) return { ok: false, field: "name", error: "siteForm.errors.nameRequired" };
+  if (name.length > MAX.name) return { ok: false, field: "name", error: "siteForm.errors.nameTooLong", values: { max: MAX.name } };
   if (text("address").length > MAX.address) {
-    return { ok: false, field: "address", error: `Keep the address under ${MAX.address} characters` };
+    return { ok: false, field: "address", error: "siteForm.errors.addressTooLong", values: { max: MAX.address } };
   }
   if (text("accessNotes").length > MAX.accessNotes) {
-    return { ok: false, field: "accessNotes", error: `Keep the access notes under ${MAX.accessNotes} characters` };
+    return { ok: false, field: "accessNotes", error: "siteForm.errors.accessNotesTooLong", values: { max: MAX.accessNotes } };
   }
 
   const rawLatitude = text("latitude");
   const rawLongitude = text("longitude");
   if (!rawLatitude !== !rawLongitude) {
-    return { ok: false, field: rawLatitude ? "longitude" : "latitude", error: "Enter both latitude and longitude, or neither" };
+    return { ok: false, field: rawLatitude ? "longitude" : "latitude", error: "siteForm.errors.bothCoordinates" };
   }
   const latitude = coordinate(rawLatitude, 90);
-  if (latitude === "invalid") return { ok: false, field: "latitude", error: "Enter a latitude between -90 and 90" };
+  if (latitude === "invalid") return { ok: false, field: "latitude", error: "siteForm.errors.invalidLatitude" };
   const longitude = coordinate(rawLongitude, 180);
-  if (longitude === "invalid") return { ok: false, field: "longitude", error: "Enter a longitude between -180 and 180" };
+  if (longitude === "invalid") return { ok: false, field: "longitude", error: "siteForm.errors.invalidLongitude" };
 
   return { ok: true, value: { name, address: optional("address"), accessNotes: optional("accessNotes"), latitude, longitude } };
 }

@@ -31,6 +31,16 @@ describe("ContactRow", () => {
     expect(within(avi!).queryByText("Primary")).not.toBeInTheDocument();
   });
 
+  it("says Primary in the language it is given", () => {
+    render(
+      <ul>
+        <ContactRow name="Dana Levi" primary primaryLabel="ראשי" />
+      </ul>,
+    );
+
+    expect(screen.getByText("ראשי")).toBeInTheDocument();
+  });
+
   it("renders the actions it is given", () => {
     render(
       <ul>

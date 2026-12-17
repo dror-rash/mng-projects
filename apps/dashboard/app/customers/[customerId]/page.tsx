@@ -3,7 +3,9 @@ import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
+import { ClientMessages } from "@/features/language/client-messages";
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
 import { recordWorkspace } from "@/features/layout/record-workspace";
@@ -11,7 +13,7 @@ import { ContactsSection } from "@/features/organizations/contacts/contacts-sect
 import { listContacts } from "@/features/organizations/contacts/queries";
 import { NotesSection } from "@/features/organizations/notes/notes-section";
 import { listNotes } from "@/features/organizations/notes/queries";
-import { organizationStatusLabel } from "@/features/organizations/organization-kinds";
+import { organizationStatusLabelKey } from "@/features/organizations/organization-kinds";
 import { getOrganizationForUser, listSubCompanies } from "@/features/organizations/queries";
 import { SubCompaniesSection } from "@/features/organizations/sub-companies-section";
 import { listCustomerSites } from "@/features/sites/queries";
@@ -46,7 +48,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
   // Starting a project for this customer: admins, like changing it (partners start their own with task 049).
   const canStartProjects = customer.canChange;
   const isTopLevel = customer.parentId === null;
-  const [contacts, notes, projects, projectCounts, openTasks, subCompanies, sites, locale] = await Promise.all([
+  const [contacts, notes, projects, projectCounts, openTasks, subCompanies, sites, locale, t, statusText] = await Promise.all([
     listContacts(session.user.id, customer.id),
     listNotes(session.user.id, customer.id),
     listCustomerProjects(session.user.id, customer.workspaceId, customer.id),
@@ -55,12 +57,14 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
     isTopLevel ? listSubCompanies(session.user.id, customer.workspaceId, customer.id) : Promise.resolve([]),
     listCustomerSites(session.user.id, customer.id),
     pageLocale(),
+    getTranslations("customerPage"),
+    getTranslations("organizationStatus"),
   ]);
 
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} {...await recordWorkspace(session.user.id, workspace, customer.workspaceId)} className="max-w-4xl space-y-6 p-6">
-      <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-        <Link href="/customers" className="hover:underline">Customers</Link>
+      <nav aria-label={t("breadcrumb")} className="text-sm text-muted-foreground">
+        <Link href="/customers" className="hover:underline">{t("customers")}</Link>
       </nav>
 
       <section className="flex flex-wrap items-start justify-between gap-4">
@@ -68,26 +72,30 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
           <h1 dir="auto" className="text-2xl font-bold tracking-tight">{customer.name}</h1>
           {customer.parentId && customer.parentName && (
             <p className="text-sm text-muted-foreground">
-              Part of{" "}
-              <Link href={`/customers/${customer.parentId}`} dir="auto" className="font-medium text-foreground hover:underline">
-                {customer.parentName}
-              </Link>
+              {t.rich("partOf", {
+                name: customer.parentName,
+                link: (chunks) => (
+                  <Link href={`/customers/${customer.parentId}`} dir="auto" className="font-medium text-foreground hover:underline">
+                    {chunks}
+                  </Link>
+                ),
+              })}
             </p>
           )}
           <div className="flex flex-wrap items-center gap-2">
-            <Badge>{organizationStatusLabel(customer.status)}</Badge>
-            {customer.tags.map((t) => (
-              <Badge key={t} variant="outline" dir="auto">{t}</Badge>
+            <Badge>{statusText(organizationStatusLabelKey(customer.status))}</Badge>
+            {customer.tags.map((tag) => (
+              <Badge key={tag} variant="outline" dir="auto">{tag}</Badge>
             ))}
           </div>
         </div>
         {customer.canChange && (
           <div className="flex gap-2">
             <Button asChild variant="outline" size="sm">
-              <Link href={`/customers/${customer.id}/edit`}>Edit customer</Link>
+              <Link href={`/customers/${customer.id}/edit`}>{t("edit")}</Link>
             </Button>
             <Button asChild variant="ghost" size="sm">
-              <Link href={`/customers/${customer.id}/delete`}>Delete customer</Link>
+              <Link href={`/customers/${customer.id}/delete`}>{t("delete")}</Link>
             </Button>
           </div>
         )}
@@ -95,25 +103,25 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Details</CardTitle>
+          <CardTitle className="text-base">{t("details")}</CardTitle>
         </CardHeader>
         <CardContent>
           <dl className="grid gap-4 sm:grid-cols-2">
-            <Detail label="Email">
+            <Detail label={t("email")}>
               {customer.email ? <a href={`mailto:${customer.email}`} dir="auto" className="hover:underline">{customer.email}</a> : missing}
             </Detail>
-            <Detail label="Phone">
+            <Detail label={t("phone")}>
               {customer.phone ? <a href={`tel:${customer.phone.replace(/[^\d+]/g, "")}`} className="hover:underline">{customer.phone}</a> : missing}
             </Detail>
-            <Detail label="Website">
+            <Detail label={t("website")}>
               {customer.website ? (
                 <a href={customer.website} target="_blank" rel="noopener noreferrer" className="hover:underline">
                   {customer.website}
                 </a>
               ) : missing}
             </Detail>
-            <Detail label="Company / tax ID">{customer.companyId ?? missing}</Detail>
-            <Detail label="Address">
+            <Detail label={t("companyId")}>{customer.companyId ? <bdi>{customer.companyId}</bdi> : missing}</Detail>
+            <Detail label={t("address")}>
               {customer.address ? <span dir="auto" className="whitespace-pre-wrap">{customer.address}</span> : missing}
             </Detail>
           </dl>
@@ -122,14 +130,14 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">General information</CardTitle>
+          <CardTitle className="text-base">{t("about")}</CardTitle>
         </CardHeader>
         <CardContent>
           {customer.about ? (
-            <p className="whitespace-pre-wrap text-sm">{customer.about}</p>
+            <p dir="auto" className="whitespace-pre-wrap text-sm">{customer.about}</p>
           ) : (
             <p className="text-sm text-muted-foreground">
-              {customer.canChange ? <>Nothing yet. Use &ldquo;Edit customer&rdquo; to add it.</> : "Nothing yet."}
+              {customer.canChange ? t("nothingYetCanEdit") : t("nothingYet")}
             </p>
           )}
         </CardContent>
@@ -141,20 +149,16 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
 
       <section aria-labelledby="projects-heading" className="space-y-3">
         <div className="flex items-center justify-between gap-4">
-          <h2 id="projects-heading" className="text-base font-semibold">Projects</h2>
+          <h2 id="projects-heading" className="text-base font-semibold">{t("projects")}</h2>
           {canStartProjects && (
             <Button asChild variant="outline" size="sm">
-              <Link href={`/projects/new?customer=${customer.id}`}>New project</Link>
+              <Link href={`/projects/new?customer=${customer.id}`}>{t("newProject")}</Link>
             </Button>
           )}
         </div>
         {projects.length === 0 ? (
           <Card className="border-dashed p-6 text-center text-sm text-muted-foreground">
-            {canStartProjects ? (
-              <>No projects for this customer yet. Use &ldquo;New project&rdquo; to start one.</>
-            ) : (
-              "No projects for this customer yet."
-            )}
+            {canStartProjects ? t("noProjectsCanStart") : t("noProjects")}
           </Card>
         ) : (
           <ProjectList projects={projects} progress={summarizeProjectStatusCounts(projectCounts)} showCustomer={subCompanies.length > 0} locale={locale} />
@@ -164,22 +168,23 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
       <section aria-labelledby="open-tasks-heading">
         <Card>
           <CardHeader>
-            <CardTitle id="open-tasks-heading" className="text-base">Open tasks</CardTitle>
+            <CardTitle id="open-tasks-heading" className="text-base">{t("openTasks")}</CardTitle>
           </CardHeader>
           <CardContent>
             {openTasks.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No open tasks for this customer.</p>
+              <p className="text-sm text-muted-foreground">{t("noOpenTasks")}</p>
             ) : (
               <ul className="divide-y">
-                {openTasks.map((t) => (
-                  <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
-                    <Link href={`/projects/${t.projectId}/tasks/${t.id}`} dir="auto" className="text-sm font-medium hover:underline">
-                      {t.title}
+                {openTasks.map((task) => (
+                  <li key={task.id} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
+                    <Link href={`/projects/${task.projectId}/tasks/${task.id}`} dir="auto" className="text-sm font-medium hover:underline">
+                      {task.title}
                     </Link>
                     <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <bdi>{t.projectName}</bdi>
+                      <bdi>{task.projectName}</bdi>
                       <Badge variant="outline">
-                        {TASK_STATUSES.find((s) => s.status === t.status)?.label ?? "To do"}
+                        {/* The task status label is task 098's (`taskStatus` messages); English until it merges. */}
+                        {TASK_STATUSES.find((s) => s.status === task.status)?.label ?? "To do"}
                       </Badge>
                     </span>
                   </li>
@@ -190,13 +195,16 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
         </Card>
       </section>
 
-      <ContactsSection
-        customerId={customer.id}
-        contacts={contacts}
-        primaryContactId={customer.primaryContactId}
-        readOnly={!customer.canChange}
-      />
-      <NotesSection customerId={customer.id} notes={notes} readOnly={!customer.canChange} locale={locale} />
+      {/* The contact and note forms are client islands with their own messages (ADR-0011). */}
+      <ClientMessages namespaces={["contacts", "contactForm", "noteForm"]}>
+        <ContactsSection
+          customerId={customer.id}
+          contacts={contacts}
+          primaryContactId={customer.primaryContactId}
+          readOnly={!customer.canChange}
+        />
+        <NotesSection customerId={customer.id} notes={notes} readOnly={!customer.canChange} locale={locale} />
+      </ClientMessages>
     </AppFrame>
   );
 }

@@ -18,6 +18,11 @@ describe("ConfirmByName", () => {
     expect(screen.getByLabelText("Type the name to confirm")).toHaveAccessibleDescription(/Type the workspace name exactly/);
   });
 
+  it("asks in the language it is given", () => {
+    render(<ConfirmByName name="Acme Team" action="מחיקה" label="יש להקליד את השם לאישור" hint={<>יש להקליד <strong>Acme Team</strong></>} />);
+    expect(screen.getByLabelText("יש להקליד את השם לאישור")).toHaveAccessibleDescription("יש להקליד Acme Team");
+  });
+
   it("disables the button while pending", () => {
     render(<ConfirmByName name="Acme Team" action="Delete workspace" pending />);
     expect(screen.getByRole("button", { name: "Delete workspace" })).toBeDisabled();

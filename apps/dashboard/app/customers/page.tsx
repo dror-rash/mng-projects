@@ -2,6 +2,7 @@ import { Button } from "@repo/ui/button";
 import { FilterChip } from "@repo/ui/filter-chip";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { canChangeCustomers, canSeeCustomers } from "@/features/access/scope";
 import { AppFrame } from "@/features/layout/app-frame";
@@ -28,48 +29,50 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
     notFound();
   }
 
-  const [customers, tags] = await Promise.all([
+  const [customers, tags, t, statusText] = await Promise.all([
     listTopLevelCustomers(session.user.id, workspace.id, { status, tag }),
     listTopLevelCustomerTags(session.user.id, workspace.id),
+    getTranslations("customers"),
+    getTranslations("organizationStatus"),
   ]);
 
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} workspaceName={workspace.name} className="max-w-6xl space-y-6 p-6">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold tracking-tight">Customers</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{t("heading")}</h1>
         {canChangeCustomers(workspace.role) && (
           <Button asChild>
-            <Link href="/customers/new">New customer</Link>
+            <Link href="/customers/new">{t("newCustomer")}</Link>
           </Button>
         )}
       </div>
 
       <div className="space-y-3">
-        <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
+        <nav aria-label={t("statusFilter")} className="flex flex-wrap gap-2">
           <FilterChip selected={!status}>
-            <Link href={link({ status: undefined })}>All statuses</Link>
+            <Link href={link({ status: undefined })}>{t("allStatuses")}</Link>
           </FilterChip>
           {ORGANIZATION_STATUSES.map((s) => (
             <FilterChip key={s.status} selected={status === s.status}>
-              <Link href={link({ status: s.status })}>{s.label}</Link>
+              <Link href={link({ status: s.status })}>{statusText(s.labelKey)}</Link>
             </FilterChip>
           ))}
         </nav>
         {(tags.length > 0 || tag) && (
-          <nav aria-label="Filter by tag" className="flex flex-wrap items-center gap-2">
-            <span className="text-sm text-muted-foreground">Tags:</span>
+          <nav aria-label={t("tagFilter")} className="flex flex-wrap items-center gap-2">
+            <span className="text-sm text-muted-foreground">{t("tags")}</span>
             <FilterChip selected={!tag}>
-              <Link href={link({ tag: undefined })}>Any tag</Link>
+              <Link href={link({ tag: undefined })}>{t("anyTag")}</Link>
             </FilterChip>
-            {tags.map((t) => (
-              <FilterChip key={t} selected={sameTag(tag, t)}>
-                <Link href={link({ tag: t })}>{t}</Link>
+            {tags.map((name) => (
+              <FilterChip key={name} selected={sameTag(tag, name)}>
+                <Link href={link({ tag: name })} dir="auto">{name}</Link>
               </FilterChip>
             ))}
             {/* A filter from an old link or a typo still shows, so it can be seen and cleared. */}
-            {tag && !tags.some((t) => sameTag(tag, t)) && (
+            {tag && !tags.some((name) => sameTag(tag, name)) && (
               <FilterChip selected>
-                <Link href={link({ tag })}>{tag}</Link>
+                <Link href={link({ tag })} dir="auto">{tag}</Link>
               </FilterChip>
             )}
           </nav>

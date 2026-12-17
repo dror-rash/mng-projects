@@ -13,6 +13,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Idle: Story = {};
+/** Its texts in the page's language (the caller translates them). */
+export const InHebrew: Story = {
+  args: { label: "העתקת קישור ההזמנה", copiedLabel: "הועתק", failedLabel: "ההעתקה נכשלה" },
+};
 
 export const Copied: Story = {
   play: async ({ canvasElement }) => {

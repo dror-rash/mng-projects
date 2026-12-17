@@ -1,7 +1,9 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { canChangeCustomers } from "@/features/access/scope";
+import { ClientMessages } from "@/features/language/client-messages";
 import { AppFrame } from "@/features/layout/app-frame";
 import { firstParam } from "@/features/navigation/search-params";
 import { CustomerForm } from "@/features/organizations/customer-form";
@@ -18,7 +20,7 @@ export default async function NewCustomerPage({ searchParams }: { searchParams: 
   if (!canChangeCustomers(workspace.role)) {
     notFound();
   }
-  const parentChoices = await listParentChoices(session.user.id, workspace.id);
+  const [parentChoices, t] = await Promise.all([listParentChoices(session.user.id, workspace.id), getTranslations("customerForm")]);
   // Only a parent the select offers is preselected; anything else starts as None.
   const defaultParentId = parentChoices.some((c) => c.id === parent) ? parent : undefined;
 
@@ -26,10 +28,12 @@ export default async function NewCustomerPage({ searchParams }: { searchParams: 
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} workspaceName={workspace.name} className="max-w-3xl p-6">
       <Card>
         <CardHeader>
-          <CardTitle>{defaultParentId ? "New sub-company" : "New customer"}</CardTitle>
+          <CardTitle>{defaultParentId ? t("newSubHeading") : t("newHeading")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <CustomerForm workspaceId={workspace.id} parentChoices={parentChoices} defaultParentId={defaultParentId} />
+          <ClientMessages namespaces={["customerForm", "organizationStatus"]}>
+            <CustomerForm workspaceId={workspace.id} parentChoices={parentChoices} defaultParentId={defaultParentId} />
+          </ClientMessages>
         </CardContent>
       </Card>
     </AppFrame>
