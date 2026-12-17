@@ -257,3 +257,4 @@ Owner decisions (2026-11-11):
 - 2026-12-17 – Task 097 in review (lane 1): login, sign-up and not-found in Hebrew and English, per-field errors from the server (`noValidate`), the language switch on both pages.
 - 2026-12-17 – Task 097 done (PR #178): login, sign-up and not-found in Hebrew and English; the owner reviews the Hebrew wording on the preview.
 - 2026-12-17 – Task 099 in review (lane 3): customers, sites, partners, members and invite links, workspace settings and switcher, crews and Deleted in Hebrew and English; their form errors are catalogue keys.
+- 2026-12-17 – Task 099 done (PR #181): customers, sites, partners, members, workspace, crews and Deleted in Hebrew.
