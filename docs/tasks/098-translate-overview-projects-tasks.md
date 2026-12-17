@@ -1,6 +1,6 @@
 # Task 098: Translate the overview, projects and tasks
 
-- **Status:** in-progress
+- **Status:** in-review
 - **Milestone:** M14 Hebrew and English
 - **Zone / package:** `apps/dashboard` (`features/projects`, `features/tasks`, `features/forms`, `features/language`, the home page, All projects, project, task and My tasks pages), `e2e` (one step). The menu, navigation and workspace header parts first planned here were left to task 097.
 - **Feature file:** `docs/features/language.feature` (`@task:098`)
