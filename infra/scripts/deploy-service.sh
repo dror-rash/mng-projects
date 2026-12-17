@@ -23,7 +23,7 @@ service="$(service_name "$zone")"
 
 # DB_POOL_MAX: connections per instance, per environment (environment.sh), the same for every zone.
 env_vars="CLOUD_SQL_CONNECTION_NAME=${CLOUDSQL_CONNECTION},DB_USER=${DB_LOGIN},DB_NAME=${DB_NAME},DB_POOL_MAX=${DB_POOL_MAX}"
-# The structured logger (task 138): the project links log lines to traces; APP_ENV and LOG_LEVEL per environment
+# The structured logger (task 141): the project links log lines to traces; APP_ENV and LOG_LEVEL per environment
 # (environment.sh); RELEASE names the build.
 env_vars="${env_vars},GOOGLE_CLOUD_PROJECT=${PROJECT},APP_ENV=${APP_ENV},RELEASE=${RELEASE},LOG_LEVEL=${LOG_LEVEL}"
 flags=()

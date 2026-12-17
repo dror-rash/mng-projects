@@ -25,7 +25,7 @@ PREVIEW_RUNTIME_PASSWORD_SECRET="db-preview-password"
 MAIN_DB_CONNECTIONS="12"
 MAIN_DB_POOL_MAX="4"                                     # 3 zones x 1 instance (max_instances) x 4 = 12
 PREVIEW_DB_POOL_MAX="2"                                  # 3 zones x 1 instance x 2 = 6 per active preview
-# The structured logger's `environment` field and minimum severity (task 138).
+# The structured logger's `environment` field and minimum severity (task 141).
 MAIN_APP_ENV="production"
 PREVIEW_APP_ENV="preview"
 MAIN_LOG_LEVEL="INFO"

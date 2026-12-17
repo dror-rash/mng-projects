@@ -72,7 +72,7 @@ expect "previews run 2 database connections per instance" 2                    "
 expect "main runs 4 database connections per instance"   4                    "$(in_env false '$DB_POOL_MAX')"
 expect "previews' DB_POOL_MAX is PREVIEW_DB_POOL_MAX"   "$(in_env true '$PREVIEW_DB_POOL_MAX')" "$(in_env true '$DB_POOL_MAX')"
 expect "main's DB_POOL_MAX is MAIN_DB_POOL_MAX"         "$(in_env false '$MAIN_DB_POOL_MAX')"   "$(in_env false '$DB_POOL_MAX')"
-# Task 138: the structured logger's environment and minimum level.
+# Task 141: the structured logger's environment and minimum level.
 expect "previews' APP_ENV is preview"                  preview                     "$(in_env true '$APP_ENV')"
 expect "main's APP_ENV is production"                  production                  "$(in_env false '$APP_ENV')"
 expect "previews log from DEBUG"                       DEBUG                       "$(in_env true '$LOG_LEVEL')"

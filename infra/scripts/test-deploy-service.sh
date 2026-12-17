@@ -39,7 +39,7 @@ check "a preview is a tagged no-traffic revision"          sh -c "grep -q -- '--
 check "a preview deploys the image by digest"              sh -c "grep -q -- '--image $DIGEST' '$TMP/log'"
 check "a preview gets the preview bucket"                  sh -c "grep -q 'STORAGE_BUCKET=demo-files-preview' '$TMP/log'"
 check "a preview runs a pool of 2 per instance"            sh -c "grep -Eq '[ ,]DB_POOL_MAX=2(,| |$)' '$TMP/log'"
-# Task 138: what the structured logger reads (project for trace links, environment, release, minimum level).
+# Task 141: what the structured logger reads (project for trace links, environment, release, minimum level).
 check "a preview names the project for trace links"        sh -c "grep -Eq '[ ,]GOOGLE_CLOUD_PROJECT=demo(,| |$)' '$TMP/log'"
 check "a preview's APP_ENV is preview"                     sh -c "grep -Eq '[ ,]APP_ENV=preview(,| |$)' '$TMP/log'"
 check "a preview's RELEASE is the short SHA"               sh -c "grep -Eq '[ ,]RELEASE=abc1234(,| |$)' '$TMP/log'"

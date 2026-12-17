@@ -465,7 +465,7 @@ check "ci.yml's fake-gcs-server allows every header createUploadUrl sends (in ev
 check "docker-compose.yml's fake-gcs-server allows every header createUploadUrl sends" allows_upload_headers compose_cors_headers
 check "infra/storage.tf's bucket CORS allows every header createUploadUrl sends" allows_upload_headers tf_cors_headers
 
-# --- Release for the logs (task 138) ---
+# --- Release for the logs (task 141) ---
 # deploy-service.sh sets RELEASE on every revision; the Environment step derives it from the commit the run builds
 # (GITHUB_SHA, also BUILD_CONTEXT's) and exports it to the later steps, before the first deploy.
 ENV_STEP="$(awk '/^      - / { inside = ($0 ~ /^      - name: Environment$/) } /^[^ ]/ { inside = 0 } inside' "$WF")"

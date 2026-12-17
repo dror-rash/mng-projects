@@ -23,7 +23,7 @@ Logs are free text today, so Cloud Logging can't filter them by field, Error Rep
 - `docs/ops/DECISIONS.md`: where this repo differs from the brief.
 
 ## Out of scope
-- Deploy env vars (`GOOGLE_CLOUD_PROJECT`, `APP_ENV`, `RELEASE`, `LOG_LEVEL`): task 138.
+- Deploy env vars (`GOOGLE_CLOUD_PROJECT`, `APP_ENV`, `RELEASE`, `LOG_LEVEL`): task 141.
 - Staging: task 139.
 - Client-side (browser) error reporting.
 

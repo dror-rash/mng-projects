@@ -1,4 +1,4 @@
-# Task 138: Logging env vars on every Cloud Run revision
+# Task 141: Logging env vars on every Cloud Run revision
 
 - **Status:** in-progress
 - **Type:** infra
@@ -8,7 +8,7 @@
 - **Zone / package:** `infra/scripts/` (`environment.sh`, `deploy-service.sh`), `.github/workflows/deploy.yml`, `infra/README.md`
 - **Feature file:** none (deploy configuration; covered by the infra script tests)
 
-Live progress (lane, step, blockers) is on the board: `python3 scripts/task.py show 138`.
+Live progress (lane, step, blockers) is on the board: `python3 scripts/task.py show 141`.
 
 ## Why
 The structured JSON logger reads `GOOGLE_CLOUD_PROJECT` (to link log lines to traces), `APP_ENV`, `RELEASE` and
@@ -60,6 +60,7 @@ other environment's values.
 ## Progress log
 - 2026-12-14 – task file; tests red, then implementation.
 - 2026-12-14 – green: test-deploy-service 24/24, test-environment 57/57, test-workflows 153/153; lint and typecheck pass. Not deployed: merging to `main` deploys production.
+- 2026-12-17 – Renumbered from 138 to 141: PR #176 (faster CI) also took 138 and merged first.
 
 ## Parking lot
 - Cloud Run also sets `K_REVISION`; the logger could add it as a field if a revision name is ever wanted.
