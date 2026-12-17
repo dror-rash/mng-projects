@@ -38,18 +38,24 @@ When("I sign up with a new account", async ({ page, account }) => {
   await page.getByRole("button", { name: "Create account" }).click();
 });
 
+// The login form's fields and button in either language (task 097). Exact, so in English they match what the
+// plain "Email" / "Password" / "Log in" did; the Hebrew words must equal the shell catalogue's.
+const EMAIL_LABEL = /^(Email|אימייל)$/;
+const PASSWORD_LABEL = /^(Password|סיסמה)$/;
+const LOG_IN_BUTTON = /^(Log in|התחברות)$/;
+
 When("I log in with my email and password", async ({ page, account }) => {
-  await page.getByLabel("Email").fill(account.email);
-  await page.getByLabel("Password").fill(account.password);
+  await page.getByLabel(EMAIL_LABEL).fill(account.email);
+  await page.getByLabel(PASSWORD_LABEL).fill(account.password);
   await pacer.wait(SIGN_IN_PATH);
-  await page.getByRole("button", { name: "Log in" }).click();
+  await page.getByRole("button", { name: LOG_IN_BUTTON }).click();
 });
 
 When("I log in with the wrong password", async ({ page, account }) => {
-  await page.getByLabel("Email").fill(account.email);
-  await page.getByLabel("Password").fill("not-the-password-123");
+  await page.getByLabel(EMAIL_LABEL).fill(account.email);
+  await page.getByLabel(PASSWORD_LABEL).fill("not-the-password-123");
   await pacer.wait(SIGN_IN_PATH);
-  await page.getByRole("button", { name: "Log in" }).click();
+  await page.getByRole("button", { name: LOG_IN_BUTTON }).click();
 });
 
 When("I log out", async ({ page }) => {
@@ -100,14 +106,14 @@ const LOCKED_MESSAGE = "Too many failed sign-ins. Try again in 15 minutes.";
 
 /** Submits the login form and waits for the sign-in answer, so repeated tries are each counted before the next. */
 async function logInOnce(page: Page, email: string, password: string) {
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
+  await page.getByLabel(EMAIL_LABEL).fill(email);
+  await page.getByLabel(PASSWORD_LABEL).fill(password);
   await pacer.wait(SIGN_IN_PATH);
   await Promise.all([
     page.waitForResponse((response) => new URL(response.url()).pathname === SIGN_IN_PATH),
-    page.getByRole("button", { name: "Log in" }).click(),
+    page.getByRole("button", { name: LOG_IN_BUTTON }).click(),
   ]);
-  await expect(page.getByRole("button", { name: "Log in" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: LOG_IN_BUTTON })).toBeEnabled();
 }
 
 When("I log in with the wrong password {int} times", async ({ page, account }, times: number) => {

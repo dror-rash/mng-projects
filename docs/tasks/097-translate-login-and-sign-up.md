@@ -86,6 +86,7 @@ Answered by the owner on 2026-12-17 (all recommendations accepted):
 - 2026-11-13 – Scope: the shell's language switch moved here from task 094. No scenario chooses the language on the login page yet; Storybook covers the switch.
 - 2026-12-17 – Started in lane 1 (`feat/translate-login-and-sign-up`).
 - 2026-12-17 – Owner answered the open questions (see Decisions): `noValidate`, server-side error mapping, one error per field, an English invalid-email scenario, the lockout message in scope. Scope, acceptance criteria and `language.feature` updated.
+- 2026-12-17 – Spec-writer: `@wip` removed from the three `@task:097` scenarios; the shared login steps (`I log in with my email and password`, `I log in with the wrong password`, `logInOnce`) find "Email"/"אימייל", "Password"/"סיסמה" and "Log in"/"התחברות" by exact label in either language. Red run: the Hebrew login error is missing, the sign-up page has no "אימייל" label, and the English sign-up form is stopped by the browser's own validation (no `noValidate`, so no POST).
 
 ## Parking lot
 - Gendered Hebrew forms (the default is plural/neutral wording).
