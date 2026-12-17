@@ -4,12 +4,24 @@ import { Given, origin, signUp, Then, When } from "./fixtures";
 import { createProject } from "./project-form";
 import { myRecordId } from "./sites.steps";
 
+// The stored value of each status the scenarios name (in English, whatever the page's language).
+const CUSTOMER_STATUS_VALUES: Record<string, string> = { Lead: "lead", Active: "active", Past: "past" };
+
+/** The customer form on `page` (new or edit), found by its name field. */
+function customerForm(page: Page) {
+  return page.locator("form").filter({ has: page.locator('input[name="name"]') });
+}
+
+// Finds the form's fields by their names, not their labels, so it works in any language (task 099).
 async function createCustomer(page: Page, name: string, status = "Active", tags = "") {
+  const statusValue = CUSTOMER_STATUS_VALUES[status];
+  expect(statusValue, `unknown customer status "${status}"`).toBeDefined();
   await page.goto("/dashboard/customers/new");
-  await page.getByLabel("Name", { exact: true }).fill(name);
-  await page.getByLabel("Status", { exact: true }).selectOption({ label: status });
-  await page.getByLabel("Tags", { exact: true }).fill(tags);
-  await page.getByRole("button", { name: "Save customer" }).click();
+  const form = customerForm(page);
+  await form.locator('input[name="name"]').fill(name);
+  await form.locator('select[name="status"]').selectOption(statusValue!);
+  await form.locator('input[name="tags"]').fill(tags);
+  await form.locator('button[type="submit"]').click();
   await expect(page).toHaveURL(/\/dashboard\/customers\/[^/]+$/);
   await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
 }

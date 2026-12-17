@@ -160,7 +160,7 @@ Feature: Hebrew and English
     And I press "שמירת שינויים"
     Then I see the error "יש להזין שם לפרויקט"
 
-  @wip @task:099
+  @task:099
   Scenario: Customers in Hebrew
     Given I am signed in with an existing account
     And my language cookie is set to "he"
@@ -171,7 +171,7 @@ Feature: Hebrew and English
     And I see the "פעיל" link
     And I see the "לשעבר" link
 
-  @wip @task:099
+  @task:099
   Scenario: A customer form error in Hebrew
     Given I am signed in with an existing account
     And my language cookie is set to "he"

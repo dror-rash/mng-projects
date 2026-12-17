@@ -40,5 +40,6 @@ As task 098, one feature folder at a time.
 - 2026-11-11 – Drafted with `language.feature` (`@wip`).
 - 2026-12-17 – Owner approved the status-filter rewrite of "Customers in Hebrew" (links, not a select); role names keep the default, owner reviews wording later.
 - 2026-12-17 – Started in lane 3 (branch `feat/translate-customers-sites-workspace`); planner READY.
+- 2026-12-17 – Spec-writer: removed `@wip` from the two `@task:099` scenarios; `createCustomer` and "I open the edit page of the customer" now find fields by name and the edit page by URL, so they work in Hebrew. Red: Hebrew heading "לקוחות" and label "אימייל" not found.
 
 ## Parking lot
