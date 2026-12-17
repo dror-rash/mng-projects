@@ -2,7 +2,7 @@ import { formatDay, type Locale } from "@repo/i18n";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@repo/ui/card";
 import { Meter } from "@repo/ui/meter";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 
 import type { TaskSummary } from "@/features/tasks/progress";
 
@@ -17,7 +17,8 @@ type Project = {
 
 const NO_TASKS: TaskSummary = { total: 0, done: 0, open: 0, completionRate: 0 };
 
-export async function ProjectList({
+/** Not `async`: `useTranslations` works in a Server Component and under `MessagesProvider` in tests (ARCHITECTURE.md). */
+export function ProjectList({
   projects,
   progress,
   showCustomer = true,
@@ -33,7 +34,7 @@ export async function ProjectList({
   /** The page's language, for the start date (UTC). */
   locale: Locale;
 }) {
-  const t = await getTranslations("projects");
+  const t = useTranslations("projects");
   return (
     <ul className="grid gap-4 md:grid-cols-2">
       {projects.map((project) => {
