@@ -156,7 +156,7 @@ Feature: Hebrew and English
     And my language cookie is set to "he"
     And I have a project named "Panel upgrade"
     When I am on the edit page of the "Panel upgrade" project
-    And I fill in "שם הפרויקט" with ""
+    And I fill in "שם הפרויקט" with "   "
     And I press "שמירת שינויים"
     Then I see the error "יש להזין שם לפרויקט"
 
