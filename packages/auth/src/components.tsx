@@ -4,7 +4,8 @@ import { Button } from "@repo/ui/button";
 
 import { authClient } from "./client";
 
-export function SignOutButton() {
+/** Signs out and goes home. `label` is the zone's translated "Log out" (task 097): this package has no catalogue. */
+export function SignOutButton({ label }: { label: string }) {
   return (
     <Button
       variant="outline"
@@ -13,7 +14,7 @@ export function SignOutButton() {
         window.location.assign("/"); // hard navigation: works from any zone
       }}
     >
-      Log out
+      {label}
     </Button>
   );
 }

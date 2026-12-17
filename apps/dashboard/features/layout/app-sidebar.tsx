@@ -28,7 +28,7 @@ export async function AppSidebar(props: AppSidebarProps) {
       theme={theme}
       locale={parseLocale(locale)}
       saveLanguage={chooseLanguageAction}
-      labels={{ menu: menu("label"), language: ui("label"), openMenu: menu("open"), closeMenu: menu("close") }}
+      labels={{ menu: menu("label"), language: ui("label"), openMenu: menu("open"), closeMenu: menu("close"), logOut: menu("logOut") }}
     />
   );
 }

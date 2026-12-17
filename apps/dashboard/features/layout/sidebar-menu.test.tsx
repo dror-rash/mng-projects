@@ -6,7 +6,7 @@ import { navFor } from "./nav";
 import { SidebarMenu, type SidebarMenuProps } from "./sidebar-menu";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
-vi.mock("@repo/auth/components", () => ({ SignOutButton: () => <button type="button">Log out</button> }));
+vi.mock("@repo/auth/components", () => ({ SignOutButton: ({ label }: { label: string }) => <button type="button">{label}</button> }));
 
 afterEach(cleanup);
 
@@ -18,7 +18,7 @@ const props: SidebarMenuProps = {
   items: navFor("admin").map((item) => ({ ...item, label: item.labelKey })),
   theme: "light",
   locale: "en",
-  labels: { menu: "Menu", language: "Language", openMenu: "Open menu", closeMenu: "Close menu" },
+  labels: { menu: "Menu", language: "Language", openMenu: "Open menu", closeMenu: "Close menu", logOut: "Log out" },
 };
 
 const switcher = (name: string) => screen.getByRole("link", { name: `${name}: switch workspace` });
