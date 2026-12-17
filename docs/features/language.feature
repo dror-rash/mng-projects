@@ -150,7 +150,7 @@ Feature: Hebrew and English
     And I see the heading "בתהליך"
     And I see the heading "הושלם"
 
-  @wip @task:098
+  @task:098
   Scenario: A project form error in Hebrew
     Given I am signed in with an existing account
     And my language cookie is set to "he"
