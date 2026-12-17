@@ -148,7 +148,7 @@
     "newHeading": "פרויקט חדש",
     "editHeading": "עריכת פרויקט",
     "copyHeading": "העתקה לפרויקט חדש",
-    "copyNote": "הפרויקט החדש יקבל את התיאור והמשימות של הפרויקט הזה, בלי משויכים. הפרויקט הזה יישאר כמו שהוא."
+    "copyNote": "הפרויקט החדש יקבל את התיאור והמשימות של הפרויקט הזה, בלי שיוך לאנשים. הפרויקט הזה יישאר כמו שהוא."
   },
   "taskForm": {
     "errors": {
@@ -166,7 +166,7 @@
     "description": "תיאור",
     "priority": "עדיפות",
     "dueDate": "תאריך יעד",
-    "assignee": "באחריות",
+    "assignee": "אחראי/ת",
     "unassigned": "לא משויכת",
     "customer": "לקוח",
     "noCustomer": "ללא לקוח",
@@ -174,7 +174,7 @@
   },
   "taskBoard": {
     "noTasks": "אין משימות",
-    "moveTo": "העבר ל־{status}",
+    "moveTo": "העברה ל־{status}",
     "deleteTask": "מחיקת משימה",
     "drag": "גרירת {title}",
     "due": "יעד: <time>{date}</time>",
@@ -187,7 +187,7 @@
     "moved": "{title} הועברה ל־{status}.",
     "stays": "{title} נשארת ב־{status}.",
     "cancelled": "בוטל. {title} נשארת ב־{status}.",
-    "instructions": "כדי להעביר את המשימה לעמודה אחרת, לחצו על רווח או Enter כדי להרים אותה, בחרו עמודה במקשי החיצים, ואז לחצו על רווח או Enter כדי להניח אותה, או על Escape כדי לבטל. כפתורי ״העבר ל־״ עושים את אותו הדבר.",
+    "instructions": "כדי להעביר את המשימה לעמודה אחרת, לחצו על רווח או Enter כדי להרים אותה, בחרו עמודה במקשי החיצים, ואז לחצו על רווח או Enter כדי להניח אותה, או על Escape כדי לבטל. כפתורי ״העברה ל־״ עושים את אותו הדבר.",
     "moveFailed": "לא הצלחנו להעביר את {title}. היא חזרה ל־{status}."
   },
   "overview": {
@@ -203,7 +203,7 @@
       "completionRateHint": "{done} מתוך {total} משימות הושלמו",
       "overdue": "באיחור",
       "overdueHint": "משימות פתוחות שתאריך היעד שלהן עבר",
-      "dueThisWeek": "יעד השבוע",
+      "dueThisWeek": "תאריך יעד השבוע",
       "dueThisWeekHint": "משימות פתוחות שתאריך היעד שלהן בשבעת הימים הקרובים, כולל היום"
     },
     "tasksByStatus": "משימות לפי סטטוס",
@@ -253,7 +253,7 @@
     "tiles": {
       "forCustomer": "עבור <customer>{name}</customer>",
       "started": "התחיל ב־{date}",
-      "tasksDone": "{done} מתוך {total, plural, one {משימה אחת} other {# משימות}} הושלמו"
+      "tasksDone": "{done, plural, one {# הושלמה} other {# הושלמו}} מתוך {total}"
     },
     "filters": {
       "label": "סינון פרויקטים",
