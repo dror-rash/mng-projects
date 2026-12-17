@@ -1,6 +1,6 @@
 # Task 099: Translate customers, sites, partners, members, settings and Deleted
 
-- **Status:** todo
+- **Status:** in-progress
 - **Milestone:** M14 Hebrew and English
 - **Zone / package:** `apps/dashboard` (`features/organizations`, `features/sites`, `features/partners`, `features/workspaces`, `features/crews`, `features/deleted`), `e2e`
 - **Feature file:** `docs/features/language.feature` (`@task:099`)
@@ -39,5 +39,6 @@ As task 098, one feature folder at a time.
 ## Progress log
 - 2026-11-11 – Drafted with `language.feature` (`@wip`).
 - 2026-12-17 – Owner approved the status-filter rewrite of "Customers in Hebrew" (links, not a select); role names keep the default, owner reviews wording later.
+- 2026-12-17 – Started in lane 3 (branch `feat/translate-customers-sites-workspace`); planner READY.
 
 ## Parking lot
