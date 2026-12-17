@@ -69,11 +69,16 @@ export function authErrors(error: AuthClientError, form: AuthForm): AuthErrorKey
   if (code === INVALID_FIELDS) {
     const named = (error.fields ?? {}) as Record<string, unknown>;
     const fields: AuthErrorKeys["fields"] = {};
+    let unknown = false;
     for (const field of FIELDS) {
       const fieldCode = named[field];
-      if (typeof fieldCode === "string") fields[field] = authErrorKey(fieldCode, form);
+      if (typeof fieldCode !== "string") continue;
+      // A field code we don't know gets the form's fallback, not a misleading message under the field.
+      if (Object.hasOwn(KEYS, fieldCode)) fields[field] = authErrorKey(fieldCode, form);
+      else unknown = true;
     }
-    return Object.keys(fields).length > 0 ? { fields } : { form: authErrorKey(undefined, form), fields };
+    const none = Object.keys(fields).length === 0;
+    return unknown || none ? { form: authErrorKey(undefined, form), fields } : { fields };
   }
   if (code !== undefined && Object.hasOwn(FIELD_OF, code)) return { fields: { [FIELD_OF[code]!]: authErrorKey(code, form) } };
   if (code === undefined && error.status === 429) return { form: "authErrors.tooManyRequests", fields: {} };
