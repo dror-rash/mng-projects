@@ -1,6 +1,7 @@
 import type { BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 
+import { logAuthFailure } from "./auth-events";
 import {
   type FieldErrors,
   INVALID_EMAIL,
@@ -61,6 +62,8 @@ export function authFieldChecks() {
           handler: createAuthMiddleware(async (ctx) => {
             const fields = fieldErrors(ctx.path, ctx.body);
             if (Object.keys(fields).length > 0) {
+              // Thrown here, the refusal never reaches authEvents' after hook: log it as that would.
+              logAuthFailure(ctx.path, 400);
               throw new APIError("BAD_REQUEST", { code: INVALID_FIELDS, message: "Check the fields", fields });
             }
           }),
