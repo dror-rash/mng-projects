@@ -41,8 +41,115 @@ jobs:
           SCAN_HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
         run: GITLEAKS="$RUNNER_TEMP/gitleaks" bash infra/scripts/scan-secrets.sh "$SCAN_BASE" "$SCAN_HEAD"
 
+  # What this run must cover (task 138): docs_only (a PR that changes only docs/ outside docs/features/: the heavy
+  # jobs skip) and scripts (verify's script tests run). Pushes to main run everything. verify runs the same script
+  # itself, so it never waits for or depends on this job.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.changes.outputs.docs_only }}
+      scripts: ${{ steps.changes.outputs.scripts }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The PR's merge commit and its first parent (the base).
+          fetch-depth: 2
+          persist-credentials: false
+      - id: changes
+        run: bash infra/scripts/ci-changes.sh "$GITHUB_EVENT_NAME"
+
   verify:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      # A docs-only PR runs only this (task 138): no test reads docs/ outside docs/features/.
+      - id: changes
+        run: bash infra/scripts/ci-changes.sh "$GITHUB_EVENT_NAME"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: steps.changes.outputs.docs_only != 'true'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.changes.outputs.docs_only != 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        if: steps.changes.outputs.docs_only != 'true'
+      - run: pnpm lint
+        if: steps.changes.outputs.docs_only != 'true'
+      - run: pnpm typecheck
+        if: steps.changes.outputs.docs_only != 'true'
+      - run: pnpm test
+        if: steps.changes.outputs.docs_only != 'true'
+      - run: pnpm build-storybook
+        if: steps.changes.outputs.docs_only != 'true'
+      # The script tests below run only when the change touches their inputs (ci-changes.sh's SCRIPT_INPUTS), and
+      # on every push to main (task 138).
+      # Deploy names per environment (task 068); no GCP access.
+      - run: bash infra/scripts/test-environment.sh
+        if: steps.changes.outputs.scripts == 'true'
+      - run: bash infra/scripts/test-deploy-service.sh
+        if: steps.changes.outputs.scripts == 'true'
+      # The deploy's demo-seed step stays main-only and non-blocking (task 076).
+      - run: bash infra/scripts/test-workflows.sh
+        if: steps.changes.outputs.scripts == 'true'
+      # The alerts and the budget (task 092): channel, policies, tfvars-only variables.
+      - run: bash infra/scripts/test-monitoring.sh
+        if: steps.changes.outputs.scripts == 'true'
+      # The workspace setup script (task 111): every environment path, with stubbed tools; installs nothing.
+      - run: bash scripts/test-setup.sh
+        if: steps.changes.outputs.scripts == 'true'
+      # The agents' guard hook (tasks 067, 084, 115): refusals, look-alikes, commits in a second worktree, and the
+      # lint/typecheck gate only for this project's commits.
+      - run: bash scripts/test-hooks.sh
+        if: steps.changes.outputs.scripts == 'true'
+        # The script sets it per case too. The task 115 gate cases unset it and put a fake pnpm first on PATH,
+        # so the real pnpm lint/typecheck never runs in this step.
+        env:
+          GUARD_SKIP_CHECKS: "1"
+
+  # The Playwright suite in 4 shards (task 138), in parallel with verify. Not named e2e*: the gate below is the
+  # `e2e` check.
+  playwright:
+    # The divisor is the matrix's size (strategy.job-total), so adding a shard can't skip tests.
+    name: playwright (${{ matrix.shard }}/${{ strategy.job-total }})
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    runs-on: ubuntu-latest
+    # A normal run takes 4–8 minutes; a stalled apt mirror once hung it for 6 hours.
+    timeout-minutes: 30
+    strategy:
+      # Every shard reports, so one failure doesn't hide another.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    services:
+      postgres:
+        # A fixed minor: the role check pins views, functions and policies by their deparsed text
+        # (infra/scripts/rls-pins.mjs, computed on 16.15), so a new image can't change them under us.
+        image: postgres:16.15
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: app
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d app"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/app
+      BETTER_AUTH_SECRET: ci-only-secret-that-is-at-least-32-characters-long
+      BETTER_AUTH_URL: http://localhost:3000
+      STORAGE_BUCKET: app-files
+      STORAGE_LOCAL_URL: http://localhost:4443
+      # Set: playwright.config.ts writes a blob report for the e2e gate to merge.
+      E2E_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,37 +159,59 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      # Next's build cache (task 138). A PR run reads main's cache and saves its own, which only that PR's later runs
+      # can read (GitHub's cache scoping). Not turbo's .turbo: each run would restore it, add its own build outputs
+      # (whole .next folders) and save it all under a new key, growing without bound toward the 10 GB cap. Next
+      # rewrites .next/cache in place, so it stays the size of the apps.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/*/.next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/**', 'packages/**', 'turbo.json', 'package.json', '!**/node_modules/**') }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+            next-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm build-storybook
-      # Deploy names per environment (task 068); no GCP access.
-      - run: bash infra/scripts/test-environment.sh
-      - run: bash infra/scripts/test-deploy-service.sh
-      # The deploy's demo-seed step stays main-only and non-blocking (task 076).
-      - run: bash infra/scripts/test-workflows.sh
-      # The alerts and the budget (task 092): channel, policies, tfvars-only variables.
-      - run: bash infra/scripts/test-monitoring.sh
-      # The workspace setup script (task 111): every environment path, with stubbed tools; installs nothing.
-      - run: bash scripts/test-setup.sh
-      # The agents' guard hook (tasks 067, 084, 115): refusals, look-alikes, commits in a second worktree, and the
-      # lint/typecheck gate only for this project's commits.
-      - run: bash scripts/test-hooks.sh
-        # The script sets it per case too. The task 115 gate cases unset it and put a fake pnpm first on PATH,
-        # so the real pnpm lint/typecheck never runs in this step.
-        env:
-          GUARD_SKIP_CHECKS: "1"
+      - id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{ print $2 }')" >> "$GITHUB_OUTPUT"
+        working-directory: e2e
+      # The browser, keyed on the Playwright version; the system packages (--with-deps) install on every run.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: e2e
+        timeout-minutes: 10
+      - run: pnpm build
+      - run: pnpm db:migrate
+      # Files (task 057): the same local storage server as docker-compose.yml. Service containers can't take
+      # its flags, so it starts here. -cors-headers lists every header a signed upload sends (task 085; kept in
+      # step with docker-compose.yml and infra/storage.tf, checked by infra/scripts/test-workflows.sh).
+      - run: >-
+          docker run -d --name storage -p 4443:4443 -v "$PWD/packages/storage/dev-bucket:/data"
+          fsouza/fake-gcs-server:1.52.2 -scheme http -port 4443 -public-host localhost:4443
+          -external-url http://localhost:4443 -data /data -cors-headers Content-Type,Content-Disposition,x-goog-if-generation-match,x-goog-content-length-range
+          && timeout 30 sh -c 'until curl -sf http://localhost:4443/storage/v1/b >/dev/null; do sleep 1; done'
+      - run: pnpm test:e2e --shard="$E2E_SHARD"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: blob-report-${{ matrix.shard }}
+          path: e2e/blob-report
+          retention-days: 1
+          # A re-run of one shard replaces its report. The file inside is report-<shard>.zip, so the gate's merged
+          # download holds one report per shard.
+          overwrite: true
 
-  e2e:
-    needs: verify
+  # The database, storage and deploy-script tests (task 138: moved out of e2e, in parallel). The e2e gate needs it.
+  db:
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
-    # A normal run takes 4–8 minutes; a stalled apt mirror once hung it for 6 hours.
-    timeout-minutes: 30
+    timeout-minutes: 15
     services:
       postgres:
-        # A fixed minor: the role check pins views, functions and policies by their deparsed text
-        # (infra/scripts/rls-pins.mjs, computed on 16.15), so a new image can't change them under us.
+        # The same fixed minor as the shards (rls-pins.mjs).
         image: postgres:16.15
         env:
           POSTGRES_USER: postgres
@@ -111,10 +240,6 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
-        working-directory: e2e
-        timeout-minutes: 10
-      - run: pnpm build
       - run: pnpm db:migrate
       # Row-level security against the migrated database (task 047).
       - run: pnpm --filter @repo/db test:db
@@ -128,9 +253,7 @@ jobs:
           infra/scripts/check-runtime-role.test.mjs infra/scripts/provision-db-logins.test.mjs
           infra/scripts/with-db-lock.test.mjs
       - run: bash infra/scripts/test-preview-migrate.sh
-      # Files (task 057): the same local storage server as docker-compose.yml. Service containers can't take
-      # its flags, so it starts here. -cors-headers lists every header a signed upload sends (task 085; kept in
-      # step with docker-compose.yml and infra/storage.tf, checked by infra/scripts/test-workflows.sh).
+      # Files (task 057): the same storage server as the shards (-cors-headers checked by test-workflows.sh).
       - run: >-
           docker run -d --name storage -p 4443:4443 -v "$PWD/packages/storage/dev-bucket:/data"
           fsouza/fake-gcs-server:1.52.2 -scheme http -port 4443 -public-host localhost:4443
@@ -140,10 +263,48 @@ jobs:
       # The dashboard's database tests: the demo seed (task 076: local and --deploy runs, skips and refusals), and
       # unfinished uploads (task 087), which also need the storage server above.
       - run: pnpm --filter @repo/dashboard test:db
-      - run: pnpm test:e2e
+
+  # The `e2e` check (task 138): runs whatever happened to the jobs it needs (failed, cancelled or skipped), merges
+  # the shards' blob reports into the HTML report, and passes only if every needed job succeeded; skipped is fine
+  # only on a docs-only PR (infra/scripts/ci-e2e-gate.sh).
+  e2e:
+    needs: [changes, playwright, db]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: needs.playwright.result != 'skipped'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: needs.playwright.result != 'skipped'
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @repo/e2e
+        if: needs.playwright.result != 'skipped'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.playwright.result != 'skipped'
+        with:
+          pattern: blob-report-*
+          merge-multiple: true
+          path: e2e/all-blob-reports
+      - run: pnpm exec playwright merge-reports --reporter html ./all-blob-reports
+        if: needs.playwright.result != 'skipped'
+        working-directory: e2e
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && needs.playwright.result != 'skipped' }}
         with:
           name: playwright-report
           path: e2e/playwright-report
           retention-days: 7
+      - name: Every needed job succeeded (skipped only on a docs-only PR)
+        if: always()
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
+          PLAYWRIGHT: ${{ needs.playwright.result }}
+          DB: ${{ needs.db.result }}
+        run: bash infra/scripts/ci-e2e-gate.sh "$CHANGES" "$DOCS_ONLY" playwright="$PLAYWRIGHT" db="$DB"

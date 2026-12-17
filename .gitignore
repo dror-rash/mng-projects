@@ -5,6 +5,7 @@ storybook-static
 dist
 coverage
 playwright-report
+blob-report
 test-results
 .bddgen
 .env

@@ -33,7 +33,12 @@ export default defineConfig({
   // Dev servers compile each route on its first visit, which can take several seconds under parallel load.
   // CI runs production builds, so it keeps Playwright's default 5s, except against a deployment.
   expect: { timeout: process.env.CI && !deployed ? 5_000 : 15_000 },
-  reporter: process.env.CI ? [["html", { open: "never" }], ["github"]] : "list",
+  // CI's shards (E2E_SHARD, task 138) write blob reports; the e2e gate job merges them into the HTML report.
+  reporter: process.env.CI
+    ? process.env.E2E_SHARD
+      ? [["blob"], ["github"]]
+      : [["html", { open: "never" }], ["github"]]
+    : "list",
   use: {
     baseURL: process.env.BASE_URL ?? shellUrl,
     trace: "retain-on-failure",

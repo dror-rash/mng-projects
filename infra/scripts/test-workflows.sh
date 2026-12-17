@@ -17,6 +17,8 @@
 # 5) Storage CORS (task 085): every header a signed upload sends (createUploadUrl in packages/storage) is allowed
 #    by the buckets' CORS (infra/storage.tf) and by fake-gcs-server in docker-compose.yml and ci.yml; otherwise
 #    the browser's preflight is refused and uploads break.
+# 6) The e2e gate (task 138): ci.yml's `e2e` job runs whatever happened to the shards and the db job, and passes
+#    only if each succeeded (skipped only on a docs-only PR; infra/scripts/ci-e2e-gate.sh).
 # Text checks on the repository files (no YAML parser needed). Probes at the end run the checks on a copy with
 # one change each and expect the matching check to fail. Run: bash infra/scripts/test-workflows.sh
 set -u
@@ -283,6 +285,111 @@ dependabot_cooldown_everywhere() {
   [ "$n" -gt 0 ] && [ "$c" -eq "$n" ] && [ "$(grep -cE '^      default-days: 3$' "$DEPENDABOT")" -eq "$n" ]
 }
 check "every Dependabot ecosystem has a 3-day cooldown" dependabot_cooldown_everywhere
+# The e2e gate (task 138), the check the merge rule reads: it runs whatever happened to the jobs it needs
+# (if: always()), hands every one's result to ci-e2e-gate.sh, and that fails unless each succeeded; skipped passes
+# only on a docs-only PR. Text checks on the job, then the script's verdicts.
+GATE_JOB="$(awk '/^  [[:alnum:]_-]+:/ { inside = ($0 == "  e2e:") } /^[^ ]/ { inside = 0 } inside' "$CI")"
+e2e_gate_fails_unless_every_needed_job_succeeded() {
+  local needs n gate="$ROOT/infra/scripts/ci-e2e-gate.sh"
+  grep -qxF '    if: always()' <<<"$GATE_JOB" || return 1
+  needs="$(grep -E '^    needs: \[[a-z, _-]+\]$' <<<"$GATE_JOB" | sed -E 's/.*\[//; s/\]//; s/,/ /g')"
+  for n in changes playwright db; do grep -qw -- "$n" <<<"$needs" || return 1; done
+  # The script is the job's last step and runs always. Its arguments: the changes job's result and docs_only
+  # output, then <job>="$VAR" for exactly the other needed jobs, each VAR set to that job's result.
+  local last run args want a v
+  last="$(awk '/^      - / { s = "" } { s = s $0 "\n" } END { printf "%s", s }' <<<"$GATE_JOB")"
+  grep -qxF '        if: always()' <<<"$last" || return 1
+  grep -qxF '          CHANGES: ${{ needs.changes.result }}' <<<"$last" || return 1
+  grep -qxF '          DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}' <<<"$last" || return 1
+  run="$(grep -E '^        run: bash infra/scripts/ci-e2e-gate\.sh "\$CHANGES" "\$DOCS_ONLY"( [a-z_-]+="\$[A-Z_]+")+$' <<<"$last")" ||
+    return 1
+  args="$(grep -oE '[a-z_-]+="\$[A-Z_]+"' <<<"$run")"
+  want="$(tr ' ' '\n' <<<"$needs" | grep -vx changes | grep . | sort)"
+  [ "$(sed -E 's/=.*//' <<<"$args" | sort)" = "$want" ] || return 1
+  while IFS= read -r a; do
+    n="${a%%=*}"; v="${a#*=\"\$}"; v="${v%\"}"
+    grep -qxF -- "          $v: \${{ needs.$n.result }}" <<<"$last" || return 1
+  done <<<"$args"
+  # The verdicts.
+  bash "$gate" success false playwright=success db=success || return 1
+  bash "$gate" success true playwright=skipped db=skipped || return 1
+  local bad
+  for bad in "success false playwright=failure db=success" "success false playwright=success db=cancelled" \
+    "success false playwright=skipped db=success" "success false playwright=success db=skipped" \
+    "success true playwright=failure db=skipped" "success true playwright=skipped db=cancelled" \
+    "failure '' playwright=skipped db=skipped" "skipped true playwright=skipped db=skipped" \
+    "cancelled false playwright=success db=success" "success false"; do
+    eval "bash \"\$gate\" $bad" && return 1
+  done
+  return 0
+}
+check "the e2e gate runs even when a needed job fails, is cancelled or is skipped, and fails unless every needed job succeeded (skipped only on a docs-only PR)" \
+  e2e_gate_fails_unless_every_needed_job_succeeded
+# verify's own checks skip only on a docs-only PR: never on the script-inputs output, a literal, or anything else.
+VERIFY_JOB="$(awk '/^  [[:alnum:]_-]+:/ { inside = ($0 == "  verify:") } /^[^ ]/ { inside = 0 } inside' "$CI")"
+verify_checks_skip_only_on_docs_only() {
+  local cmd step
+  grep -qxF '      - id: changes' <<<"$VERIFY_JOB" &&
+    grep -qxF '        run: bash infra/scripts/ci-changes.sh "$GITHUB_EVENT_NAME"' <<<"$VERIFY_JOB" || return 1
+  for cmd in 'pnpm install --frozen-lockfile' 'pnpm lint' 'pnpm typecheck' 'pnpm test' 'pnpm build-storybook'; do
+    step="$(awk -v c="      - run: $cmd" '/^      - / { inside = ($0 == c) } inside' <<<"$VERIFY_JOB")"
+    [ -n "$step" ] || return 1
+    [ "$(grep -E '^ +if:' <<<"$step")" = "        if: steps.changes.outputs.docs_only != 'true'" ] || return 1
+  done
+}
+check "verify's install, lint, typecheck, tests and Storybook build skip only on a docs-only PR" verify_checks_skip_only_on_docs_only
+# The shards: the matrix is 1..N with nothing else, and every shard divides by the matrix's size.
+PW_JOB="$(awk '/^  [[:alnum:]_-]+:/ { inside = ($0 == "  playwright:") } /^[^ ]/ { inside = 0 } inside' "$CI")"
+shards_cover_the_suite() {
+  local list i=0 x
+  grep -qxF '    name: playwright (${{ matrix.shard }}/${{ strategy.job-total }})' <<<"$PW_JOB" || return 1
+  grep -qxF '      E2E_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}' <<<"$PW_JOB" || return 1
+  grep -qxF '      - run: pnpm test:e2e --shard="$E2E_SHARD"' <<<"$PW_JOB" || return 1
+  # The matrix block holds only "shard: [1, 2, ..., N]".
+  [ "$(awk '/^      matrix:$/ { inside = 1; next } inside && /^        / { print; next } { inside = 0 }' <<<"$PW_JOB" |
+    grep -c .)" -eq 1 ] || return 1
+  list="$(grep -E '^        shard: \[[0-9, ]+\]$' <<<"$PW_JOB" | sed -E 's/.*\[//; s/\]//; s/,/ /g')"
+  [ -n "$list" ] || return 1
+  for x in $list; do i=$((i + 1)); [ "$x" -eq "$i" ] || return 1; done
+  [ "$i" -ge 2 ]
+}
+check "the Playwright shards are 1..N of the matrix's size N, so together they run every scenario" shards_cover_the_suite
+# The change detection (ci-changes.sh) on throwaway repositories: a base commit with apps/x.md, a PR commit with the
+# given changes, and HEAD on GitHub's merge commit (or on the PR commit itself: "plain").
+ci_changes_says() { # expected output on one line, event, merge|plain, changes (a path to write, or mv:<old>:<new>)...
+  local want="$1" event="$2" kind="$3" r code; shift 3
+  r="$(mktemp -d)"
+  (
+    set -e; cd "$r"
+    g() { git -c user.email=t@example.com -c user.name=t -c commit.gpgsign=false "$@"; }
+    g init -q -b main; mkdir apps; echo a > apps/x.md; g add -A; g commit -qm base; g checkout -qb pr
+    for f in "$@"; do
+      case "$f" in
+        mv:*) f="${f#mv:}"; mkdir -p "$(dirname "${f#*:}")"; g mv "${f%%:*}" "${f#*:}" ;;
+        *) mkdir -p "$(dirname "$f")"; echo x >> "$f"; g add -- "$f" ;;
+      esac
+    done
+    g commit -qm pr
+    if [ "$kind" = merge ]; then g checkout -q --detach main; g merge -q --no-ff -m merge pr; fi
+    [ "$(GITHUB_OUTPUT='' bash "$ROOT/infra/scripts/ci-changes.sh" "$event" | tr '\n' ' ')" = "$want " ]
+  ); code=$?
+  rm -rf "$r"; return "$code"
+}
+ALL="docs_only=false scripts=true"
+# Inside a probe they run only when the probe changed ci-changes.sh (they take a few seconds each time).
+if [ -z "${TEST_WORKFLOWS_PROBE:-}" ] || [ -n "${PROBE_CI_CHANGES:-}" ]; then
+check "ci-changes: a PR changing only docs/ is docs-only, without script tests" \
+  ci_changes_says "docs_only=true scripts=false" pull_request merge docs/tasks/1-x.md docs/PLAN.md
+check "ci-changes: a PR changing docs/features/ runs e2e" ci_changes_says "docs_only=false scripts=false" pull_request merge docs/features/a.feature
+check "ci-changes: a PR changing a root README.md runs e2e" ci_changes_says "docs_only=false scripts=false" pull_request merge README.md
+check "ci-changes: a PR moving a file from apps/ to docs/ runs e2e" \
+  ci_changes_says "docs_only=false scripts=false" pull_request merge mv:apps/x.md:docs/x.md
+check "ci-changes: a PR changing a script input runs the script tests" ci_changes_says "$ALL" pull_request merge docs/a.md scripts/x.sh
+check "ci-changes: a PR changing the root package.json runs the script tests" ci_changes_says "$ALL" pull_request merge package.json
+check "ci-changes: a PR changing apps/<x>/package.json doesn't" ci_changes_says "docs_only=false scripts=false" pull_request merge apps/a/package.json
+check "ci-changes: a push runs everything (even docs-only)" ci_changes_says "$ALL" push merge docs/PLAN.md
+check "ci-changes: a PR whose HEAD isn't a merge commit runs everything" ci_changes_says "$ALL" pull_request plain docs/PLAN.md
+fi
 
 # --- Workload Identity: which workflow gets which deployer (task 083) ---
 # The provider's deploy_target mapping in infra/main.tf, evaluated for GitHub token claims (wif-deploy-target.mjs).
@@ -333,7 +440,14 @@ upload_headers() {
       "$ROOT/packages/storage/src/index.ts" | grep -oE '"x-goog-[a-z-]+":' | tr -d '":'
   } | tr '[:upper:]' '[:lower:]' | sort -u
 }
-ci_cors_headers() { grep -oE -- '-cors-headers [^ ]+' "$CI" | awk '{ print $2 }' | tr ',' '\n'; }
+# ci.yml starts the server in more than one job (task 138): each one must allow every header. Comments don't count.
+ci_cors_lines() { grep -vE '^[[:space:]]*#' "$CI" | grep -oE -- '-cors-headers [^ ]+'; }
+ci_cors_headers() { ci_cors_lines | sed -n "${CORS_NTH}p" | awk '{ print $2 }' | tr ',' '\n'; }
+every_ci_cors_allows_upload_headers() {
+  local n; n="$(ci_cors_lines | grep -c .)"
+  [ "$n" -gt 0 ] || return 1
+  for CORS_NTH in $(seq "$n"); do allows_upload_headers ci_cors_headers || return 1; done
+}
 compose_cors_headers() { grep -oE -- '"-cors-headers", "[^"]+"' "$ROOT/docker-compose.yml" | sed -E 's/.*", "//; s/"$//' | tr ',' '\n'; }
 tf_cors_headers() { grep -E '^[[:space:]]*files_cors_response_headers[[:space:]]*=' "$ROOT/infra/storage.tf" | grep -oE '"[^"]+"' | tr -d '"'; }
 allows_upload_headers() { # list function
@@ -347,7 +461,7 @@ allows_upload_headers() { # list function
 }
 check "createUploadUrl's headers are found (content-type and at least two x-goog- headers)" \
   test "$(upload_headers | grep -c .)" -ge 3
-check "ci.yml's fake-gcs-server allows every header createUploadUrl sends" allows_upload_headers ci_cors_headers
+check "ci.yml's fake-gcs-server allows every header createUploadUrl sends (in every job)" every_ci_cors_allows_upload_headers
 check "docker-compose.yml's fake-gcs-server allows every header createUploadUrl sends" allows_upload_headers compose_cors_headers
 check "infra/storage.tf's bucket CORS allows every header createUploadUrl sends" allows_upload_headers tf_cors_headers
 
@@ -374,13 +488,17 @@ if [ -z "${TEST_WORKFLOWS_PROBE:-}" ]; then
         diff -q "$ROOT/Dockerfile" "$dir/Dockerfile" >/dev/null && diff -q "$ROOT/.dockerignore" "$dir/.dockerignore" >/dev/null &&
         diff -q "$ROOT/infra/scripts/get-cloud-sql-proxy.sh" "$dir/infra/scripts/get-cloud-sql-proxy.sh" >/dev/null &&
         diff -q "$ROOT/infra/scripts/get-gitleaks.sh" "$dir/infra/scripts/get-gitleaks.sh" >/dev/null &&
+        diff -q "$ROOT/infra/scripts/ci-e2e-gate.sh" "$dir/infra/scripts/ci-e2e-gate.sh" >/dev/null &&
+        diff -q "$ROOT/infra/scripts/ci-changes.sh" "$dir/infra/scripts/ci-changes.sh" >/dev/null &&
         diff -q "$ROOT/infra/main.tf" "$dir/infra/main.tf" >/dev/null &&
         diff -q "$ROOT/.github/dependabot.yml" "$dir/.github/dependabot.yml" >/dev/null &&
         diff -q "$ROOT/docker-compose.yml" "$dir/docker-compose.yml" >/dev/null &&
         diff -q "$ROOT/infra/storage.tf" "$dir/infra/storage.tf" >/dev/null &&
         diff -q "$ROOT/packages/storage/src/index.ts" "$dir/packages/storage/src/index.ts" >/dev/null && return 1
     fi
-    out="$(TEST_WORKFLOWS_PROBE=1 bash "$dir/infra/scripts/test-workflows.sh" 2>&1)"
+    local changes=""
+    diff -q "$ROOT/infra/scripts/ci-changes.sh" "$dir/infra/scripts/ci-changes.sh" >/dev/null || changes=1
+    out="$(TEST_WORKFLOWS_PROBE=1 PROBE_CI_CHANGES="$changes" bash "$dir/infra/scripts/test-workflows.sh" 2>&1)"
     if [ -z "$1" ]; then grep -q ', 0 failed$' <<<"$out"; else grep -qF -- "FAIL - $1" <<<"$out"; fi
   }
   DEPLOY=.github/workflows/deploy.yml
@@ -485,6 +603,43 @@ if [ -z "${TEST_WORKFLOWS_PROBE:-}" ]; then
     "perl -pi -e 's/^(\s*)(\"x-goog-if-generation-match\": \"0\",)/\$1\$2\n\$1\"x-goog-meta-probe\": \"1\",/' packages/storage/src/index.ts"
   check "probe: createUploadUrl's headers not found is caught" probe "createUploadUrl's headers are found" \
     "perl -pi -e 's/const extensionHeaders = \{/const signedHeaders = {/' packages/storage/src/index.ts"
+  check "probe: one of ci.yml's fake-gcs-servers without x-goog-content-length-range is caught" probe \
+    "ci.yml's fake-gcs-server allows every header" "perl -0pi -e 's/,x-goog-content-length-range//' $CIW"
+  E2E_GATE="the e2e gate runs even when a needed job fails"
+  check "probe: an e2e gate without if: always() is caught" probe "$E2E_GATE" \
+    "perl -0pi -e 's/(\n  e2e:\n    needs: \[[^\]]*\]\n)    if: always\(\)\n/\$1/' $CIW"
+  check "probe: an e2e gate that doesn't need db is caught" probe "$E2E_GATE" \
+    "perl -pi -e 's/^    needs: \[changes, playwright, db\]\$/    needs: [changes, playwright]/' $CIW"
+  check "probe: an e2e gate step that runs only on success is caught" probe "$E2E_GATE" \
+    "perl -0pi -e 's/        if: always\(\)\n(        env:\n          CHANGES:)/\$1/' $CIW"
+  check "probe: a gate that passes a skipped job on any PR is caught" probe "$E2E_GATE" \
+    "perl -pi -e 's/if \[ \"\\\$changes\" = success \] && \[ \"\\\$docs_only\" = true \]; then/if true; then/' infra/scripts/ci-e2e-gate.sh"
+  check "probe: a gate that passes a cancelled job is caught" probe "$E2E_GATE" \
+    "perl -pi -e 's/^    success\\) /    success|cancelled) /' infra/scripts/ci-e2e-gate.sh"
+  check "probe: a gate whose DOCS_ONLY is a literal is caught" probe "$E2E_GATE" \
+    "perl -pi -e 's/^          DOCS_ONLY: .*/          DOCS_ONLY: \"true\"/' $CIW"
+  check "probe: a gate that doesn't pass db's result is caught" probe "$E2E_GATE" "perl -pi -e 's/ db=\"\\\$DB\"//' $CIW"
+  check "probe: a gate argument fed another job's result is caught" probe "$E2E_GATE" \
+    "perl -pi -e 's/^          DB: .*/          DB: \\\${{ needs.playwright.result }}/' $CIW"
+  VERIFY_SKIP="verify's install, lint, typecheck, tests and Storybook build skip only on a docs-only PR"
+  check "probe: lint skipped with the script tests is caught" probe "$VERIFY_SKIP" \
+    "perl -0pi -e 's/(      - run: pnpm lint\n        if: ).*/\\\${1}steps.changes.outputs.scripts == \x27true\x27/' $CIW"
+  check "probe: unit tests turned off by a literal is caught" probe "$VERIFY_SKIP" \
+    "perl -0pi -e 's/(      - run: pnpm test\n        if: ).*/\\\${1}false/' $CIW"
+  SHARDS="the Playwright shards are 1..N"
+  check "probe: a hard-coded shard divisor is caught" probe "$SHARDS" \
+    "perl -pi -e 's/^      E2E_SHARD: .*/      E2E_SHARD: \\\${{ matrix.shard }}\/4/' $CIW"
+  check "probe: a gap in the shard list is caught" probe "$SHARDS" "perl -pi -e 's/^        shard: \\[1, 2, 3, 4\\]/        shard: [1, 2, 4, 5]/' $CIW"
+  check "probe: a second matrix dimension is caught" probe "$SHARDS" \
+    "perl -pi -e 's/^(        shard: .*)/\\\$1\n        os: [a, b]/' $CIW"
+  check "probe: docs/features/ counted as docs is caught" probe "ci-changes: a PR changing docs/features/ runs e2e" \
+    "perl -pi -e 's/docs\\/features\\/\\*\\) docs_only=false ;; //' infra/scripts/ci-changes.sh"
+  check "probe: diffing a PR commit that isn't a merge commit is caught" probe "ci-changes: a PR whose HEAD isn't a merge commit" \
+    "perl -pi -e 's/wc -w\\)\" -eq 3/wc -w)\" -ge 2/' infra/scripts/ci-changes.sh"
+  check "probe: a rename counted by its new path only is caught" probe "ci-changes: a PR moving a file from apps/ to docs/" \
+    "perl -pi -e 's/ --no-renames//' infra/scripts/ci-changes.sh"
+  check "probe: a missing script input is caught" probe "ci-changes: a PR changing a script input" \
+    "perl -pi -e 's/^SCRIPT_INPUTS=\\(scripts\\/ /SCRIPT_INPUTS=(/' infra/scripts/ci-changes.sh"
 fi
 
 echo "# $pass passed, $fail failed"
