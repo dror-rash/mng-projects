@@ -21,8 +21,8 @@ Technicians record visits, photos and readings in the field; most of them will u
 - The generated PDF report (065).
 
 ## Acceptance criteria
-- [ ] In Hebrew the project page shows the "ביקורים" section and "תיעוד ביקור", and a future visit date shows "ביקור לא יכול להיות בעתיד". ("Visits in Hebrew")
-- [ ] In Hebrew an admin-typed form name and field labels show as typed. ("What people type stays as typed")
+- [ ] In Hebrew the project page's "ביצוע" tab shows the heading "ביקורים" and the link "תיעוד ביקור"; on the visit form "תאריך הביקור" set 3 days ahead and "שמירת ביקור" show "ביקור לא יכול להיות בעתיד". ("Visits in Hebrew")
+- [ ] In Hebrew the form builder's own labels are translated (the "שדות" heading) while an admin-typed form name ("Panel check") and field label ("Voltage") show as typed. ("What people type stays as typed")
 - [ ] Every existing scenario passes unchanged in English.
 
 ## Security notes
@@ -31,15 +31,18 @@ Text only. Upload limits and type checks keep their server checks; only the mess
 ## Approach (brief)
 As task 098. The attachment-limit messages become keys, with their unit tests.
 
+**E2E (for the step writers).** In both scenarios the language cookie is set after the setup Givens, as in the `@task:136` scenario, so the setup steps keep running in English. `fieldsOf` in `e2e/steps/form-templates.steps.ts` finds the region "Fields" by its English name; it must also accept the Hebrew "שדות", the way `sectionsNav` in `e2e/steps/project-tabs.steps.ts:12` does (`/^(Fields|שדות)$/`). Server-action errors (e.g. "ביקור לא יכול להיות בעתיד") come back as catalogue keys, never English, the convention from tasks 097/098.
+
 ## Test plan
 - **Acceptance:** `language.feature` `@task:100`.
 - **Unit:** attachment limits, form status and field-type helpers, reading values (yes/no); parity.
 
 ## Open questions
-1. **Hebrew wording:** "ביקורים", "תיעוד ביקור", "קריאות" for readings, "דוחות". *Default:* these, reviewed by the owner.
+1. ~~**Hebrew wording:** "ביקורים", "תיעוד ביקור", "קריאות" for readings, "דוחות".~~ **Decided 2026-12-17 (owner):** these, plus "תאריך הביקור" (Visited on), "שמירת ביקור" (Save visit) and "שדות" (Fields). The cookie moves after the setup Givens, the "ביקורים" check uses the existing heading step, and the typed-text scenario gets a translated-label check so it fails first on main.
 
 ## Progress log
 - 2026-11-11 – Drafted with `language.feature` (`@wip`).
 - 2026-12-17 – Started in lane 1 (branch `feat/translate-field-data`). Owner answered the planner's NOT READY questions: move the language cookie after setup, use the heading step for "ביקורים", accept "תאריך הביקור" / "שמירת ביקור", add a translated-label check to the typed-text scenario.
+- 2026-12-17 – Planner: scenarios and acceptance criteria updated to the owner's answers (cookie after setup, heading "ביקורים", heading "שדות" in the typed-text scenario); open question 1 closed; step-writer note on `fieldsOf` added to Approach.
 
 ## Parking lot
