@@ -22,7 +22,7 @@ export default async function AccountPage() {
     <main className="mx-auto max-w-2xl space-y-4 p-8">
       <h1 className="text-2xl font-semibold">Your account</h1>
       <p>Signed in as {session.user.email}</p>
-      <SignOutButton />
+      <SignOutButton label="Log out" />
     </main>
   );
 }

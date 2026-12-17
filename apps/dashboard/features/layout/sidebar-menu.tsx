@@ -45,7 +45,7 @@ export type SidebarMenuProps = AppSidebarProps & {
   locale: Locale;
   /** Saves my language choice (task 095); the server passes `chooseLanguageAction`. */
   saveLanguage?: (locale: Locale) => Promise<unknown>;
-  labels: { menu: string; language: string; openMenu: string; closeMenu: string };
+  labels: { menu: string; language: string; openMenu: string; closeMenu: string; logOut: string };
 };
 
 /**
@@ -89,7 +89,7 @@ export function SidebarMenu({ email, name, role, workspaceName, otherWorkspace =
         <LanguageSwitch locale={locale} label={labels.language} save={saveLanguage} />
         <ThemeToggle theme={theme} />
       </div>
-      <SignOutButton />
+      <SignOutButton label={labels.logOut} />
     </div>
   );
 

@@ -4,6 +4,8 @@ import { eq, getPoolDb, lt, schema, sql } from "@repo/db";
 import type { BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthMiddleware, isAPIError } from "better-auth/api";
 
+import { SIGN_IN_LOCKED } from "./error-codes";
+
 /**
  * Sign-in lockout (task 090, register SEC-10): 5 failed sign-ins to one email within 15 minutes refuse sign-in
  * to it for 15 minutes, whatever address the guesses come from. Separate from Better Auth's rate limit (per
@@ -103,8 +105,8 @@ function emailOf(body: unknown): string | undefined {
 }
 
 /**
- * The Better Auth plugin: before /sign-in/email, refuse a locked email (429, with the message the login form
- * shows) or count the attempt; after it, reset the count when the sign-in succeeded. Never logs the email.
+ * The Better Auth plugin: before /sign-in/email, refuse a locked email (429, SIGN_IN_LOCKED, which the login form
+ * translates) or count the attempt; after it, reset the count when the sign-in succeeded. Never logs the email.
  */
 export function signInLockout(options: { store?: LockoutStore; now?: () => Date } = {}) {
   const store = options.store ?? databaseStore();
@@ -121,7 +123,8 @@ export function signInLockout(options: { store?: LockoutStore; now?: () => Date 
             const email = emailOf(ctx.body);
             if (email === undefined) return;
             if ((await store.attempt(lockoutKey(email, ctx.context.secret), now())) === "locked") {
-              throw new APIError("TOO_MANY_REQUESTS", { message: LOCKED_MESSAGE });
+              // The code is what the login form translates (task 097); the English message stays for the API.
+              throw new APIError("TOO_MANY_REQUESTS", { code: SIGN_IN_LOCKED, message: LOCKED_MESSAGE });
             }
           }),
         },
