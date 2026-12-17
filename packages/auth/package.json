@@ -9,7 +9,8 @@
     "./middleware": "./src/middleware.ts",
     "./components": "./src/components.tsx",
     "./redirect": "./src/redirect.ts",
-    "./canonical-host": "./src/canonical-host.ts"
+    "./canonical-host": "./src/canonical-host.ts",
+    "./error-codes": "./src/error-codes.ts"
   },
   "scripts": {
     "lint": "eslint .",

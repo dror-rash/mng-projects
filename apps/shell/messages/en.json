@@ -1,5 +1,37 @@
 {
   "login": {
-    "heading": "Welcome back"
+    "heading": "Welcome back",
+    "description": "Enter your credentials to access your projects and workspaces",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Log in",
+    "newHere": "New here?",
+    "createAccount": "Create an account"
+  },
+  "signup": {
+    "heading": "Create your account",
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Create account",
+    "alreadyRegistered": "Already registered?",
+    "logIn": "Log in"
+  },
+  "authErrors": {
+    "emailInvalid": "Enter a valid email address",
+    "nameRequired": "Enter a name",
+    "passwordTooShort": "Password must be at least {min} characters",
+    "passwordTooLong": "Password must be at most {max} characters",
+    "passwordRequired": "Enter your password",
+    "emailTaken": "User already exists. Use another email.",
+    "invalidCredentials": "Invalid email or password",
+    "locked": "Too many failed sign-ins. Try again in 15 minutes.",
+    "tooManyRequests": "Too many requests. Please try again later.",
+    "loginFailed": "Could not log in. Try again.",
+    "signupFailed": "Could not create the account. Try again."
+  },
+  "notFound": {
+    "title": "404",
+    "message": "This page could not be found."
   }
 }

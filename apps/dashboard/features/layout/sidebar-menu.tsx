@@ -45,7 +45,7 @@ export type SidebarMenuProps = AppSidebarProps & {
   locale: Locale;
   /** Saves my language choice (task 095); the server passes `chooseLanguageAction`. */
   saveLanguage?: (locale: Locale) => Promise<unknown>;
-  labels: { menu: string; language: string; openMenu: string; closeMenu: string };
+  labels: { menu: string; language: string; openMenu: string; closeMenu: string; logOut: string };
   /**
    * The workspace switcher's text, translated (task 099): its link's name ("Acme: switch workspace"), what it says
    * on another workspace's record, and my role.
@@ -94,7 +94,7 @@ export function SidebarMenu({ email, name, workspaceName, otherWorkspace = false
         <LanguageSwitch locale={locale} label={labels.language} save={saveLanguage} />
         <ThemeToggle theme={theme} />
       </div>
-      <SignOutButton />
+      <SignOutButton label={labels.logOut} />
     </div>
   );
 

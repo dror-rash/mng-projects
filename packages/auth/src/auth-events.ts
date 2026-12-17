@@ -16,6 +16,16 @@ function failedStatus(returned: unknown): number | undefined {
 }
 
 /**
+ * Logs `auth.<flow>.failed` with `status` for an auth path (nothing for another path). For refusals in a `before`
+ * hook (`authFieldChecks`), which skip the after hooks below. Never who.
+ */
+export function logAuthFailure(path: string | undefined, status: number) {
+  const flow = path === undefined ? undefined : FLOWS[path];
+  if (!flow) return;
+  log.info("Auth flow failed", { event: `${flow}.failed`, feature: "auth", method: "email", status });
+}
+
+/**
  * One business event per sign-up, sign-in and sign-out (task 137, A5): `auth.<flow>.succeeded`, or
  * `auth.<flow>.failed` with the status. Never who: no email, name or user id; the request's trace links the line
  * to the rest of the request.
@@ -34,7 +44,7 @@ export function authEvents() {
             if (status === undefined) {
               log.info("Auth flow succeeded", { event: `${flow}.succeeded`, feature: "auth", method: "email" });
             } else {
-              log.info("Auth flow failed", { event: `${flow}.failed`, feature: "auth", method: "email", status });
+              logAuthFailure(ctx.path, status);
             }
           }),
         },

@@ -49,7 +49,7 @@ const meta = {
     items: items("admin"),
     theme: "light",
     locale: "en",
-    labels: { menu: "Menu", language: "Language", openMenu: "Open menu", closeMenu: "Close menu" },
+    labels: { menu: "Menu", language: "Language", openMenu: "Open menu", closeMenu: "Close menu", logOut: "Log out" },
     switcherLabels: { label: "Acme Solar: switch workspace", otherWorkspace: "in another workspace", role: "Admin" },
   },
   decorators: [onPage()],

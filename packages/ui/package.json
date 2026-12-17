@@ -13,6 +13,7 @@
     "./stacked-bar": "./src/components/stacked-bar.tsx",
     "./textarea": "./src/components/textarea.tsx",
     "./field-error": "./src/components/field-error.tsx",
+    "./text-field": "./src/components/text-field.tsx",
     "./native-select": "./src/components/native-select.tsx",
     "./badge": "./src/components/badge.tsx",
     "./filter-chip": "./src/components/filter-chip.tsx",

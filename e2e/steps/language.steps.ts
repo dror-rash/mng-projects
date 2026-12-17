@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
+import { EMAIL_LABEL, LOG_IN_BUTTON, LOG_OUT_BUTTON, PASSWORD_LABEL } from "./auth.steps";
 import { notesSection } from "./customers.steps";
 import { type Account, Given, origin, pacer, SIGN_IN_PATH, Then, When } from "./fixtures";
 import { daysFromToday } from "./project-tasks.steps";
@@ -41,10 +42,11 @@ Then("the page is left to right", async ({ page }) => {
 
 /** Logs `account` in through the login form on `page` and waits for the dashboard to load. */
 async function logInThroughForm(page: Page, account: Account) {
-  await page.getByLabel("Email").fill(account.email);
-  await page.getByLabel("Password").fill(account.password);
+  // In either language: on a shared computer the login page shows the previous person's (task 097).
+  await page.getByLabel(EMAIL_LABEL).fill(account.email);
+  await page.getByLabel(PASSWORD_LABEL).fill(account.password);
   await pacer.wait(SIGN_IN_PATH);
-  await page.getByRole("button", { name: "Log in" }).click();
+  await page.getByRole("button", { name: LOG_IN_BUTTON }).click();
   // Wait for "load" like `goto` does, so the Then steps read the dashboard, not the login page.
   await page.waitForURL((url) => url.pathname === "/dashboard", { waitUntil: "load" });
 }
@@ -68,7 +70,7 @@ When("the teammate logs in on this browser", async ({ page, state }) => {
 
 // The teammate logged in on this browser, so they log out here too.
 When("the teammate logs out", async ({ page }) => {
-  await page.getByRole("button", { name: "Log out" }).click();
+  await page.getByRole("button", { name: LOG_OUT_BUTTON }).click();
   await page.waitForURL((url) => url.pathname === "/login", { waitUntil: "load" });
 });
 

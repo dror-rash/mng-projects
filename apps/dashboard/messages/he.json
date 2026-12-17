@@ -7,7 +7,8 @@
   "menu": {
     "label": "תפריט",
     "open": "פתיחת התפריט",
-    "close": "סגירת התפריט"
+    "close": "סגירת התפריט",
+    "logOut": "התנתקות"
   },
   "projectStage": {
     "inquiry": "פנייה",
