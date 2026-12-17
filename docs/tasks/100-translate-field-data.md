@@ -1,6 +1,6 @@
 # Task 100: Translate visits, photos and files, reading forms, readings and reports
 
-- **Status:** in-review
+- **Status:** done
 - **Milestone:** M14 Hebrew and English
 - **Zone / package:** `apps/dashboard` (`features/visits`, `features/attachments`, `features/reading-forms`, `features/readings`), `e2e`
 - **Feature file:** `docs/features/language.feature` (`@task:100`)
@@ -48,6 +48,7 @@ As task 098. The attachment-limit messages become keys, with their unit tests.
 - 2026-12-17 – Implementer: visits, photos/files/reports, reading forms and readings from the catalogue (namespaces `visits`, `visitForm`, `attachments`, `formStatus`, `fieldType`, `readingForms`, `readings`, `readingForm`). Parsers, actions and upload refusals return message keys (values for placeholders: the field's label as typed, `max`); the server's upload checks are unchanged. Value sets carry `labelKey` (`formStatusLabelKey`, `fieldTypeLabelKey`, `uploadLabelKey`, `YES_NO`), `readingValueShown` returns `{ text } | { key }`, `visitName` takes the `visits` translator (the Deleted page passes it). Admin-typed labels, units and options keep `dir="auto"`. `@task:100` green.
 - 2026-12-17 – Fix round 1 (review): the confirm's refusals move to `storedUploadRefusal` in `attachment-limits.ts`, covered by the catalogue test, with exact keys asserted in `actions.test.ts` (a content-type mismatch case added); Hebrew plain-text messages isolate typed values (labels, file names) with U+2068…U+2069 (`typed-values.test.ts`); stories and tests feed keys; SEC-64 and two lessons recorded.
 - 2026-12-17 – Review: no blockers; fix round 1 (refusal keys tested, Hebrew isolates, SEC-64); QA PASS; merged origin/main (task 099); DoD done, full e2e on CI. In review.
+- 2026-12-17 – Done: PR #183 merged (verify, e2e, db, security green).
 
 ## Parking lot
 - File sizes (`formatSize`: "1.5 MB") and reading numbers ("230 V") are not yet formatted through `formatNumber`; units stay Latin in Hebrew.
