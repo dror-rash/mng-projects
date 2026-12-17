@@ -1,8 +1,11 @@
+import { createLogger } from "@repo/log";
+import { useLogger } from "@repo/log/server";
 import { betterAuth } from "better-auth";
 import { memoryAdapter } from "better-auth/adapters/memory";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "./error-codes";
+import { authEvents } from "./auth-events";
 import { authFieldChecks, fieldErrors } from "./field-checks";
 import { countAttempt, isLocked, type LockoutState, type LockoutStore, signInLockout } from "./sign-in-lockout";
 
@@ -120,6 +123,13 @@ describe("sign-in and sign-up with the field checks", () => {
     return { store, rows };
   }
 
+  let logged: Record<string, unknown>[];
+  beforeEach(() => {
+    logged = [];
+    useLogger(createLogger({ write: (line) => void logged.push(JSON.parse(line)) }));
+  });
+  const events = () => logged.map((line) => line.event).filter((event) => event !== undefined);
+
   async function setUp() {
     const { store, rows } = memoryStore();
     const auth = betterAuth({
@@ -128,7 +138,7 @@ describe("sign-in and sign-up with the field checks", () => {
       baseURL,
       emailAndPassword: { enabled: true, minPasswordLength: MIN_PASSWORD_LENGTH, maxPasswordLength: MAX_PASSWORD_LENGTH },
       rateLimit: { enabled: false },
-      plugins: [signInLockout({ store, now: () => start }), authFieldChecks()],
+      plugins: [signInLockout({ store, now: () => start }), authFieldChecks(), authEvents()],
     });
     const email = `someone-${Math.random().toString(36).slice(2)}@example.com`;
     await auth.api.signUpEmail({ body: { name: "Someone", email, password } });
@@ -191,5 +201,21 @@ describe("sign-in and sign-up with the field checks", () => {
 
     expect(status).toBe(429);
     expect(body.code).toBe("SIGN_IN_LOCKED");
+  });
+
+  // A refusal in a before hook skips the after hooks, so authEvents never sees it (security review AUTH-1).
+  it("logs a refused sign-up or sign-in as a failed auth event, without the email", async () => {
+    const { post } = await setUp();
+    logged = [];
+
+    await post(SIGN_UP, { name: "", email: "dana@example.com", password: "short" });
+    await post(SIGN_IN, { email: "dana@example.com", password: "" });
+
+    expect(events()).toEqual(["auth.signup.failed", "auth.login.failed"]);
+    expect(logged.filter((line) => line.event !== undefined)).toEqual([
+      expect.objectContaining({ feature: "auth", method: "email", status: 400 }),
+      expect.objectContaining({ feature: "auth", method: "email", status: 400 }),
+    ]);
+    expect(JSON.stringify(logged)).not.toContain("dana");
   });
 });
