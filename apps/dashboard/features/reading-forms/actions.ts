@@ -18,7 +18,8 @@ import { type FormStatus, formStatusOf } from "./form-status";
 // it. Someone who isn't an admin there, or a form that isn't in it, is refused like a missing form; a form
 // that is no longer a draft (another tab published it) gets a message. The database refuses the same writes.
 
-const PUBLISHED_CANT_CHANGE = "A published form can't change";
+// Errors are `readingForms.errors` message keys (ADR-0011); the client translates them.
+const PUBLISHED_CANT_CHANGE = "readingForms.errors.publishedCantChange";
 
 /**
  * The form posted in `formData` (in the posted workspace, where `userId` must be an admin), locked until the
@@ -65,7 +66,7 @@ export async function createReadingFormAction(_prev: FormState, formData: FormDa
     await requireAdmin(session.user.id, workspace.id);
     const input = parseFormInput(formData);
     if (!input.ok) {
-      return invalid(input.error, formData, input.field);
+      return invalid(input.error, formData, input.field, input.values);
     }
     const id = crypto.randomUUID();
     const db = getDb();
@@ -91,7 +92,7 @@ export async function addFieldAction(_prev: FormState, formData: FormData): Prom
     }
     const input = parseFieldInput(formData);
     if (!input.ok) {
-      return invalid(input.error, formData, input.field);
+      return invalid(input.error, formData, input.field, input.values);
     }
     const db = getDb();
     const [last] = await db
@@ -159,7 +160,7 @@ export async function publishFormAction(_prev: FormState, formData: FormData): P
       .where(eq(schema.formField.versionId, form.versionId))
       .limit(1);
     if (!field) {
-      return invalid("Add a field before publishing", formData);
+      return invalid("readingForms.errors.addFieldFirst", formData);
     }
     await db
       .update(schema.formTemplate)
@@ -184,7 +185,7 @@ export async function archiveFormAction(_prev: FormState, formData: FormData): P
   const result = await withAccess(session.user.id, async () => {
     const form = await lockForm(session.user.id, workspace.id, formData);
     if (form.status === "draft") {
-      return invalid("Only a published form can be archived", formData);
+      return invalid("readingForms.errors.onlyPublishedArchived", formData);
     }
     if (form.status === "published") {
       await getDb()

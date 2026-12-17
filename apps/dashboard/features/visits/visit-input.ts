@@ -7,7 +7,7 @@ export type VisitInput = { visitId: string; visitedOn: CalendarDate; memberIds: 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /**
- * Parses the visit form. The day is required and not after `today` (UTC); at least one person. The people
+ * Parses the visit form; errors are `visitForm` message keys (ADR-0011). The day is required and not after `today` (UTC); at least one person. The people
  * still have to be the project's choices (checked by the action). A client id that isn't a UUID means a
  * tampered form: it throws, like other tampered ids.
  */
@@ -22,14 +22,14 @@ export function parseVisitInput(
   const day = parseDueDate(formData.get("visitedOn"));
   const visitedOn = day.ok ? day.value : null;
   if (!visitedOn) {
-    return { ok: false, field: "visitedOn", error: "Choose the visit's date" };
+    return { ok: false, field: "visitedOn", error: "visitForm.errors.chooseDate" };
   }
   if (visitedOn > today) {
-    return { ok: false, field: "visitedOn", error: "A visit can't be in the future" };
+    return { ok: false, field: "visitedOn", error: "visitForm.errors.inFuture" };
   }
   const memberIds = [...new Set(formData.getAll("memberIds").map(String).filter(Boolean))];
   if (memberIds.length === 0) {
-    return { ok: false, field: "memberIds", error: "Choose who was there" };
+    return { ok: false, field: "memberIds", error: "visitForm.errors.chooseWho" };
   }
   const notes = cleanText(formData.get("notes"));
   return { ok: true, value: { visitId, visitedOn, memberIds, notes: notes || null } };

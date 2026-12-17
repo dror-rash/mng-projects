@@ -7,6 +7,7 @@ import { removeCrewMemberAction } from "@/features/crews/actions";
 import { AddToCrewForm } from "@/features/crews/add-to-crew-form";
 import { CrewSection } from "@/features/crews/crew-section";
 import { listCrew, listCrewChoices } from "@/features/crews/queries";
+import { ClientMessages } from "@/features/language/client-messages";
 import { pageLocale } from "@/features/language/page-locale";
 import { listProjectReadings } from "@/features/readings/queries";
 import { ReadingsSection } from "@/features/readings/readings-section";
@@ -39,7 +40,7 @@ export async function WorkTab({ userId, project }: { userId: string; project: Pa
         items={attachments}
         showVisits
         locale={locale}
-        uploader={project.canWork ? <AttachmentUploader visitId={null} /> : undefined}
+        uploader={project.canWork ? <ClientMessages namespaces={["attachments"]}><AttachmentUploader visitId={null} /></ClientMessages> : undefined}
         deleteAction={project.canWork ? deleteAttachmentAction : undefined}
       />
 

@@ -313,5 +313,190 @@
     "empty": "Nothing assigned to you right now.",
     "due": "Due <time>{date}</time>",
     "overdue": "Overdue"
+  },
+  "visits": {
+    "heading": "Visits",
+    "record": "Record a visit",
+    "empty": "No visits yet.",
+    "visitOn": "Visit on {date}",
+    "visitOnTime": "Visit on <time>{date}</time>",
+    "breadcrumb": "Breadcrumb",
+    "at": "At <site>{name}</site>",
+    "noSite": "No site",
+    "recordedBy": "Recorded by <bdi>{name}</bdi>",
+    "edit": "Edit visit",
+    "delete": "Delete visit",
+    "whoWasThere": "Who was there",
+    "noOneListed": "No one listed.",
+    "notes": "Notes",
+    "noNotes": "No notes.",
+    "newHeading": "Record a visit",
+    "editHeading": "Edit visit",
+    "notFound": {
+      "heading": "Visit not found",
+      "body": "It may have been deleted, or you don't have access to it.",
+      "back": "Back to dashboard"
+    }
+  },
+  "visitForm": {
+    "errors": {
+      "chooseDate": "Choose the visit's date",
+      "inFuture": "A visit can't be in the future",
+      "chooseWho": "Choose who was there",
+      "chooseWhoFromList": "Choose who was there from the list"
+    },
+    "visitedOn": "Visited on",
+    "whoWasThere": "Who was there",
+    "notes": "Notes",
+    "notesPlaceholder": "What was done, what was found",
+    "save": "Save visit",
+    "cancel": "Cancel"
+  },
+  "attachments": {
+    "errors": {
+      "photoType": "Photos must be JPEG, PNG, WebP or HEIC images",
+      "photoSize": "Photos can be up to 20 MB",
+      "fileType": "Files must be PDF, Word, Excel, CSV, text or images",
+      "fileSize": "Files can be up to 50 MB",
+      "reportType": "Reports must be PDF, Word, Excel, CSV, text or images",
+      "reportSize": "Reports can be up to 50 MB",
+      "empty": "The file is empty",
+      "tooManyUploads": "Too many uploads in progress. Try again later.",
+      "didntArrive": "The upload didn't arrive",
+      "notWhatItSaid": "The file isn't what it said it was"
+    },
+    "heading": "Photos and files",
+    "empty": "No photos or files yet.",
+    "photos": "Photos",
+    "files": "Files",
+    "delete": "Delete <hidden>{name}</hidden>",
+    "reportsHeading": "Reports",
+    "noReports": "No reports yet.",
+    "addPhotos": "Add photos",
+    "addFiles": "Add files",
+    "uploadReport": "Upload a report",
+    "adding": "Adding {name}…",
+    "added": "Added {names}",
+    "failed": "Couldn't add {name}. Try again.",
+    "refused": "Couldn't add {name}: {reason}"
+  },
+  "formStatus": {
+    "draft": "Draft",
+    "published": "Published",
+    "archived": "Archived"
+  },
+  "fieldType": {
+    "number": "Number",
+    "text": "Text",
+    "yesNo": "Yes/no",
+    "choice": "Choice",
+    "date": "Date"
+  },
+  "readingForms": {
+    "errors": {
+      "nameRequired": "Form name is required",
+      "nameTooLong": "Keep the name under {max} characters",
+      "descriptionTooLong": "Keep the description under {max} characters",
+      "labelRequired": "Field label is required",
+      "labelTooLong": "Keep the label under {max} characters",
+      "chooseType": "Choose a field type",
+      "unitTooLong": "Keep the unit under {max} characters",
+      "twoOptions": "Add at least two options, one per line",
+      "tooManyOptions": "Keep it to {max} options",
+      "optionTooLong": "Keep each option under {max} characters",
+      "publishedCantChange": "A published form can't change",
+      "addFieldFirst": "Add a field before publishing",
+      "onlyPublishedArchived": "Only a published form can be archived"
+    },
+    "heading": "Reading forms",
+    "breadcrumb": "Breadcrumb",
+    "workspaceSettings": "Workspace settings",
+    "newForm": "New form",
+    "empty": "No reading forms yet. Technicians fill them in on site once an admin publishes them.",
+    "columns": {
+      "form": "Form",
+      "status": "Status",
+      "fields": "Fields"
+    },
+    "fieldCount": "{count, plural, one {# field} other {# fields}}",
+    "newHeading": "New reading form",
+    "name": "Name",
+    "namePlaceholder": "e.g. Panel check",
+    "description": "Description",
+    "create": "Create form",
+    "cancel": "Cancel",
+    "fields": {
+      "heading": "Fields",
+      "empty": "No fields yet.",
+      "field": "Field",
+      "type": "Type",
+      "unit": "Unit",
+      "options": "Options",
+      "required": "Required",
+      "optional": "Optional",
+      "actions": "Actions",
+      "remove": "Remove <hidden>{label}</hidden>",
+      "addHeading": "Add a field"
+    },
+    "addField": {
+      "label": "Label",
+      "type": "Type",
+      "unit": "Unit",
+      "unitPlaceholder": "e.g. V",
+      "unitHint": "Number fields only.",
+      "options": "Options",
+      "optionsHint": "Choice fields only: one option per line, at least two.",
+      "required": "Required",
+      "add": "Add field"
+    },
+    "publish": {
+      "heading": "Publish",
+      "body": "Once you publish it, technicians can fill it in and its fields can't change: to change them later, archive it and build a new form.",
+      "button": "Publish"
+    },
+    "archive": {
+      "heading": "Archive",
+      "body": "Once you archive it, technicians can no longer fill it in. Readings already taken stay.",
+      "button": "Archive"
+    },
+    "notFound": {
+      "heading": "Form not found",
+      "body": "It may not exist, or you don't have access to it.",
+      "back": "Dashboard"
+    }
+  },
+  "readings": {
+    "heading": "Readings",
+    "add": "Add a reading",
+    "empty": "No readings yet.",
+    "visitOn": "Visit on <time>{date}</time>",
+    "newHeading": "Add a reading",
+    "noForms": "No reading forms are published yet.",
+    "backToVisit": "Back to the visit",
+    "breadcrumb": "Breadcrumb",
+    "values": "Values",
+    "filledInBy": "Filled in by <bdi>{name}</bdi>",
+    "notFilledIn": "Not filled in",
+    "yes": "Yes",
+    "no": "No",
+    "notFound": {
+      "heading": "Reading not found",
+      "body": "It may have been deleted, or you don't have access to it.",
+      "back": "Back to dashboard"
+    }
+  },
+  "readingForm": {
+    "errors": {
+      "notANumber": "{label} must be a number",
+      "chooseYesNo": "Choose Yes or No for {label}",
+      "chooseFromList": "Choose {label} from the list",
+      "notADate": "{label} must be a date",
+      "tooLong": "Keep {label} under {max} characters",
+      "required": "{label} is required",
+      "chooseForm": "Choose a form from the list"
+    },
+    "required": "Required",
+    "save": "Save reading",
+    "cancel": "Cancel"
   }
 }

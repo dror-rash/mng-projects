@@ -21,15 +21,13 @@ export type ReadingField = {
 /** A reading's stored values (`form_submission.values`), keyed by field id. */
 export type ReadingValues = Record<string, number | string | boolean>;
 
-/** A Yes/no field's two answers: as posted, as shown, and as stored. */
+/** A Yes/no field's two answers: as posted, their `readings` message key, and as stored. */
 export const YES_NO = [
-  { value: "yes", label: "Yes", stored: true },
-  { value: "no", label: "No", stored: false },
+  { value: "yes", labelKey: "yes", stored: true },
+  { value: "no", labelKey: "no", stored: false },
 ] as const;
 
 export const MAX_TEXT = 5000;
-
-const NOT_FILLED_IN = "Not filled in";
 
 /** A plain decimal number (no hex, no "Infinity"), as a number input sends it. */
 const NUMBER = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
@@ -39,29 +37,31 @@ export function fieldInputName(fieldId: string): string {
   return `field-${fieldId}`;
 }
 
-type Invalid = { ok: false; field: string; error: string };
+/** Errors are `readingForm.errors` message keys; `values` fill their placeholders: the field's label as typed (ADR-0011). */
+type Values = Record<string, string | number>;
+type Invalid = { ok: false; field: string; error: string; values: Values };
 
 /** One field's posted value: its stored value, `null` when left empty, or the error to show on it. */
-function parseValue(field: ReadingField, raw: FormDataEntryValue | null): { value: number | string | boolean | null } | { error: string } {
+function parseValue(field: ReadingField, raw: FormDataEntryValue | null): { value: number | string | boolean | null } | { error: string; values: Values } {
   const text = cleanText(raw);
   if (!text) return { value: null };
   switch (parseFieldType(field.type)) {
     case "number": {
       const n = Number(text);
-      return NUMBER.test(text) && Number.isFinite(n) ? { value: n } : { error: `${field.label} must be a number` };
+      return NUMBER.test(text) && Number.isFinite(n) ? { value: n } : { error: "readingForm.errors.notANumber", values: { label: field.label } };
     }
     case "yes_no": {
       const answer = YES_NO.find((option) => option.value === text);
-      return answer ? { value: answer.stored } : { error: `Choose Yes or No for ${field.label}` };
+      return answer ? { value: answer.stored } : { error: "readingForm.errors.chooseYesNo", values: { label: field.label } };
     }
     case "choice":
-      return field.options?.includes(text) ? { value: text } : { error: `Choose ${field.label} from the list` };
+      return field.options?.includes(text) ? { value: text } : { error: "readingForm.errors.chooseFromList", values: { label: field.label } };
     case "date": {
       const day = parseDueDate(text);
-      return day.ok && day.value ? { value: day.value } : { error: `${field.label} must be a date` };
+      return day.ok && day.value ? { value: day.value } : { error: "readingForm.errors.notADate", values: { label: field.label } };
     }
     default:
-      return text.length > MAX_TEXT ? { error: `Keep ${field.label} under ${MAX_TEXT} characters` } : { value: text };
+      return text.length > MAX_TEXT ? { error: "readingForm.errors.tooLong", values: { label: field.label, max: MAX_TEXT } } : { value: text };
   }
 }
 
@@ -74,9 +74,9 @@ export function parseReadingValues(formData: FormData, fields: ReadingField[]): 
   for (const field of fields) {
     const name = fieldInputName(field.id);
     const parsed = parseValue(field, formData.get(name));
-    if ("error" in parsed) return { ok: false, field: name, error: parsed.error };
+    if ("error" in parsed) return { ok: false, field: name, ...parsed };
     if (parsed.value === null) {
-      if (field.required) return { ok: false, field: name, error: `${field.label} is required` };
+      if (field.required) return { ok: false, field: name, error: "readingForm.errors.required", values: { label: field.label } };
       continue;
     }
     values[field.id] = parsed.value;
@@ -84,20 +84,26 @@ export function parseReadingValues(formData: FormData, fields: ReadingField[]): 
   return { ok: true, value: values };
 }
 
-/** Whether a stored value counts as filled in (`readingValueText` shows the rest as "Not filled in"). */
+/** Whether a stored value counts as filled in (`readingValueShown` shows the rest as "Not filled in"). */
 export function isFilledIn(value: unknown): boolean {
   return value !== undefined && value !== null && value !== "";
 }
 
-/** How a stored value shows on a reading: "230 V", "Yes", "Nov 2, 2026", or "Not filled in". */
-export function readingValueText(field: ReadingField, value: unknown, locale: Locale): string {
-  if (!isFilledIn(value)) return NOT_FILLED_IN;
+/** The `readings` message keys a value can show as. */
+export type ReadingValueKey = "notFilledIn" | (typeof YES_NO)[number]["labelKey"];
+
+/**
+ * How a stored value shows on a reading: text as stored ("230 V", "Worn", "Nov 2, 2026" in `locale`), or a
+ * `readings` message key for the caller to translate (Yes, No, Not filled in; ADR-0011).
+ */
+export function readingValueShown(field: ReadingField, value: unknown, locale: Locale): { key: ReadingValueKey } | { text: string } {
+  if (!isFilledIn(value)) return { key: "notFilledIn" };
   const type = parseFieldType(field.type);
-  if (type === "number" && typeof value === "number") return field.unit ? `${value} ${field.unit}` : String(value);
-  if (type === "yes_no" && typeof value === "boolean") return YES_NO.find((option) => option.stored === value)!.label;
+  if (type === "number" && typeof value === "number") return { text: field.unit ? `${value} ${field.unit}` : String(value) };
+  if (type === "yes_no" && typeof value === "boolean") return { key: YES_NO.find((option) => option.stored === value)!.labelKey };
   if (type === "date" && typeof value === "string") {
     const day = parseDueDate(value);
-    if (day.ok && day.value) return formatDueDate(day.value, locale);
+    if (day.ok && day.value) return { text: formatDueDate(day.value, locale) };
   }
-  return String(value);
+  return { text: String(value) };
 }

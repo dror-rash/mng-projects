@@ -1,12 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 
+import { MessagesProvider } from "@/features/language/messages-provider";
+
 import { AddFieldForm } from "./add-field-form";
 
 const meta = {
   title: "Dashboard/AddFieldForm",
   component: AddFieldForm,
   parameters: { layout: "padded" },
+  // The text in the toolbar's language.
+  decorators: [(Story, { globals }) => <MessagesProvider locale={globals.language}><Story /></MessagesProvider>],
   args: { workspaceId: "w1", formId: "t1", action: async () => ({}) },
 } satisfies Meta<typeof AddFieldForm>;
 

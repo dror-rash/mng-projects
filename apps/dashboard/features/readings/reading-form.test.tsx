@@ -3,9 +3,13 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { FormState } from "@/features/forms/form-state";
+import { MessagesProvider } from "@/features/language/messages-provider";
 
 import { ReadingForm } from "./reading-form";
 import { fieldInputName, type ReadingField } from "./reading-values";
+
+const English = ({ children }: { children: React.ReactNode }) => <MessagesProvider locale="en">{children}</MessagesProvider>;
+const Hebrew = ({ children }: { children: React.ReactNode }) => <MessagesProvider locale="he">{children}</MessagesProvider>;
 
 const fields: ReadingField[] = [
   { id: "f1", label: "Voltage", type: "number", required: true, unit: "V", options: null },
@@ -25,7 +29,7 @@ const hidden = (name: string) =>
 
 describe("ReadingForm", () => {
   it("shows each field as the input for its type", () => {
-    render(<ReadingForm {...props} action={async () => ({})} />);
+    render(<ReadingForm {...props} action={async () => ({})} />, { wrapper: English });
 
     const voltage = screen.getByLabelText("Voltage") as HTMLInputElement;
     expect(voltage.type).toBe("number");
@@ -42,7 +46,7 @@ describe("ReadingForm", () => {
   });
 
   it("posts the visit, the form version and an id made once for the reading", () => {
-    render(<ReadingForm {...props} action={async () => ({})} />);
+    render(<ReadingForm {...props} action={async () => ({})} />, { wrapper: English });
 
     expect(hidden("projectId")).toBe("p1");
     expect(hidden("visitId")).toBe("v1");
@@ -56,9 +60,9 @@ describe("ReadingForm", () => {
       sent = data;
       const values: Record<string, string> = {};
       data.forEach((value, key) => (values[key] = String(value)));
-      return { error: "Voltage is required", field: fieldInputName("f1"), values };
+      return { error: "readingForm.errors.required", errorValues: { label: "Voltage" }, field: fieldInputName("f1"), values };
     };
-    render(<ReadingForm {...props} action={action} />);
+    render(<ReadingForm {...props} action={action} />, { wrapper: English });
     const id = hidden("readingId");
 
     fireEvent.click(screen.getByLabelText("Yes"));
@@ -79,11 +83,20 @@ describe("ReadingForm", () => {
     expect(hidden("readingId")).toBe(id);
   });
 
-  it("shows an error about the form itself above the button", async () => {
-    render(<ReadingForm {...props} action={async () => ({ error: "Choose a form from the list" })} />);
+  it("shows an error about the form itself above the button, translated from its key", async () => {
+    render(<ReadingForm {...props} action={async () => ({ error: "readingForm.errors.chooseForm" })} />, { wrapper: English });
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Save reading" }));
     });
     await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("Choose a form from the list"));
+  });
+
+  it("shows its own words in Hebrew and the admin's labels as typed", () => {
+    render(<ReadingForm {...props} action={async () => ({})} />, { wrapper: Hebrew });
+
+    expect(screen.getByLabelText("Voltage")).toBeInTheDocument();
+    expect(screen.getByLabelText("כן")).toBeInTheDocument();
+    expect(screen.getByLabelText("לא")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "שמירת קריאה" })).toBeInTheDocument();
   });
 });

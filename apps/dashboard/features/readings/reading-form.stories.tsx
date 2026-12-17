@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 
 import type { FormState } from "@/features/forms/form-state";
+import { MessagesProvider } from "@/features/language/messages-provider";
 
 import { ReadingForm } from "./reading-form";
 import { fieldInputName, type ReadingField } from "./reading-values";
@@ -27,6 +28,8 @@ const meta = {
   title: "Dashboard/ReadingForm",
   component: ReadingForm,
   parameters: { layout: "padded" },
+  // The text in the toolbar's language.
+  decorators: [(Story, { globals }) => <MessagesProvider locale={globals.language}><Story /></MessagesProvider>],
   args: { projectId: "p1", visitId: "v1", versionId: "ver1", fields, cancelHref: "#", action: accepts },
 } satisfies Meta<typeof ReadingForm>;
 

@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { MessagesProvider } from "@/features/language/messages-provider";
+
 import { VisitsSection } from "./visits-section";
 
 const visits = [
@@ -11,6 +13,8 @@ const meta = {
   title: "Dashboard/VisitsSection",
   component: VisitsSection,
   parameters: { layout: "padded" },
+  // The section's text in the toolbar's language.
+  decorators: [(Story, { globals }) => <MessagesProvider locale={globals.language}><Story /></MessagesProvider>],
   args: { projectId: "p1", visits, canRecord: true, locale: "en" },
 } satisfies Meta<typeof VisitsSection>;
 

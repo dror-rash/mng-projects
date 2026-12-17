@@ -109,9 +109,9 @@ describe("startUploadAction and unfinished uploads", () => {
   });
 
   it("refuses one too many unfinished uploads with a message, recording and signing nothing", async () => {
-    unfinished.prepareUpload.mockResolvedValue({ staleKeys: ["ws-1/project-1/a"], refusal: "Too many uploads in progress. Try again later." });
+    unfinished.prepareUpload.mockResolvedValue({ staleKeys: ["ws-1/project-1/a"], refusal: "attachments.errors.tooManyUploads" });
 
-    expect(await start("photo", "image/jpeg")).toEqual({ ok: false, error: "Too many uploads in progress. Try again later." });
+    expect(await start("photo", "image/jpeg")).toEqual({ ok: false, error: "attachments.errors.tooManyUploads" });
 
     expect(insert).not.toHaveBeenCalled();
     expect(createUploadUrl).not.toHaveBeenCalled();
@@ -172,7 +172,7 @@ describe("upload and attachment events", () => {
 
   it("logs nothing for an upload refused by its limits or for too many unfinished ones", async () => {
     await start("photo", "text/plain");
-    unfinished.prepareUpload.mockResolvedValue({ staleKeys: [], refusal: "Too many uploads in progress. Try again later." });
+    unfinished.prepareUpload.mockResolvedValue({ staleKeys: [], refusal: "attachments.errors.tooManyUploads" });
     await start("photo", "image/jpeg");
     expect(logged).toEqual([]);
   });

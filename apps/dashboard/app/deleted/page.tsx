@@ -2,6 +2,7 @@ import { formatDateTime } from "@repo/i18n";
 import { Card } from "@repo/ui/card";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@repo/ui/table";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { canRestore, canSeeDeleted } from "@/features/access/scope";
 import { deletedKindLabel } from "@/features/deleted/deleted-kind";
@@ -22,8 +23,8 @@ export default async function DeletedPage() {
   if (!canSeeDeleted(workspace.role)) {
     notFound();
   }
-  const locale = await pageLocale();
-  const items = await listDeleted(session.user.id, workspace.id, locale);
+  const [locale, visitsText] = await Promise.all([pageLocale(), getTranslations("visits")]);
+  const items = await listDeleted(session.user.id, workspace.id, locale, visitsText);
   const restore = canRestore(workspace.role);
 
   return (

@@ -2,11 +2,13 @@ import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { deleteAttachmentAction } from "@/features/attachments/actions";
 import { AttachmentUploader } from "@/features/attachments/attachment-uploader";
 import { AttachmentsSection } from "@/features/attachments/attachments-section";
 import { listVisitAttachments } from "@/features/attachments/queries";
+import { ClientMessages } from "@/features/language/client-messages";
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
 import { recordWorkspace } from "@/features/layout/record-workspace";
@@ -34,42 +36,49 @@ export default async function VisitPage({ params }: { params: Promise<{ projectI
   if (!project || !visit) {
     notFound();
   }
-  const [site, attachments, readings, locale] = await Promise.all([
+  const [site, attachments, readings, locale, t] = await Promise.all([
     getSiteForUser(session.user.id, project.siteId),
     listVisitAttachments(session.user.id, project.id, visit.id),
     listVisitReadings(session.user.id, visit.id),
     pageLocale(),
+    getTranslations("visits"),
   ]);
 
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} {...await recordWorkspace(session.user.id, workspace, project.workspaceId)} className="max-w-3xl space-y-6 p-6">
-      <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
+      <nav aria-label={t("breadcrumb")} className="text-sm text-muted-foreground">
         <Link href={projectTabPath(project.id, "work")} dir="auto" className="hover:underline">{project.name}</Link>
       </nav>
 
       <section className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold tracking-tight">
-            Visit on <time dateTime={visit.visitedOn}>{formatDueDate(visit.visitedOn, locale)}</time>
+            {t.rich("visitOnTime", {
+              date: formatDueDate(visit.visitedOn, locale),
+              time: (chunks) => <time dateTime={visit.visitedOn}>{chunks}</time>,
+            })}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {site ? (
-              <>At <Link href={`/sites/${site.id}`} dir="auto" className="font-medium text-foreground hover:underline">{site.name}</Link></>
-            ) : (
-              "No site"
-            )}
-            {visit.authorName && <> · Recorded by <bdi>{visit.authorName}</bdi></>}
+            {site
+              ? t.rich("at", {
+                  name: site.name,
+                  site: (chunks) => (
+                    <Link href={`/sites/${site.id}`} dir="auto" className="font-medium text-foreground hover:underline">{chunks}</Link>
+                  ),
+                })
+              : t("noSite")}
+            {visit.authorName && <> · {t.rich("recordedBy", { name: visit.authorName, bdi: (chunks) => <bdi>{chunks}</bdi> })}</>}
           </p>
         </div>
         {visit.canChange && (
           <div className="flex gap-2">
             <Button asChild variant="outline" size="sm">
-              <Link href={`/projects/${project.id}/visits/${visit.id}/edit`}>Edit visit</Link>
+              <Link href={`/projects/${project.id}/visits/${visit.id}/edit`}>{t("edit")}</Link>
             </Button>
             <form action={deleteVisitAction}>
               <input type="hidden" name="projectId" value={project.id} />
               <input type="hidden" name="visitId" value={visit.id} />
-              <Button type="submit" variant="ghost" size="sm">Delete visit</Button>
+              <Button type="submit" variant="ghost" size="sm">{t("delete")}</Button>
             </form>
           </div>
         )}
@@ -77,11 +86,11 @@ export default async function VisitPage({ params }: { params: Promise<{ projectI
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Who was there</CardTitle>
+          <CardTitle className="text-base">{t("whoWasThere")}</CardTitle>
         </CardHeader>
         <CardContent>
           {visit.members.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No one listed.</p>
+            <p className="text-sm text-muted-foreground">{t("noOneListed")}</p>
           ) : (
             <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
               {visit.members.map((m) => (
@@ -94,13 +103,13 @@ export default async function VisitPage({ params }: { params: Promise<{ projectI
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Notes</CardTitle>
+          <CardTitle className="text-base">{t("notes")}</CardTitle>
         </CardHeader>
         <CardContent>
           {visit.notes ? (
             <p dir="auto" className="whitespace-pre-wrap text-sm">{visit.notes}</p>
           ) : (
-            <p className="text-sm text-muted-foreground">No notes.</p>
+            <p className="text-sm text-muted-foreground">{t("noNotes")}</p>
           )}
         </CardContent>
       </Card>
@@ -116,7 +125,7 @@ export default async function VisitPage({ params }: { params: Promise<{ projectI
         items={attachments}
         showVisits={false}
         locale={locale}
-        uploader={project.canWork ? <AttachmentUploader visitId={visit.id} /> : undefined}
+        uploader={project.canWork ? <ClientMessages namespaces={["attachments"]}><AttachmentUploader visitId={visit.id} /></ClientMessages> : undefined}
         deleteAction={project.canWork ? deleteAttachmentAction : undefined}
       />
     </AppFrame>

@@ -1,14 +1,17 @@
 /**
  * A reading form's status (task 060), in lifecycle order: Draft → Published → Archived, never back. The
  * database's `form_template_status_check` lists the same values and its trigger keeps them moving forward.
+ * `labelKey` is a key in the `formStatus` messages (ADR-0011): the caller translates it.
  */
 export const FORM_STATUSES = [
-  { status: "draft", label: "Draft" },
-  { status: "published", label: "Published" },
-  { status: "archived", label: "Archived" },
+  { status: "draft", labelKey: "draft" },
+  { status: "published", labelKey: "published" },
+  { status: "archived", labelKey: "archived" },
 ] as const;
 
 export type FormStatus = (typeof FORM_STATUSES)[number]["status"];
+
+export type FormStatusLabelKey = (typeof FORM_STATUSES)[number]["labelKey"];
 
 /** An unknown stored status reads as Archived: nothing offers to change it. */
 const UNKNOWN_STATUS: FormStatus = "archived";
@@ -22,6 +25,8 @@ export function formStatusOf(value: string): FormStatus {
   return parseFormStatus(value) ?? UNKNOWN_STATUS;
 }
 
-export function formStatusLabel(status: FormStatus): string {
-  return FORM_STATUSES.find((s) => s.status === status)!.label;
+/** The `formStatus` message key for a stored status (an unknown one shows as Archived). */
+export function formStatusLabelKey(value: string): FormStatusLabelKey {
+  const status = formStatusOf(value);
+  return FORM_STATUSES.find((s) => s.status === status)!.labelKey;
 }

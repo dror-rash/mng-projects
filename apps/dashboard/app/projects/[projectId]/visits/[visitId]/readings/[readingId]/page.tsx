@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
@@ -8,7 +9,7 @@ import { recordWorkspace } from "@/features/layout/record-workspace";
 import { projectTabPath } from "@/features/projects/project-tabs";
 import { getProjectForUser } from "@/features/projects/queries";
 import { getReading } from "@/features/readings/queries";
-import { isFilledIn, readingValueText } from "@/features/readings/reading-values";
+import { isFilledIn, readingValueShown } from "@/features/readings/reading-values";
 import { formatDueDate } from "@/features/tasks/due-dates";
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
@@ -28,35 +29,44 @@ export default async function ReadingPage({ params }: { params: Promise<{ projec
     notFound();
   }
   const visitHref = `/projects/${project.id}/visits/${visitId}`;
-  const locale = await pageLocale();
+  const [locale, t] = await Promise.all([pageLocale(), getTranslations("readings")]);
+  const visitOn = (
+    <>
+      {t.rich("visitOn", {
+        date: formatDueDate(reading.visitedOn, locale),
+        time: (chunks) => <time dateTime={reading.visitedOn}>{chunks}</time>,
+      })}
+    </>
+  );
 
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} {...await recordWorkspace(session.user.id, workspace, project.workspaceId)} className="max-w-3xl space-y-6 p-6">
-      <nav aria-label="Breadcrumb" className="flex gap-2 text-sm text-muted-foreground">
+      <nav aria-label={t("breadcrumb")} className="flex gap-2 text-sm text-muted-foreground">
         <Link href={projectTabPath(project.id, "work")} dir="auto" className="hover:underline">{project.name}</Link>
         <span aria-hidden>›</span>
         <Link href={visitHref} className="hover:underline">
-          Visit on <time dateTime={reading.visitedOn}>{formatDueDate(reading.visitedOn, locale)}</time>
+          {visitOn}
         </Link>
       </nav>
 
       <section className="space-y-1">
         <h1 dir="auto" className="text-2xl font-bold tracking-tight">{reading.formName}</h1>
         <p className="text-sm text-muted-foreground">
-          Visit on <time dateTime={reading.visitedOn}>{formatDueDate(reading.visitedOn, locale)}</time>
-          {reading.authorName && <> · Filled in by <bdi>{reading.authorName}</bdi></>}
+          {visitOn}
+          {reading.authorName && <> · {t.rich("filledInBy", { name: reading.authorName, bdi: (chunks) => <bdi>{chunks}</bdi> })}</>}
         </p>
       </section>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Values</CardTitle>
+          <CardTitle className="text-base">{t("values")}</CardTitle>
         </CardHeader>
         <CardContent>
           <dl className="divide-y text-sm">
             {reading.fields.map((field) => {
               const value = reading.values[field.id];
-              const text = readingValueText(field, value, locale);
+              const shown = readingValueShown(field, value, locale);
+              const text = "key" in shown ? t(shown.key) : shown.text;
               const empty = !isFilledIn(value);
               return (
                 <div key={field.id} className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-4 py-2 first:pt-0">

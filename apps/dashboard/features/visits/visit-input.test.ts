@@ -29,13 +29,13 @@ describe("parseVisitInput", () => {
     expect(parseVisitInput(form({ visitId, visitedOn: "", memberIds: "u1" }), today)).toEqual({
       ok: false,
       field: "visitedOn",
-      error: "Choose the visit's date",
+      error: "visitForm.errors.chooseDate",
     });
     expect(parseVisitInput(form({ visitId, visitedOn: "2026-02-30", memberIds: "u1" }), today)).toMatchObject({ field: "visitedOn" });
     expect(parseVisitInput(form({ visitId, visitedOn: "2026-11-03", memberIds: "u1" }), today)).toEqual({
       ok: false,
       field: "visitedOn",
-      error: "A visit can't be in the future",
+      error: "visitForm.errors.inFuture",
     });
   });
 
@@ -43,7 +43,7 @@ describe("parseVisitInput", () => {
     expect(parseVisitInput(form({ visitId, visitedOn: today }), today)).toEqual({
       ok: false,
       field: "memberIds",
-      error: "Choose who was there",
+      error: "visitForm.errors.chooseWho",
     });
   });
 

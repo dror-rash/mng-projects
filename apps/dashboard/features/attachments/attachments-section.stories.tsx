@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { MessagesProvider } from "@/features/language/messages-provider";
+
 import { AttachmentsSection } from "./attachments-section";
 
 const items = [
@@ -12,6 +14,8 @@ const meta = {
   title: "Dashboard/AttachmentsSection",
   component: AttachmentsSection,
   parameters: { layout: "padded" },
+  // The text in the toolbar's language.
+  decorators: [(Story, { globals }) => <MessagesProvider locale={globals.language}><Story /></MessagesProvider>],
   args: { projectId: "p1", items, showVisits: true, deleteAction: () => {}, locale: "en" },
 } satisfies Meta<typeof AttachmentsSection>;
 

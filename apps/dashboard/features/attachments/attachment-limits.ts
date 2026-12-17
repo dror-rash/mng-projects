@@ -2,7 +2,8 @@
  * What may be uploaded (task 059): photos and files; reports (task 064) are a project's finished reports, with
  * the files' limits for now. The limits are *my call* until the owner answers open question 3 (sizes, counts,
  * retention); 20 MB covers phone photos. The server checks them before signing an upload and again on the
- * stored object.
+ * stored object. Labels are `attachments` message keys, refusals full `attachments.errors` keys (ADR-0011): the
+ * client translates them.
  */
 export const ATTACHMENT_KINDS = ["photo", "file", "report"] as const;
 export type AttachmentKind = (typeof ATTACHMENT_KINDS)[number];
@@ -37,33 +38,35 @@ const FILE_TYPES = [
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 ];
 
-const LIMITS: Record<AttachmentKind, { label: string; types: string[]; maxBytes: number; typeError: string; sizeError: string }> = {
+type UploadLabelKey = "addPhotos" | "addFiles" | "uploadReport";
+
+const LIMITS: Record<AttachmentKind, { labelKey: UploadLabelKey; types: string[]; maxBytes: number; typeError: string; sizeError: string }> = {
   photo: {
-    label: "Add photos",
+    labelKey: "addPhotos",
     types: PHOTO_TYPES,
     maxBytes: 20 * MB,
-    typeError: "Photos must be JPEG, PNG, WebP or HEIC images",
-    sizeError: "Photos can be up to 20 MB",
+    typeError: "attachments.errors.photoType",
+    sizeError: "attachments.errors.photoSize",
   },
   file: {
-    label: "Add files",
+    labelKey: "addFiles",
     types: FILE_TYPES,
     maxBytes: 50 * MB,
-    typeError: "Files must be PDF, Word, Excel, CSV, text or images",
-    sizeError: "Files can be up to 50 MB",
+    typeError: "attachments.errors.fileType",
+    sizeError: "attachments.errors.fileSize",
   },
   report: {
-    label: "Upload a report",
+    labelKey: "uploadReport",
     types: FILE_TYPES,
     maxBytes: 50 * MB,
-    typeError: "Reports must be PDF, Word, Excel, CSV, text or images",
-    sizeError: "Reports can be up to 50 MB",
+    typeError: "attachments.errors.reportType",
+    sizeError: "attachments.errors.reportSize",
   },
 };
 
-/** The upload button's label for a kind. */
-export function uploadLabel(kind: AttachmentKind): string {
-  return LIMITS[kind].label;
+/** The `attachments` message key of a kind's upload button. */
+export function uploadLabelKey(kind: AttachmentKind): UploadLabelKey {
+  return LIMITS[kind].labelKey;
 }
 
 /** The accept attribute for a kind's file picker. */
@@ -76,11 +79,11 @@ export function maxUploadBytes(kind: AttachmentKind): number {
   return LIMITS[kind].maxBytes;
 }
 
-/** Why an upload of `kind` with this content type and size is refused, or null when it fits. */
+/** Why an upload of `kind` with this content type and size is refused (a message key), or null when it fits. */
 export function uploadRefusal(kind: AttachmentKind, contentType: string, sizeBytes: number): string | null {
   const limits = LIMITS[kind];
   if (!limits.types.includes(contentType.toLowerCase())) return limits.typeError;
-  if (sizeBytes <= 0) return "The file is empty";
+  if (sizeBytes <= 0) return "attachments.errors.empty";
   if (sizeBytes > limits.maxBytes) return limits.sizeError;
   return null;
 }
@@ -92,7 +95,7 @@ export function uploadRefusal(kind: AttachmentKind, contentType: string, sizeByt
  */
 export const MAX_UNFINISHED_UPLOADS = 10;
 
-/** Why a person with `unfinished` unconfirmed uploads in a workspace may not start another, or null (task 087). */
+/** Why a person with `unfinished` unconfirmed uploads in a workspace may not start another (a message key), or null (task 087). */
 export function unfinishedUploadsRefusal(unfinished: number): string | null {
-  return unfinished >= MAX_UNFINISHED_UPLOADS ? "Too many uploads in progress. Try again later." : null;
+  return unfinished >= MAX_UNFINISHED_UPLOADS ? "attachments.errors.tooManyUploads" : null;
 }

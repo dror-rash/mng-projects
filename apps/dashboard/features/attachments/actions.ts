@@ -26,7 +26,8 @@ import { prepareUpload, removeStaleObjects } from "./unfinished-uploads";
 // sweep (parked, task 087). A confirm that comes after the clearing answers not found and removes the object.
 // The signed URL carries the kind's size limit, so storage refuses a larger body (task 085); the confirm check
 // stays (the local server doesn't enforce the limit). Access problems (another partner's project, a made-up
-// id, someone else's upload) throw the same not-found error; the limits come back as a message to show.
+// id, someone else's upload) throw the same not-found error; the limits come back as a message to show, an
+// `attachments.errors` message key the uploader translates (ADR-0011, task 100).
 
 export type UploadStart = { ok: true; uploadUrl: string; headers: Record<string, string> } | { ok: false; error: string };
 export type UploadFinish = { ok: true } | { ok: false; error: string };
@@ -149,9 +150,9 @@ export async function finishUploadAction(input: { attachmentId: string }): Promi
   const stored = await stat(upload.storageKey);
   const kind = parseAttachmentKind(upload.kind)!;
   const refusal = !stored
-    ? "The upload didn't arrive"
+    ? "attachments.errors.didntArrive"
     : stored.contentType !== upload.contentType
-      ? "The file isn't what it said it was"
+      ? "attachments.errors.notWhatItSaid"
       : uploadRefusal(kind, stored.contentType, stored.size);
   const confirmed = await withAccess(session.user.id, async () => {
     if (refusal) {

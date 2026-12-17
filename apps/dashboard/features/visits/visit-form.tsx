@@ -5,9 +5,11 @@ import { FieldError } from "@repo/ui/field-error";
 import { Input } from "@repo/ui/input";
 import { Textarea } from "@repo/ui/textarea";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 
 import type { FormState } from "@/features/forms/form-state";
+import { useErrorText } from "@/features/forms/use-error-text";
 
 import { createVisitAction, updateVisitAction } from "./actions";
 
@@ -17,6 +19,7 @@ type Visit = { id: string; visitedOn: string; notes: string | null; memberIds: s
 /**
  * Record a visit, or edit one when `visit` is given (task 058). A new visit's id is made here, once per
  * form, so sending the form again (a retry, a double click) lands on the same visit instead of a second one.
+ * Text from the `visitForm` messages; the page wraps it in `ClientMessages` with that namespace (task 100).
  */
 export function VisitForm({
   projectId,
@@ -40,7 +43,10 @@ export function VisitForm({
   const [visitId] = useState(() => visit?.id ?? crypto.randomUUID());
   // Controlled, so the boxes keep their state when React resets the form after an error.
   const [checked, setChecked] = useState<string[]>(visit?.memberIds ?? defaultMemberIds ?? []);
-  const error = (field: string) => (state.field === field ? state.error : undefined);
+  const t = useTranslations("visitForm");
+  const errorText = useErrorText();
+  const shown = errorText(state.error, state.errorValues);
+  const error = (field: string) => (state.field === field ? shown : undefined);
   const visitedOn = state.values?.visitedOn ?? visit?.visitedOn ?? today;
   const notes = state.values?.notes ?? visit?.notes ?? "";
 
@@ -49,7 +55,7 @@ export function VisitForm({
       <input type="hidden" name="projectId" value={projectId} />
       <input type="hidden" name="visitId" value={visitId} />
       <div className="space-y-1">
-        <label htmlFor="visitedOn" className="text-sm font-medium">Visited on</label>
+        <label htmlFor="visitedOn" className="text-sm font-medium">{t("visitedOn")}</label>
         {/* Keyed on the value: React resets the form after each submit, and this keeps what was sent. */}
         <Input
           key={visitedOn}
@@ -64,7 +70,7 @@ export function VisitForm({
         <FieldError id="visitedOn-error" message={error("visitedOn")} />
       </div>
       <fieldset className="space-y-2" aria-describedby={error("memberIds") ? "memberIds-error" : undefined}>
-        <legend className="text-sm font-medium">Who was there</legend>
+        <legend className="text-sm font-medium">{t("whoWasThere")}</legend>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           {people.map((person) => (
             <div key={person.userId} className="flex items-center gap-2 text-sm">
@@ -86,14 +92,14 @@ export function VisitForm({
         <FieldError id="memberIds-error" message={error("memberIds")} />
       </fieldset>
       <div className="space-y-1">
-        <label htmlFor="notes" className="text-sm font-medium">Notes</label>
-        <Textarea key={notes} id="notes" name="notes" rows={5} placeholder="What was done, what was found" defaultValue={notes} />
+        <label htmlFor="notes" className="text-sm font-medium">{t("notes")}</label>
+        <Textarea key={notes} id="notes" name="notes" rows={5} placeholder={t("notesPlaceholder")} defaultValue={notes} />
       </div>
-      {state.error && !state.field && <FieldError id="visit-error" message={state.error} />}
+      {shown && !state.field && <FieldError id="visit-error" message={shown} />}
       <div className="flex gap-2">
-        <Button type="submit" disabled={pending}>Save visit</Button>
+        <Button type="submit" disabled={pending}>{t("save")}</Button>
         <Button asChild variant="ghost">
-          <Link href={cancelHref}>Cancel</Link>
+          <Link href={cancelHref}>{t("cancel")}</Link>
         </Button>
       </div>
     </form>
