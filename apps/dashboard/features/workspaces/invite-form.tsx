@@ -8,7 +8,7 @@ import { NativeSelect } from "@repo/ui/native-select";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
-import { ASSIGNABLE_ROLES, roleChoiceValue } from "@/features/access/roles";
+import { ASSIGNABLE_ROLES, roleChoiceText, roleChoiceValue } from "@/features/access/roles";
 import { useErrorText } from "@/features/forms/use-error-text";
 
 import { createInviteAction, type InviteState } from "./actions";
@@ -28,7 +28,7 @@ export function InviteForm({ workspaceId, partners }: { workspaceId: string; par
   const roleText = useTranslations("role");
   // The role the created link gives, as the action named it (a `role` message).
   const linkRole = state.roleLabel ?? { key: "auditor" as const };
-  const linkRoleText = "values" in linkRole ? roleText(linkRole.key, linkRole.values) : roleText(linkRole.key);
+  const linkRoleText = roleChoiceText(roleText, linkRole);
 
   return (
     <form action={formAction} className="space-y-3">

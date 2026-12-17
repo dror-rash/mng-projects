@@ -201,8 +201,8 @@
   },
   "customerDelete": {
     "title": "Delete “<bdi>{name}</bdi>”?",
-    "subCompaniesFirst": "Delete its sub-companies first: {names}",
-    "inUse": "Projects for this customer or at its sites: {projects}. Move or delete them first.",
+    "subCompaniesFirst": "Delete its sub-companies first: <bdi>{names}</bdi>",
+    "inUse": "Projects for this customer or at its sites: <bdi>{projects}</bdi>. Move or delete them first.",
     "explain": "This deletes the customer with its contacts and notes. An admin can restore it from Deleted.",
     "back": "Back to <bdi>{name}</bdi>",
     "confirm": "Yes, delete customer",
@@ -331,7 +331,7 @@
   },
   "siteDelete": {
     "title": "Delete “<bdi>{name}</bdi>”?",
-    "inUse": "Projects at this site: {projects}. Move them to another site first.",
+    "inUse": "Projects at this site: <bdi>{projects}</bdi>. Move them to another site first.",
     "explain": "This deletes the site with its on-site contacts. An admin can restore it from Deleted.",
     "back": "Back to the site",
     "confirm": "Yes, delete site",

@@ -3,7 +3,7 @@ import { Badge } from "@repo/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import { getTranslations } from "next-intl/server";
 
-import { roleChoiceMessage } from "@/features/access/roles";
+import { roleChoiceMessage, roleChoiceText } from "@/features/access/roles";
 import { ClientMessages } from "@/features/language/client-messages";
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
@@ -28,10 +28,7 @@ export default async function WorkspacePage() {
     getTranslations("members"),
     getTranslations("role"),
   ]);
-  const roleLabel = (role: string, partnerName: string | null) => {
-    const message = roleChoiceMessage(role, partnerName);
-    return "values" in message ? roleText(message.key, message.values) : roleText(message.key);
-  };
+  const roleLabel = (role: string, partnerName: string | null) => roleChoiceText(roleText, roleChoiceMessage(role, partnerName));
   // Only what the role selects need (the role choices are "partner:<id>").
   const partners = partnerRows.map((p) => ({ id: p.id, name: p.name }));
   const now = new Date();

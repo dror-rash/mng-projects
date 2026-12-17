@@ -1,3 +1,4 @@
+import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 
 import en from "../../messages/en.json";
@@ -10,6 +11,7 @@ import {
   parseAssignableRole,
   parseRoleChoice,
   roleChoiceMessage,
+  roleChoiceText,
   roleChoiceValue,
   parseWorkspaceRole,
   WORKSPACE_ROLES,
@@ -124,5 +126,12 @@ describe("role choices (invite links and the members page)", () => {
     expect(roleChoiceMessage("partner", null)).toEqual({ key: "partner" });
     expect(en.role.partnerOf).toBe("Partner: {name}");
     expect(he.role.partnerOf).toBe("שותף: {name}");
+  });
+
+  it("puts a role choice in the page's language", () => {
+    const t = createTranslator({ locale: "he", messages: he, namespace: "role" });
+    const hebrew = (key: string, values?: { name: string }) => (t as (k: string, v?: { name: string }) => string)(key, values);
+    expect(roleChoiceText(hebrew, roleChoiceMessage("partner", "Northwind"))).toBe("שותף: Northwind");
+    expect(roleChoiceText(hebrew, roleChoiceMessage("worker", null))).toBe("עובד שטח");
   });
 });

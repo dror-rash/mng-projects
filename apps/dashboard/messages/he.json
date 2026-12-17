@@ -173,7 +173,7 @@
     }
   },
   "customerPage": {
-    "breadcrumb": "מיקום בדף",
+    "breadcrumb": "נתיב ניווט",
     "customers": "לקוחות",
     "partOf": "חלק מ־<link>{name}</link>",
     "edit": "עריכת לקוח",
@@ -201,8 +201,8 @@
   },
   "customerDelete": {
     "title": "למחוק את “<bdi>{name}</bdi>”?",
-    "subCompaniesFirst": "קודם צריך למחוק את החברות הבנות שלו: {names}",
-    "inUse": "פרויקטים של הלקוח הזה או באתרים שלו: {projects}. קודם צריך להעביר או למחוק אותם.",
+    "subCompaniesFirst": "קודם צריך למחוק את החברות הבנות שלו: <bdi>{names}</bdi>",
+    "inUse": "פרויקטים של הלקוח הזה או באתרים שלו: <bdi>{projects}</bdi>. קודם צריך להעביר או למחוק אותם.",
     "explain": "הלקוח יימחק עם אנשי הקשר וההערות שלו. מנהל יכול לשחזר אותו מ“פריטים שנמחקו”.",
     "back": "חזרה ל־<bdi>{name}</bdi>",
     "confirm": "כן, למחוק את הלקוח",
@@ -270,7 +270,7 @@
     "empty": "אין עדיין אתרים."
   },
   "sitePage": {
-    "breadcrumb": "מיקום בדף",
+    "breadcrumb": "נתיב ניווט",
     "customers": "לקוחות",
     "siteOf": "אתר של <customer>{name}</customer>",
     "edit": "עריכת אתר",
@@ -331,7 +331,7 @@
   },
   "siteDelete": {
     "title": "למחוק את “<bdi>{name}</bdi>”?",
-    "inUse": "פרויקטים באתר הזה: {projects}. קודם צריך להעביר אותם לאתר אחר.",
+    "inUse": "פרויקטים באתר הזה: <bdi>{projects}</bdi>. קודם צריך להעביר אותם לאתר אחר.",
     "explain": "האתר יימחק עם אנשי הקשר שלו. מנהל יכול לשחזר אותו מ“פריטים שנמחקו”.",
     "back": "חזרה לאתר",
     "confirm": "כן, למחוק את האתר",
@@ -351,7 +351,7 @@
     "customerCount": "{count, plural, one {לקוח אחד} other {# לקוחות}}"
   },
   "partnerPage": {
-    "breadcrumb": "מיקום בדף",
+    "breadcrumb": "נתיב ניווט",
     "partners": "שותפים",
     "customers": "לקוחות",
     "noCustomers": "עדיין לא שויכו לקוחות.",
@@ -411,10 +411,10 @@
     }
   },
   "invite": {
-    "alreadyMember": "כבר יש לך חברות בסביבת העבודה הזו",
+    "alreadyMember": "כבר הצטרפת לסביבת העבודה הזו",
     "alreadyMemberExplain": "שום דבר לא השתנה: אם צריך תפקיד אחר, אפשר לפנות למנהל של <bdi>{name}</bdi>.",
     "join": "הצטרפות ל־<bdi>{name}</bdi>",
-    "joinExplain": "יוצגו לך הפרויקטים, המשימות והלקוחות שלה, ותוכלו לעבוד עליהם.",
+    "joinExplain": "יוצגו לך הפרויקטים, המשימות והלקוחות שלה, ואפשר יהיה לעבוד עליהם.",
     "joinButton": "הצטרפות לסביבת העבודה",
     "invalid": "קישור ההזמנה הזה לא תקין או שפג תוקפו",
     "noLongerValid": "קישור ההזמנה הזה כבר לא בתוקף",
@@ -480,12 +480,12 @@
       "caption": "פריטים שנמחקו",
       "item": "פריט",
       "kind": "סוג",
-      "in": "ב־",
+      "in": "שייך ל־",
       "deleted": "נמחק",
       "restore": "שחזור"
     },
     "at": "{time} UTC",
-    "by": "· על ידי <bdi>{name}</bdi>",
+    "by": "· מאת <bdi>{name}</bdi>",
     "restore": "שחזור <hidden>{name}</hidden>",
     "errors": {
       "restoreProjectFirst": "קודם צריך לשחזר את הפרויקט שלו",

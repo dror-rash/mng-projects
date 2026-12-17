@@ -62,6 +62,13 @@ export function roleChoiceMessage(
   return role === "partner" && partnerName ? { key: "partnerOf", values: { name: partnerName } } : { key: workspaceRoleLabelKey(role) };
 }
 
+export type RoleChoiceMessage = ReturnType<typeof roleChoiceMessage>;
+
+/** A `roleChoiceMessage` in the page's language, with `t` the `role` messages' translator. */
+export function roleChoiceText(t: (key: string, values?: { name: string }) => string, message: RoleChoiceMessage): string {
+  return "values" in message ? t(message.key, message.values) : t(message.key);
+}
+
 /** A stored role, with anything unknown read as the least privileged one (auditor: sees, never changes). */
 export function normalizeWorkspaceRole(value: unknown): WorkspaceRole {
   return parseWorkspaceRole(value) ?? "auditor";

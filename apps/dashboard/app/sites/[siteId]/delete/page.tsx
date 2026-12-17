@@ -27,7 +27,7 @@ export default async function DeleteSitePage({ params }: { params: Promise<{ sit
         <CardHeader>
           <CardTitle>{t.rich("title", { name: site.name, bdi: (chunks) => <bdi>{chunks}</bdi> })}</CardTitle>
           <CardDescription>
-            {projects.length > 0 ? t("inUse", { projects: projects.join(", ") }) : t("explain")}
+            {projects.length > 0 ? t.rich("inUse", { projects: projects.join(", "), bdi: (chunks) => <bdi>{chunks}</bdi> }) : t("explain")}
           </CardDescription>
         </CardHeader>
         <CardContent>

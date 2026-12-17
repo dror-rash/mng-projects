@@ -33,9 +33,9 @@ export default async function DeleteCustomerPage({ params }: { params: Promise<{
           <CardTitle>{t.rich("title", { name: customer.name, bdi })}</CardTitle>
           <CardDescription>
             {subCompanies.length > 0 ? (
-              t("subCompaniesFirst", { names: subCompanies.map((c) => c.name).join(", ") })
+              t.rich("subCompaniesFirst", { names: subCompanies.map((c) => c.name).join(", "), bdi })
             ) : projects.length > 0 ? (
-              t("inUse", { projects: projects.join(", ") })
+              t.rich("inUse", { projects: projects.join(", "), bdi })
             ) : (
               t("explain")
             )}

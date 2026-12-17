@@ -6,7 +6,7 @@ import { NativeSelect } from "@repo/ui/native-select";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
-import { ASSIGNABLE_ROLES, roleChoiceMessage, roleChoiceValue } from "@/features/access/roles";
+import { ASSIGNABLE_ROLES, parseWorkspaceRole, roleChoiceMessage, roleChoiceText, roleChoiceValue } from "@/features/access/roles";
 import type { FormState } from "@/features/forms/form-state";
 import { useErrorText } from "@/features/forms/use-error-text";
 
@@ -22,10 +22,7 @@ const hidden = (chunks: React.ReactNode) => <span className="sr-only">{chunks}</
 /** A role choice's label in the page's language, from the `role` messages (see `roleChoiceMessage`). */
 export function useRoleLabel() {
   const t = useTranslations("role");
-  return (role: string, partnerName: string | null) => {
-    const message = roleChoiceMessage(role, partnerName);
-    return "values" in message ? t(message.key, message.values) : t(message.key);
-  };
+  return (role: string, partnerName: string | null) => roleChoiceText(t, roleChoiceMessage(role, partnerName));
 }
 
 /**
@@ -54,10 +51,11 @@ export function ChangeRoleForm({ workspaceId, member, partners }: { workspaceId:
         {/* Keyed on the saved role: React resets the form after a submit, and a select only applies
             defaultValue when it mounts. */}
         <NativeSelect key={current} id={selectId} name="role" defaultValue={current} className="h-8 w-auto">
-          {/* A role that can't be given here (an unknown one) still shows as what it is. */}
+          {/* A role that can't be given here still shows, disabled: a known one by its label, an unknown stored
+              one as it is stored (not as Auditor, which would look like the real Auditor option). */}
           {!listed && (
             <option value={current} disabled>
-              {roleLabel(member.role, member.partnerName ?? null)}
+              {parseWorkspaceRole(member.role) ? roleLabel(member.role, member.partnerName ?? null) : member.role}
             </option>
           )}
           {options.map((o) => (

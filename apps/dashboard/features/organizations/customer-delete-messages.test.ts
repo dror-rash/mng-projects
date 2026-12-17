@@ -9,19 +9,20 @@ describe("customerDelete.inUse", () => {
   const english = createTranslator({ locale: "en", messages: en, namespace: "customerDelete" });
 
   it("names the projects for the customer or at its sites", () => {
-    expect(english("inUse", { projects: "Forklift bay" })).toBe(
+    expect(english.markup("inUse", { projects: "Forklift bay", bdi: (chunks) => chunks })).toBe(
       "Projects for this customer or at its sites: Forklift bay. Move or delete them first.",
     );
   });
 
   it("lists several projects in the order given", () => {
-    expect(english("inUse", { projects: "Dock lights, Forklift bay" })).toBe(
+    expect(english.markup("inUse", { projects: "Dock lights, Forklift bay", bdi: (chunks) => chunks })).toBe(
       "Projects for this customer or at its sites: Dock lights, Forklift bay. Move or delete them first.",
     );
   });
 
   it("reads in Hebrew with the names as given", () => {
     const hebrew = createTranslator({ locale: "he", messages: he, namespace: "customerDelete" });
-    expect(hebrew("inUse", { projects: "Forklift bay" })).toContain("Forklift bay");
+    // The names keep their own direction in a right-to-left sentence.
+    expect(hebrew.markup("inUse", { projects: "Forklift bay", bdi: (chunks) => `<bdi>${chunks}</bdi>` })).toContain("<bdi>Forklift bay</bdi>");
   });
 });
