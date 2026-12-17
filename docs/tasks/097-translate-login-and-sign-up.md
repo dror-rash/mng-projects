@@ -1,6 +1,6 @@
 # Task 097: Translate login and sign-up
 
-- **Status:** in-progress
+- **Status:** in-review
 - **Type:** feature
 - **Milestone:** M14 Hebrew and English
 - **Zone / package:** `apps/shell`, `packages/auth` (`SignOutButton` text only), `packages/ui`, `e2e`
