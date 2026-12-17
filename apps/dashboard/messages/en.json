@@ -94,5 +94,224 @@
     "waitingForCustomer": "Waiting for customer",
     "empty": "Nothing needs action.",
     "viewAll": "View all on the board"
+  },
+  "taskStatus": {
+    "todo": "To do",
+    "inProgress": "In progress",
+    "done": "Done"
+  },
+  "taskPriority": {
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low",
+    "line": "{priority} priority"
+  },
+  "projectStatus": {
+    "noTasks": "No tasks",
+    "notStarted": "Not started",
+    "inProgress": "In progress",
+    "done": "Done",
+    "canceled": "Canceled"
+  },
+  "projectLifecycle": {
+    "active": "Active",
+    "canceled": "Canceled"
+  },
+  "projectForm": {
+    "errors": {
+      "nameRequired": "Project name is required",
+      "chooseStage": "Choose a stage",
+      "chooseOwner": "Choose an owner",
+      "chooseCustomer": "Choose a customer",
+      "customerNotYours": "Choose one of your customers",
+      "customerNotPartners": "Choose a customer assigned to this partner",
+      "chooseSite": "Choose a site",
+      "siteNotCustomers": "Choose a site of this customer"
+    },
+    "name": "Project name",
+    "namePlaceholder": "e.g. Website Redesign",
+    "description": "Description",
+    "descriptionPlaceholder": "Short description of this project",
+    "customer": "Customer",
+    "chooseCustomerOption": "Choose a customer",
+    "site": "Site",
+    "chooseSiteOption": "Choose a site",
+    "noSites": "<bdi>{name}</bdi> has no sites yet.",
+    "addSite": "Add a site",
+    "askAdmin": "Ask an admin to add one.",
+    "owner": "Owner",
+    "internalOwner": "Internal",
+    "stage": "Stage",
+    "create": "Create Project",
+    "save": "Save changes",
+    "copy": "Copy project",
+    "cancel": "Cancel",
+    "newHeading": "New project",
+    "editHeading": "Edit project",
+    "copyHeading": "Copy to new project",
+    "copyNote": "The new project gets this project's description and tasks, without assignees. This project stays as it is."
+  },
+  "taskForm": {
+    "errors": {
+      "titleRequired": "Task title is required",
+      "choosePriority": "Choose a priority",
+      "invalidDate": "Enter a valid date",
+      "customerNotYours": "Choose one of your customers",
+      "assigneeNotMember": "Choose someone in this workspace",
+      "taskGone": "This task no longer exists"
+    },
+    "newTitle": "Task title",
+    "newTitlePlaceholder": "e.g. Write homepage copy",
+    "add": "Add task",
+    "title": "Title",
+    "description": "Description",
+    "priority": "Priority",
+    "dueDate": "Due date",
+    "assignee": "Assignee",
+    "unassigned": "Unassigned",
+    "customer": "Customer",
+    "noCustomer": "No customer",
+    "save": "Save changes"
+  },
+  "taskBoard": {
+    "noTasks": "No tasks",
+    "moveTo": "Move to {status}",
+    "deleteTask": "Delete task",
+    "drag": "Drag {title}",
+    "due": "Due <time>{date}</time>",
+    "overdue": "Overdue",
+    "assignedTo": "Assigned to <bdi>{name}</bdi>",
+    "forCustomer": "For <bdi>{name}</bdi>",
+    "pickedUp": "Picked up {title}.",
+    "over": "{title} is over {status}.",
+    "notOver": "{title} is not over a column.",
+    "moved": "Moved {title} to {status}.",
+    "stays": "{title} stays in {status}.",
+    "cancelled": "Cancelled. {title} stays in {status}.",
+    "instructions": "To move this task to another column, press Space or Enter to pick it up, use the arrow keys to choose a column, then press Space or Enter to drop it, or Escape to cancel. The Move to buttons do the same.",
+    "moveFailed": "Couldn't move {title}. It is back in {status}."
+  },
+  "overview": {
+    "heading": "Project Dashboard",
+    "overview": "Overview",
+    "stats": {
+      "totalProjects": "Total Projects",
+      "totalProjectsHint": "Active in your workspace",
+      "openTasks": "Open Tasks",
+      "openTasksHint": "To do or in progress",
+      "completionRate": "Completion Rate",
+      "percent": "{value}%",
+      "completionRateHint": "{done} of {total} tasks done",
+      "overdue": "Overdue",
+      "overdueHint": "Open tasks past their due date",
+      "dueThisWeek": "Due This Week",
+      "dueThisWeekHint": "Open tasks due within seven days, including today"
+    },
+    "tasksByStatus": "Tasks by status",
+    "noTasksYet": "No tasks yet. Open a project to add some.",
+    "week": {
+      "heading": "This week",
+      "created": "Created",
+      "createdHint": "New tasks, last seven days",
+      "completed": "Completed",
+      "completedHint": "Moved to Done, last seven days",
+      "srSuffix": "this week"
+    },
+    "recentlyStarted": "Recently started",
+    "viewAllProjects": "View all projects",
+    "noProjects": "No projects yet. <link>Create your first project</link>."
+  },
+  "projects": {
+    "heading": "All projects",
+    "newProject": "New project",
+    "empty": "No projects yet. Add your first one with “New project”.",
+    "emptyReadOnly": "No projects yet.",
+    "views": {
+      "label": "View",
+      "table": "Table",
+      "tiles": "Tiles"
+    },
+    "count": "{count, plural, one {# project} other {# projects}}",
+    "countFiltered": "{shown} of {total} projects",
+    "clearFilters": "Clear filters",
+    "noMatch": "No projects match these filters.",
+    "columns": {
+      "name": "Project",
+      "customer": "Customer",
+      "status": "Status",
+      "stage": "Stage",
+      "progress": "Progress",
+      "overdue": "Overdue",
+      "started": "Started"
+    },
+    "table": {
+      "caption": "Projects",
+      "tasksDone": "{done} of {total} done",
+      "overdue": "{count} overdue"
+    },
+    "progressLabel": "{name} progress",
+    "noTasksYet": "No tasks yet",
+    "tiles": {
+      "forCustomer": "For <customer>{name}</customer>",
+      "started": "Started {date}",
+      "tasksDone": "{done} of {total, plural, one {# task} other {# tasks}} done"
+    },
+    "filters": {
+      "label": "Filter projects",
+      "search": "Search projects",
+      "searchPlaceholder": "Project name",
+      "customer": "Customer",
+      "anyCustomer": "Any customer",
+      "status": "Status",
+      "anyStatus": "Any status",
+      "stage": "Stage",
+      "anyStage": "Any stage",
+      "overdueOnly": "Overdue only",
+      "apply": "Apply"
+    }
+  },
+  "projectDelete": {
+    "heading": "Delete “<bdi>{name}</bdi>”?",
+    "description": "This deletes the project and all of its tasks. An admin can restore them from Deleted.",
+    "confirm": "Yes, delete project",
+    "cancel": "Cancel"
+  },
+  "projectPage": {
+    "customer": "Customer: <customer>{name}</customer>",
+    "copiedFrom": "Copied from <link>{name}</link>",
+    "edit": "Edit project",
+    "copy": "Copy to new project",
+    "cancel": "Cancel project",
+    "reopen": "Reopen project",
+    "delete": "Delete project",
+    "notFound": {
+      "heading": "Project not found",
+      "body": "It may have been deleted, or you don't have access to it.",
+      "back": "Back to dashboard"
+    }
+  },
+  "taskPage": {
+    "breadcrumb": "Breadcrumb",
+    "assignedTo": "Assigned to <bdi>{name}</bdi>",
+    "unassigned": "Unassigned",
+    "due": "Due <time>{date}</time>",
+    "overdue": "Overdue",
+    "noDueDate": "No due date",
+    "customer": "Customer: <customer>{name}</customer>",
+    "noCustomer": "No customer",
+    "noDescription": "No description yet.",
+    "editHeading": "Edit task",
+    "delete": "Delete task",
+    "notFound": {
+      "heading": "Task not found",
+      "body": "It may have been deleted, or you don't have access to it.",
+      "back": "All projects"
+    }
+  },
+  "myTasks": {
+    "heading": "My tasks",
+    "empty": "Nothing assigned to you right now.",
+    "due": "Due <time>{date}</time>",
+    "overdue": "Overdue"
   }
 }

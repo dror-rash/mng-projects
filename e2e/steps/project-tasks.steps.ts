@@ -33,9 +33,11 @@ Given("I am on the {string} project page", async ({ page }, name: string) => {
   await openProjectFromDashboard(page, name);
 });
 
+// By the field's name, not its label, so it works in any language (task 098).
 Given("the project has a task {string}", async ({ page }, title: string) => {
-  await page.getByLabel("Task title").fill(title);
-  await page.getByRole("button", { name: "Add task" }).click();
+  const form = page.locator("form").filter({ has: page.locator('input[name="title"]') });
+  await form.locator('input[name="title"]').fill(title);
+  await form.locator('button[type="submit"]').click();
   await expect(taskCard(page, title)).toBeVisible();
 });
 

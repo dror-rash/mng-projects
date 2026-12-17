@@ -5,6 +5,7 @@ import { getMaintenanceDb } from "@repo/db/maintenance";
 // Every project is at one of its customer's sites (task 055, enforced by the database since task 071).
 // Steps that only need "a project" choose a customer and a site on the project form with these helpers,
 // and steps that write a project straight to the database give it a site; no steps are defined here.
+// The helpers find the form's fields by their names, not their labels, so they work in any language (task 098).
 
 /** The customer used when a scenario names none, and its site. */
 export const EVERYDAY_CUSTOMER = "Everyday Client";
@@ -70,9 +71,16 @@ export async function insertCustomerWithSite(workspaceId: string, customer: stri
   return { organizationId, siteId: await siteOfCustomer(workspaceId, organizationId, customer) };
 }
 
+const siteSelect = (page: Page) => page.locator('form select[name="siteId"]');
+
+/** The project form on `page` (new, edit or copy), found by its name field. */
+export function projectForm(page: Page) {
+  return page.locator("form").filter({ has: page.locator('input[name="name"]') });
+}
+
 /** Chooses the site whose option is `site`, or `site (Sub-company)` on a parent's list. */
 export async function chooseSite(page: Page, site: string) {
-  const select = page.getByLabel("Site", { exact: true });
+  const select = siteSelect(page);
   const options = await select.locator("option").allInnerTexts();
   const label = options.find((o) => o === site || o.startsWith(`${site} (`));
   expect(label, `no site "${site}" in ${options.join(", ")}`).toBeDefined();
@@ -89,11 +97,11 @@ export async function chooseCustomerAndSite(page: Page, customer?: string, site?
   if (!site && (await ensureCustomerWithSite(await formWorkspaceId(page), name, customer ? `${customer} site` : EVERYDAY_SITE))) {
     await page.reload();
   }
-  await page.getByLabel("Customer", { exact: true }).selectOption({ label: name });
+  await page.locator('form select[name="customerId"]').selectOption({ label: name });
   if (site) {
     await chooseSite(page, site);
   } else {
-    const select = page.getByLabel("Site", { exact: true });
+    const select = siteSelect(page);
     const first = (await select.locator("option").allInnerTexts())[1];
     expect(first, `no site of "${name}"`).toBeDefined();
     await select.selectOption({ label: first! });
@@ -104,8 +112,9 @@ export async function chooseCustomerAndSite(page: Page, customer?: string, site?
 export async function createProject(page: Page, name: string, customer?: string, site?: string) {
   await page.goto("/dashboard/projects/new");
   await chooseCustomerAndSite(page, customer, site);
-  await page.getByLabel("Project name", { exact: true }).fill(name);
-  await page.getByRole("button", { name: "Create Project" }).click();
+  const form = projectForm(page);
+  await form.locator('input[name="name"]').fill(name);
+  await form.locator('button[type="submit"]').click();
   await expect(page).toHaveURL(/\/dashboard\/projects\/[^/]+$/);
   await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
 }

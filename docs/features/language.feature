@@ -146,7 +146,7 @@ Feature: Hebrew and English
     And I press "Create account"
     Then I see the error "Enter a valid email address"
 
-  @wip @task:098
+  @task:098
   Scenario: The overview and a project's board in Hebrew
     Given I am signed in with an existing account
     And my language cookie is set to "he"
@@ -158,13 +158,13 @@ Feature: Hebrew and English
     And I see the heading "בתהליך"
     And I see the heading "הושלם"
 
-  @wip @task:098
+  @task:098
   Scenario: A project form error in Hebrew
     Given I am signed in with an existing account
     And my language cookie is set to "he"
     And I have a project named "Panel upgrade"
     When I am on the edit page of the "Panel upgrade" project
-    And I fill in "שם הפרויקט" with ""
+    And I fill in "שם הפרויקט" with "   "
     And I press "שמירת שינויים"
     Then I see the error "יש להזין שם לפרויקט"
 

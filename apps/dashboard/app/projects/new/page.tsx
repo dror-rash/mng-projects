@@ -1,9 +1,11 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { canChange, canSeeCustomers } from "@/features/access/scope";
 import { AppFrame } from "@/features/layout/app-frame";
 import { firstParam, withParams } from "@/features/navigation/search-params";
+import { ClientMessages } from "@/features/language/client-messages";
 import { listCustomerNames } from "@/features/organizations/customer-names";
 import { listPartners } from "@/features/partners/queries";
 import { initialCustomerAndSite, newProjectCancelHref } from "@/features/projects/initial-customer-site";
@@ -27,15 +29,16 @@ export default async function NewProjectPage({ searchParams }: { searchParams: S
   }
   // A partner's users create their own partner's projects, for its customers; admins choose the owner.
   const partnerId = workspace.role === "partner" ? workspace.partnerId : null;
-  const [customers, sites, partners, stages] = await Promise.all([
+  const [customers, sites, partners, stages, t] = await Promise.all([
     listCustomerNames(session.user.id, workspace.id, partnerId),
     listSiteChoices(session.user.id, workspace.id, partnerId),
     workspace.role === "admin" ? listPartners(session.user.id, workspace.id) : null,
     stageLabels(),
+    getTranslations("projectForm"),
   ]);
   // No Owner select before the workspace has partners: the project is internal.
   const owners = partners?.length
-    ? [{ value: INTERNAL_OWNER, label: "Internal" }, ...partners.map((p) => ({ value: p.id, label: p.name }))]
+    ? [{ value: INTERNAL_OWNER, label: t("internalOwner") }, ...partners.map((p) => ({ value: p.id, label: p.name }))]
     : undefined;
   // Started from a site's page (task 072) or a customer's: choose them and go back there on Cancel. Ids
   // that aren't among my choices are ignored.
@@ -50,21 +53,23 @@ export default async function NewProjectPage({ searchParams }: { searchParams: S
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} workspaceName={workspace.name} className="max-w-3xl p-6">
       <Card>
         <CardHeader>
-          <CardTitle>New project</CardTitle>
+          <CardTitle>{t("newHeading")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <ProjectForm
-            workspaceId={workspace.id}
-            customers={customers}
-            sites={sites}
-            defaultCustomerId={start.customerId}
-            defaultSiteId={start.siteId}
-            cancelHref={cancelHref}
-            owners={owners}
-            customerRequired={partnerId !== null}
-            canAddSite={workspace.role === "admin"}
-            stages={stages.options}
-          />
+          <ClientMessages namespaces={["projectForm"]}>
+            <ProjectForm
+              workspaceId={workspace.id}
+              customers={customers}
+              sites={sites}
+              defaultCustomerId={start.customerId}
+              defaultSiteId={start.siteId}
+              cancelHref={cancelHref}
+              owners={owners}
+              customerRequired={partnerId !== null}
+              canAddSite={workspace.role === "admin"}
+              stages={stages.options}
+            />
+          </ClientMessages>
         </CardContent>
       </Card>
     </AppFrame>

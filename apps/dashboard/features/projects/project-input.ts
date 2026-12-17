@@ -6,13 +6,14 @@ import { cleanText } from "@/features/forms/clean-text";
  */
 export type ProjectInput = { name: string; description: string | null; organizationId: string | null; siteId: string | null };
 
+/** `error` is a catalogue key (ADR-0011): the form translates it. */
 export function parseProjectInput(
   formData: FormData,
 ): { ok: true; value: ProjectInput } | { ok: false; error: string } {
   const name = cleanText(formData.get("name"));
   const description = cleanText(formData.get("description"));
   if (!name) {
-    return { ok: false, error: "Project name is required" };
+    return { ok: false, error: "projectForm.errors.nameRequired" };
   }
   const organizationId = String(formData.get("customerId") ?? "").trim() || null;
   const siteId = String(formData.get("siteId") ?? "").trim() || null;

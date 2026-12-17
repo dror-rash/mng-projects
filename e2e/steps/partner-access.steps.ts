@@ -4,7 +4,7 @@ import { getMaintenanceDb } from "@repo/db/maintenance";
 
 import { type Account, authPost, Given, type People, SIGN_IN_PATH, SIGN_UP_PATH, type ScenarioState, signUp, Then, userId, When } from "./fixtures";
 import { dashboardNav } from "./layout.steps";
-import { chooseCustomerAndSite, insertCustomerWithSite } from "./project-form";
+import { chooseCustomerAndSite, insertCustomerWithSite, projectForm } from "./project-form";
 import { pressAndWait } from "./workspaces.steps";
 
 // The leak suite (task 049, ADR-0006). The two-partner workspace is written straight to the database
@@ -245,9 +245,18 @@ When("I open the address of the customer {string}", async ({ page, state }, cust
   await page.goto(`/dashboard/customers/${idOf(state, customer)}`);
 });
 
+// A project these steps wrote to the database is opened by its id; one made through the form (no id kept) is
+// found on the projects page. The name field is found by its name, so this works in any language (task 098).
 Given("I am on the edit page of the {string} project", async ({ page, state }, project: string) => {
-  await page.goto(`${projectPath(state, project)}/edit`);
-  await expect(page.getByLabel("Project name")).toHaveValue(project);
+  if (state.ids?.[project]) {
+    await page.goto(`${projectPath(state, project)}/edit`);
+  } else {
+    await page.goto("/dashboard/projects");
+    await page.getByRole("link", { name: project }).click();
+    await expect(page).toHaveURL(/\/dashboard\/projects\/[^/]+$/);
+    await page.goto(`${new URL(page.url()).pathname}/edit`);
+  }
+  await expect(projectForm(page).locator('input[name="name"]')).toHaveValue(project);
 });
 
 // The page must not tell a record that exists (but isn't mine) from one that doesn't.

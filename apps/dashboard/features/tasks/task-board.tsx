@@ -20,12 +20,13 @@ import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import { cn } from "@repo/ui/lib/utils";
 import Link from "next/link";
-import { startTransition, useOptimistic, useState, useSyncExternalStore } from "react";
+import { useTranslations } from "next-intl";
+import { startTransition, useMemo, useOptimistic, useState, useSyncExternalStore } from "react";
 
 import { columnStep, directionAt } from "./board-keys";
 import { dueState, formatDueDate } from "./due-dates";
-import { DEFAULT_PRIORITY, normalizeTaskPriority, priorityLabel } from "./task-priority";
-import { groupTasksByStatus, parseTaskStatus, TASK_STATUSES, type TaskStatus } from "./task-status";
+import { DEFAULT_PRIORITY, normalizeTaskPriority, priorityLabelKey } from "./task-priority";
+import { groupTasksByStatus, parseTaskStatus, TASK_STATUSES, type TaskStatus, taskStatusLabelKey } from "./task-status";
 
 /** The fields a board card shows. */
 export type BoardTask = {
@@ -45,7 +46,7 @@ type TaskBoardProps = {
   /** In the order each column lists them (most urgent first). */
   tasks: BoardTask[];
   today: string;
-  /** The page's language, for the due dates. */
+  /** The page's language, for the due dates. Its text comes from the `taskBoard`, `taskStatus` and `taskPriority` messages. */
   locale: Locale;
   /** Saves a task's status: `projectId`, `taskId`, `status`. Also the "Move to" forms' action, so they work without JavaScript. */
   moveAction: TaskAction;
@@ -57,7 +58,6 @@ type TaskBoardProps = {
 
 type DragData = { title: string; status: TaskStatus };
 
-const statusLabel = (status: unknown) => TASK_STATUSES.find((s) => s.status === status)?.label ?? "";
 const dragData = (data: { current?: Record<string, unknown> } | undefined) => data?.current as DragData | undefined;
 
 /** The column under the pointer; for keyboard drags (no pointer), the column the card overlaps most. */
@@ -84,29 +84,6 @@ const columnKeyboardCoordinates: KeyboardCoordinateGetter = (event, { context })
   return { x: column.left + (column.width - card.width) / 2, y: column.top };
 };
 
-const announcements: Announcements = {
-  onDragStart: ({ active }) => `Picked up ${dragData(active.data)?.title}.`,
-  onDragOver: ({ active, over }) =>
-    over ? `${dragData(active.data)?.title} is over ${statusLabel(over.id)}.` : `${dragData(active.data)?.title} is not over a column.`,
-  onDragEnd: ({ active, over }) => {
-    const task = dragData(active.data);
-    if (!task) return undefined;
-    return over && over.id !== task.status
-      ? `Moved ${task.title} to ${statusLabel(over.id)}.`
-      : `${task.title} stays in ${statusLabel(task.status)}.`;
-  },
-  onDragCancel: ({ active }) => {
-    const task = dragData(active.data);
-    return task && `Cancelled. ${task.title} stays in ${statusLabel(task.status)}.`;
-  },
-};
-
-const screenReaderInstructions = {
-  draggable:
-    "To move this task to another column, press Space or Enter to pick it up, use the arrow keys to choose a column, " +
-    "then press Space or Enter to drop it, or Escape to cancel. The Move to buttons do the same.",
-};
-
 const noSubscription = () => () => {};
 
 /** True once React has hydrated; dragging needs JavaScript, so the handles appear only then. */
@@ -116,6 +93,32 @@ function useInteractive() {
 
 /** The project board: drag a card to another column, or use its "Move to" buttons. */
 export function TaskBoard({ projectId, tasks, today, locale, moveAction, deleteAction, readOnly = false }: TaskBoardProps) {
+  const t = useTranslations("taskBoard");
+  const statusText = useTranslations("taskStatus");
+  const statusLabel = (status: unknown) => statusText(taskStatusLabelKey(status));
+  // What screen readers hear while a card is dragged (dnd-kit's live region), in the page's language.
+  const accessibility = useMemo(() => {
+    const label = (status: unknown) => statusText(taskStatusLabelKey(status));
+    const announcements: Announcements = {
+      onDragStart: ({ active }) => t("pickedUp", { title: dragData(active.data)?.title ?? "" }),
+      onDragOver: ({ active, over }) => {
+        const title = dragData(active.data)?.title ?? "";
+        return over ? t("over", { title, status: label(over.id) }) : t("notOver", { title });
+      },
+      onDragEnd: ({ active, over }) => {
+        const task = dragData(active.data);
+        if (!task) return undefined;
+        return over && over.id !== task.status
+          ? t("moved", { title: task.title, status: label(over.id) })
+          : t("stays", { title: task.title, status: label(task.status) });
+      },
+      onDragCancel: ({ active }) => {
+        const task = dragData(active.data);
+        return task && t("cancelled", { title: task.title, status: label(task.status) });
+      },
+    };
+    return { announcements, screenReaderInstructions: { draggable: t("instructions") } };
+  }, [t, statusText]);
   const [shownTasks, showMove] = useOptimistic(tasks, (current, move: { taskId: string; status: TaskStatus }) =>
     current.map((t) => (t.id === move.taskId ? { ...t, status: move.status } : t)),
   );
@@ -143,7 +146,7 @@ export function TaskBoard({ projectId, tasks, today, locale, moveAction, deleteA
         await moveAction(formData);
       } catch {
         // The optimistic move ends with the transition, so the card goes back on its own.
-        setFailure(`Couldn't move ${task.title}. It is back in ${statusLabel(task.status)}.`);
+        setFailure(t("moveFailed", { title: task.title, status: statusLabel(task.status) }));
       }
     });
   }
@@ -153,7 +156,7 @@ export function TaskBoard({ projectId, tasks, today, locale, moveAction, deleteA
       id="task-board"
       sensors={sensors}
       collisionDetection={columnCollisions}
-      accessibility={{ announcements, screenReaderInstructions }}
+      accessibility={accessibility}
       onDragStart={() => setFailure(null)}
       onDragEnd={handleDragEnd}
     >
@@ -164,9 +167,9 @@ export function TaskBoard({ projectId, tasks, today, locale, moveAction, deleteA
       )}
       <div className="grid gap-4 md:grid-cols-3">
         {groupTasksByStatus(shownTasks).map((column) => (
-          <BoardColumn key={column.status} status={column.status} label={column.label} count={column.tasks.length}>
+          <BoardColumn key={column.status} status={column.status} label={statusText(column.labelKey)} count={column.tasks.length}>
             {column.tasks.length === 0 ? (
-              <p className="py-4 text-center text-xs text-muted-foreground">No tasks</p>
+              <p className="py-4 text-center text-xs text-muted-foreground">{t("noTasks")}</p>
             ) : (
               <ul className="space-y-2">
                 {column.tasks.map((task) => (
@@ -222,6 +225,9 @@ type BoardCardProps = {
 };
 
 function BoardCard({ task, status, projectId, today, locale, draggable, readOnly, moveAction, deleteAction }: BoardCardProps) {
+  const t = useTranslations("taskBoard");
+  const statusText = useTranslations("taskStatus");
+  const priorityText = useTranslations("taskPriority");
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, isDragging } = useDraggable({
     id: task.id,
     data: { title: task.title, status } satisfies DragData,
@@ -245,7 +251,7 @@ function BoardCard({ task, status, projectId, today, locale, draggable, readOnly
               <button
                 ref={setActivatorNodeRef}
                 type="button"
-                aria-label={`Drag ${task.title}`}
+                aria-label={t("drag", { title: task.title })}
                 className="-m-1 cursor-grab touch-none rounded p-1 text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
                 {...attributes}
                 {...listeners}
@@ -255,18 +261,29 @@ function BoardCard({ task, status, projectId, today, locale, draggable, readOnly
             )}
           </div>
           {normalizeTaskPriority(task.priority) !== DEFAULT_PRIORITY && (
-            <p className="text-xs font-medium">{priorityLabel(task.priority)} priority</p>
+            <p className="text-xs font-medium">{priorityText("line", { priority: priorityText(priorityLabelKey(task.priority)) })}</p>
           )}
           {task.dueDate && (
             <p className="text-xs text-muted-foreground">
-              Due <time dateTime={task.dueDate}>{formatDueDate(task.dueDate, locale, "short", today)}</time>{" "}
+              {t.rich("due", {
+                date: formatDueDate(task.dueDate, locale, "short", today),
+                time: (chunks) => <time dateTime={task.dueDate!}>{chunks}</time>,
+              })}{" "}
               {dueState(task.dueDate, task.status, today) === "overdue" && (
-                <span className="ms-2 font-medium text-destructive">Overdue</span>
+                <span className="ms-2 font-medium text-destructive">{t("overdue")}</span>
               )}
             </p>
           )}
-          {task.assigneeName && <p className="text-xs text-muted-foreground">Assigned to <bdi>{task.assigneeName}</bdi></p>}
-          {task.customerName && <p className="text-xs text-muted-foreground">For <bdi>{task.customerName}</bdi></p>}
+          {task.assigneeName && (
+            <p className="text-xs text-muted-foreground">
+              {t.rich("assignedTo", { name: task.assigneeName, bdi: (chunks) => <bdi>{chunks}</bdi> })}
+            </p>
+          )}
+          {task.customerName && (
+            <p className="text-xs text-muted-foreground">
+              {t.rich("forCustomer", { name: task.customerName, bdi: (chunks) => <bdi>{chunks}</bdi> })}
+            </p>
+          )}
         </CardHeader>
         {!readOnly && (
           <CardContent className="flex flex-wrap gap-1">
@@ -276,7 +293,7 @@ function BoardCard({ task, status, projectId, today, locale, draggable, readOnly
                 <input type="hidden" name="taskId" value={task.id} />
                 <input type="hidden" name="status" value={target.status} />
                 <Button type="submit" variant="outline" size="sm">
-                  Move to {target.label}
+                  {t("moveTo", { status: statusText(target.labelKey) })}
                 </Button>
               </form>
             ))}
@@ -285,7 +302,7 @@ function BoardCard({ task, status, projectId, today, locale, draggable, readOnly
                 <input type="hidden" name="projectId" value={projectId} />
                 <input type="hidden" name="taskId" value={task.id} />
                 <Button type="submit" variant="ghost" size="sm">
-                  Delete task
+                  {t("deleteTask")}
                 </Button>
               </form>
             )}
