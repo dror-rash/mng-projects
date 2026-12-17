@@ -1,6 +1,6 @@
 # Task 097: Translate login and sign-up
 
-- **Status:** todo
+- **Status:** in-progress
 - **Milestone:** M14 Hebrew and English
 - **Zone / package:** `apps/shell`, `packages/auth` (`SignOutButton` text only), `packages/ui`, `e2e`
 - **Feature file:** `docs/features/language.feature` (`@task:097`)
@@ -44,6 +44,7 @@ Move the strings into keys page by page; the error map is unit tested (`auth-err
 ## Progress log
 - 2026-11-11 – Drafted with `language.feature` (`@wip`).
 - 2026-11-13 – Scope: the shell's language switch moved here from task 094. No scenario chooses the language on the login page yet; Storybook covers the switch.
+- 2026-12-17 – Started in lane 1 (`feat/translate-login-and-sign-up`).
 
 ## Parking lot
 - Gendered Hebrew forms (the default is plural/neutral wording).
