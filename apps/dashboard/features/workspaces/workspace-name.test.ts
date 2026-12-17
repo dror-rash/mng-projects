@@ -8,8 +8,8 @@ describe("parseWorkspaceName", () => {
   });
 
   it("requires a name", () => {
-    expect(parseWorkspaceName("   ")).toEqual({ ok: false, error: "Workspace name is required" });
-    expect(parseWorkspaceName(null)).toEqual({ ok: false, error: "Workspace name is required" });
+    expect(parseWorkspaceName("   ")).toEqual({ ok: false, error: "workspaceForm.errors.nameRequired" });
+    expect(parseWorkspaceName(null)).toEqual({ ok: false, error: "workspaceForm.errors.nameRequired" });
   });
 
   it("accepts a name of exactly 100 characters", () => {
@@ -17,7 +17,7 @@ describe("parseWorkspaceName", () => {
   });
 
   it("rejects a name of 101 characters", () => {
-    expect(parseWorkspaceName("x".repeat(101))).toEqual({ ok: false, error: "Workspace name must be 100 characters or fewer" });
+    expect(parseWorkspaceName("x".repeat(101))).toEqual({ ok: false, error: "workspaceForm.errors.nameTooLong", values: { max: 100 } });
   });
 
   it("exports the limit the inputs use", () => {

@@ -46,7 +46,7 @@ export async function createSiteAction(_prev: FormState, formData: FormData): Pr
     const customer = await requireOrganizationAccess(session.user.id, String(formData.get("customerId") ?? ""), "customer");
     const input = parseSiteInput(formData);
     if (!input.ok) {
-      return invalid(input.error, formData, input.field);
+      return invalid(input.error, formData, input.field, input.values);
     }
     const id = crypto.randomUUID();
     await getDb()
@@ -68,7 +68,7 @@ export async function updateSiteAction(_prev: FormState, formData: FormData): Pr
     const site = await requireSite(session.user.id, formData);
     const input = parseSiteInput(formData);
     if (!input.ok) {
-      return invalid(input.error, formData, input.field);
+      return invalid(input.error, formData, input.field, input.values);
     }
     await getDb()
       .update(schema.site)
@@ -150,7 +150,7 @@ export async function updateSiteContactAction(_prev: FormState, formData: FormDa
       .where(contactOf(formData, site.id))
       .returning({ id: schema.siteContact.id });
     if (updated.length === 0) {
-      return invalid("This contact no longer exists", formData);
+      return invalid("contactForm.errors.contactGone", formData);
     }
     return { site };
   });

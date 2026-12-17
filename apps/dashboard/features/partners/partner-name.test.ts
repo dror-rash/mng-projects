@@ -8,8 +8,8 @@ describe("parsePartnerName", () => {
   });
 
   it("requires a name", () => {
-    expect(parsePartnerName("   ")).toEqual({ ok: false, field: "name", error: "Enter a name" });
-    expect(parsePartnerName(null)).toEqual({ ok: false, field: "name", error: "Enter a name" });
+    expect(parsePartnerName("   ")).toEqual({ ok: false, field: "name", error: "partnerForm.errors.nameRequired" });
+    expect(parsePartnerName(null)).toEqual({ ok: false, field: "name", error: "partnerForm.errors.nameRequired" });
   });
 
   it("accepts a name of exactly 100 characters", () => {
@@ -17,7 +17,7 @@ describe("parsePartnerName", () => {
   });
 
   it("rejects a name of more than 100 characters", () => {
-    expect(parsePartnerName("x".repeat(101))).toEqual({ ok: false, field: "name", error: "Use at most 100 characters" });
+    expect(parsePartnerName("x".repeat(101))).toEqual({ ok: false, field: "name", error: "partnerForm.errors.nameTooLong", values: { max: 100 } });
   });
 
   it("exports the limit the input uses", () => {

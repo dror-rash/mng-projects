@@ -38,7 +38,7 @@ export async function addCrewMemberAction(_prev: FormState, formData: FormData):
     const userId = String(formData.get("userId") ?? "");
     // Only the workers the select offers: another role, another workspace's, someone already on the crew.
     if (!(await listCrewChoices(session.user.id, project)).some((w) => w.userId === userId)) {
-      return invalid("Choose a worker", formData, "userId");
+      return invalid("crew.errors.chooseWorker", formData, "userId");
     }
     await getDb()
       .insert(schema.projectWorker)

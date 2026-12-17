@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { DELETED_KINDS, deletedKindLabel, parseDeletedKind } from "./deleted-kind";
+import en from "../../messages/en.json";
+import he from "../../messages/he.json";
+
+import { DELETED_KINDS, deletedKindLabelKey, parseDeletedKind } from "./deleted-kind";
 
 describe("parseDeletedKind", () => {
   it("accepts every kind that can be deleted and restored", () => {
@@ -19,19 +22,16 @@ describe("parseDeletedKind", () => {
   });
 });
 
-describe("deletedKindLabel", () => {
-  it("gives the label for a kind", () => {
-    expect(deletedKindLabel("project")).toBe("Project");
-    expect(deletedKindLabel("note")).toBe("Note");
-    expect(deletedKindLabel("partner")).toBe("Partner");
-    expect(deletedKindLabel("site_contact")).toBe("Site contact");
-    expect(deletedKindLabel("report")).toBe("Report");
+describe("deletedKindLabelKey", () => {
+  it("gives the message key for a kind", () => {
+    expect(deletedKindLabelKey("project")).toBe("project");
+    expect(deletedKindLabelKey("site_contact")).toBe("siteContact");
   });
 });
 
 describe("DELETED_KINDS", () => {
   it("lists the kinds with their labels", () => {
-    expect(DELETED_KINDS.map((k) => `${k.kind}:${k.label}`)).toEqual([
+    expect(DELETED_KINDS.map((k) => `${k.kind}:${en.deletedKind[k.labelKey]}`)).toEqual([
       "project:Project",
       "task:Task",
       "customer:Customer",
@@ -44,5 +44,11 @@ describe("DELETED_KINDS", () => {
       "attachment:Photo or file",
       "report:Report",
     ]);
+  });
+
+  it("names every kind in Hebrew", () => {
+    for (const k of DELETED_KINDS) {
+      expect(he.deletedKind[k.labelKey]).toMatch(/[\u0590-\u05FF]/);
+    }
   });
 });

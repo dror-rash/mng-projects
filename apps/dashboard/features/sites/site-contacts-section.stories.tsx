@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 
+import { MessagesProvider } from "@/features/language/messages-provider";
+
 import { SiteContactsSection } from "./site-contacts-section";
 
 const contacts = [
@@ -12,6 +14,8 @@ const meta = {
   title: "Dashboard/SiteContactsSection",
   component: SiteContactsSection,
   parameters: { layout: "padded" },
+  // Its text in the toolbar's language.
+  decorators: [(Story, { globals }) => <MessagesProvider locale={globals.language}><Story /></MessagesProvider>],
   args: { siteId: "warehouse", contacts },
 } satisfies Meta<typeof SiteContactsSection>;
 

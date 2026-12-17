@@ -2,8 +2,10 @@ import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { canChange } from "@/features/access/scope";
+import { ClientMessages } from "@/features/language/client-messages";
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
 import { recordWorkspace } from "@/features/layout/record-workspace";
@@ -46,20 +48,21 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
   }
   // Starting a project here: whoever may create projects, at one of their site choices (a partner: their customers').
   const partnerId = workspace.role === "partner" ? workspace.partnerId : null;
-  const [contacts, projects, projectCounts, canStart, locale] = await Promise.all([
+  const [contacts, projects, projectCounts, canStart, locale, t] = await Promise.all([
     listSiteContacts(session.user.id, site.id),
     listSiteProjects(session.user.id, site.id),
     countTasksByProjectAndStatus(session.user.id, site.workspaceId),
     canChange(workspace.role) ? canStartProjectAt(session.user.id, workspace.id, partnerId, site.id) : false,
     pageLocale(),
+    getTranslations("sitePage"),
   ]);
   const maps = mapsLink(site);
 
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} {...await recordWorkspace(session.user.id, workspace, site.workspaceId)} className="max-w-4xl space-y-6 p-6">
       {site.canSeeCustomer && (
-        <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-          <Link href="/customers" className="hover:underline">Customers</Link>
+        <nav aria-label={t("breadcrumb")} className="text-sm text-muted-foreground">
+          <Link href="/customers" className="hover:underline">{t("customers")}</Link>
         </nav>
       )}
 
@@ -69,24 +72,27 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
           {/* Partners see the site of their project (task 055), and its customer's name only. */}
           {site.customerName && (
             <p className="text-sm text-muted-foreground">
-              Site of{" "}
-              {site.canSeeCustomer ? (
-                <Link href={`/customers/${site.organizationId}`} dir="auto" className="font-medium text-foreground hover:underline">
-                  {site.customerName}
-                </Link>
-              ) : (
-                <span dir="auto" className="font-medium text-foreground">{site.customerName}</span>
-              )}
+              {t.rich("siteOf", {
+                name: site.customerName,
+                customer: (chunks) =>
+                  site.canSeeCustomer ? (
+                    <Link href={`/customers/${site.organizationId}`} dir="auto" className="font-medium text-foreground hover:underline">
+                      {chunks}
+                    </Link>
+                  ) : (
+                    <span dir="auto" className="font-medium text-foreground">{chunks}</span>
+                  ),
+              })}
             </p>
           )}
         </div>
         {site.canChange && (
           <div className="flex gap-2">
             <Button asChild variant="outline" size="sm">
-              <Link href={`/sites/${site.id}/edit`}>Edit site</Link>
+              <Link href={`/sites/${site.id}/edit`}>{t("edit")}</Link>
             </Button>
             <Button asChild variant="ghost" size="sm">
-              <Link href={`/sites/${site.id}/delete`}>Delete site</Link>
+              <Link href={`/sites/${site.id}/delete`}>{t("delete")}</Link>
             </Button>
           </div>
         )}
@@ -94,22 +100,24 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0">
-          <CardTitle className="text-base">Where</CardTitle>
+          <CardTitle className="text-base">{t("where")}</CardTitle>
           {maps && (
             <Button asChild variant="outline" size="sm">
-              <a href={maps} target="_blank" rel="noopener noreferrer">Open in maps</a>
+              <a href={maps} target="_blank" rel="noopener noreferrer">{t("openInMaps")}</a>
             </Button>
           )}
         </CardHeader>
         <CardContent>
           <dl className="grid gap-4 sm:grid-cols-2">
-            <Detail label="Address">
+            <Detail label={t("address")}>
               {site.address ? <span dir="auto" className="whitespace-pre-wrap">{site.address}</span> : missing}
             </Detail>
-            <Detail label="Coordinates">
-              {site.latitude !== null && site.longitude !== null
-                ? `${formatCoordinate(site.latitude)}, ${formatCoordinate(site.longitude)}`
-                : missing}
+            <Detail label={t("coordinates")}>
+              {site.latitude !== null && site.longitude !== null ? (
+                <bdi>{`${formatCoordinate(site.latitude)}, ${formatCoordinate(site.longitude)}`}</bdi>
+              ) : (
+                missing
+              )}
             </Detail>
           </dl>
         </CardContent>
@@ -117,14 +125,14 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Access notes</CardTitle>
+          <CardTitle className="text-base">{t("accessNotes")}</CardTitle>
         </CardHeader>
         <CardContent>
           {site.accessNotes ? (
             <p dir="auto" className="whitespace-pre-wrap text-sm">{site.accessNotes}</p>
           ) : (
             <p className="text-sm text-muted-foreground">
-              {site.canChange ? <>Nothing yet. Use &ldquo;Edit site&rdquo; to add gate codes, hours or safety notes.</> : "Nothing yet."}
+              {site.canChange ? t("nothingYetCanEdit") : t("nothingYet")}
             </p>
           )}
         </CardContent>
@@ -142,7 +150,13 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
         siteId={site.id}
         contacts={contacts}
         removeAction={site.canChange ? removeSiteContactAction : undefined}
-        addForm={site.canChange ? <ContactForm owner={{ kind: "site", id: site.id }} /> : undefined}
+        addForm={
+          site.canChange ? (
+            <ClientMessages namespaces={["contactForm"]}>
+              <ContactForm owner={{ kind: "site", id: site.id }} />
+            </ClientMessages>
+          ) : undefined
+        }
       />
     </AppFrame>
   );

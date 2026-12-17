@@ -19,6 +19,7 @@ const props: SidebarMenuProps = {
   theme: "light",
   locale: "en",
   labels: { menu: "Menu", language: "Language", openMenu: "Open menu", closeMenu: "Close menu", logOut: "Log out" },
+  switcherLabels: { label: "Acme Solar: switch workspace", otherWorkspace: "in another workspace", role: "Admin" },
 };
 
 const switcher = (name: string) => screen.getByRole("link", { name: `${name}: switch workspace` });
@@ -31,7 +32,14 @@ describe("SidebarMenu", () => {
   });
 
   it("hides my role on a record from another workspace, where it isn't my role there", () => {
-    render(<SidebarMenu {...props} workspaceName="Northwind" otherWorkspace />);
+    render(
+      <SidebarMenu
+        {...props}
+        workspaceName="Northwind"
+        otherWorkspace
+        switcherLabels={{ ...props.switcherLabels, label: "Northwind: switch workspace" }}
+      />,
+    );
 
     const link = switcher("Northwind");
     expect(within(link).getByText("in another workspace")).toBeInTheDocument();

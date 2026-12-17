@@ -2,9 +2,9 @@ import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@repo/ui/card";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { deleteCustomerAction } from "@/features/organizations/actions";
-import { customerInUseMessage } from "@/features/organizations/customer-in-use";
 import { getOrganizationForUser, listProjectsOfCustomer, listSubCompanies } from "@/features/organizations/queries";
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
@@ -23,33 +23,35 @@ export default async function DeleteCustomerPage({ params }: { params: Promise<{
   // Nor while projects are for it or at its sites (task 071): every project keeps a customer and a site.
   const projects = await listProjectsOfCustomer(session.user.id, customer.id);
   const blocked = subCompanies.length > 0 || projects.length > 0;
+  const t = await getTranslations("customerDelete");
+  const bdi = (chunks: React.ReactNode) => <bdi>{chunks}</bdi>;
 
   return (
     <main className="mx-auto flex min-h-screen max-w-lg items-center p-6">
       <Card className="w-full">
         <CardHeader>
-          <CardTitle>Delete &ldquo;<bdi>{customer.name}</bdi>&rdquo;?</CardTitle>
+          <CardTitle>{t.rich("title", { name: customer.name, bdi })}</CardTitle>
           <CardDescription>
             {subCompanies.length > 0 ? (
-              <>Delete its sub-companies first: {subCompanies.map((c) => c.name).join(", ")}</>
+              t.rich("subCompaniesFirst", { names: subCompanies.map((c) => c.name).join(", "), bdi })
             ) : projects.length > 0 ? (
-              customerInUseMessage(projects)
+              t.rich("inUse", { projects: projects.join(", "), bdi })
             ) : (
-              "This deletes the customer with its contacts and notes. An admin can restore it from Deleted."
+              t("explain")
             )}
           </CardDescription>
         </CardHeader>
         <CardContent>
           {blocked ? (
             <Button asChild variant="outline">
-              <Link href={`/customers/${customer.id}`}>Back to <bdi>{customer.name}</bdi></Link>
+              <Link href={`/customers/${customer.id}`}>{t.rich("back", { name: customer.name, bdi })}</Link>
             </Button>
           ) : (
             <form action={deleteCustomerAction} className="flex gap-2">
               <input type="hidden" name="customerId" value={customer.id} />
-              <Button type="submit" variant="destructive">Yes, delete customer</Button>
+              <Button type="submit" variant="destructive">{t("confirm")}</Button>
               <Button asChild variant="ghost">
-                <Link href={`/customers/${customer.id}`}>Cancel</Link>
+                <Link href={`/customers/${customer.id}`}>{t("cancel")}</Link>
               </Button>
             </form>
           )}

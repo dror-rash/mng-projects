@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { MessagesProvider } from "@/features/language/messages-provider";
+
 import { PartOfField } from "./part-of-field";
 
 const choices = [
@@ -11,6 +13,8 @@ const meta = {
   title: "Dashboard/PartOfField",
   component: PartOfField,
   parameters: { layout: "padded" },
+  // The field's text in the toolbar's language.
+  decorators: [(Story, { globals }) => <MessagesProvider locale={globals.language}><Story /></MessagesProvider>],
   args: { name: "Acme Retail", choices, locked: false, chosen: "" },
 } satisfies Meta<typeof PartOfField>;
 

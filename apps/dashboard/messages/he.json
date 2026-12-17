@@ -313,5 +313,419 @@
     "empty": "אין כרגע משימות שמשויכות אליך.",
     "due": "יעד: <time>{date}</time>",
     "overdue": "באיחור"
+  },
+  "organizationStatus": {
+    "lead": "ליד",
+    "active": "פעיל",
+    "past": "לשעבר"
+  },
+  "organizationKind": {
+    "customer": "לקוח",
+    "customers": "לקוחות"
+  },
+  "role": {
+    "admin": "מנהל",
+    "auditor": "מבקר",
+    "worker": "עובד שטח",
+    "partner": "שותף",
+    "partnerOf": "שותף: {name}"
+  },
+  "customers": {
+    "heading": "לקוחות",
+    "newCustomer": "לקוח חדש",
+    "statusFilter": "סינון לפי סטטוס",
+    "allStatuses": "כל הסטטוסים",
+    "tagFilter": "סינון לפי תגית",
+    "tags": "תגיות:",
+    "anyTag": "כל התגיות",
+    "table": {
+      "caption": "לקוחות",
+      "customer": "לקוח",
+      "status": "סטטוס",
+      "subCompanies": "חברות בנות",
+      "sites": "אתרים",
+      "projects": "פרויקטים",
+      "primaryContact": "איש קשר ראשי"
+    },
+    "noMatch": "אין לקוחות שמתאימים לסינון.",
+    "clearFilters": "ניקוי הסינון",
+    "emptyCanAdd": "אין עדיין לקוחות. אפשר להוסיף את הראשון עם “לקוח חדש”.",
+    "empty": "אין עדיין לקוחות."
+  },
+  "customerForm": {
+    "newHeading": "לקוח חדש",
+    "newSubHeading": "חברה בת חדשה",
+    "editHeading": "עריכת לקוח",
+    "name": "שם",
+    "status": "סטטוס",
+    "email": "אימייל",
+    "phone": "טלפון",
+    "website": "אתר אינטרנט",
+    "companyId": "ח״פ / מספר עוסק",
+    "address": "כתובת",
+    "tags": "תגיות",
+    "tagsPlaceholder": "לדוגמה: קמעונאות, ארגונים",
+    "tagsHint": "מפרידים בין תגיות בפסיקים.",
+    "about": "מידע כללי",
+    "save": "שמירת לקוח",
+    "cancel": "ביטול",
+    "partOf": "חלק מ־",
+    "partOfNone": "ללא",
+    "partOfHint": "בוחרים חברה אם זו אחת מהחברות הבנות או המותגים שלה.",
+    "partOfLocked": "ל־<bdi>{name}</bdi> יש חברות בנות, ולכן היא לא יכולה להיות חלק מחברה אחרת.",
+    "errors": {
+      "nameRequired": "יש להזין שם ללקוח",
+      "nameTooLong": "השם צריך להיות קצר מ־{max} תווים",
+      "emailTooLong": "האימייל צריך להיות קצר מ־{max} תווים",
+      "phoneTooLong": "הטלפון צריך להיות קצר מ־{max} תווים",
+      "websiteTooLong": "כתובת האתר צריכה להיות קצרה מ־{max} תווים",
+      "companyIdTooLong": "הח״פ / מספר העוסק צריך להיות קצר מ־{max} תווים",
+      "addressTooLong": "הכתובת צריכה להיות קצרה מ־{max} תווים",
+      "aboutTooLong": "המידע הכללי צריך להיות קצר מ־{max} תווים",
+      "chooseStatus": "יש לבחור סטטוס",
+      "invalidEmail": "יש להזין כתובת אימייל תקינה",
+      "invalidWebsite": "יש להזין כתובת אתר תקינה",
+      "tooManyTags": "אפשר להשתמש בעד {max} תגיות",
+      "tagTooLong": "כל תגית צריכה להיות קצרה מ־{max} תווים",
+      "notAParentChoice": "יש לבחור חברה מהרשימה",
+      "hasSubCompanies": "ל־{name} יש חברות בנות, ולכן היא לא יכולה להיות חלק מחברה אחרת.",
+      "parentProjectsAtSites": "פרויקטים של {parent} נמצאים באתרים שלה: {projects}"
+    }
+  },
+  "customerPage": {
+    "breadcrumb": "נתיב ניווט",
+    "customers": "לקוחות",
+    "partOf": "חלק מ־<link>{name}</link>",
+    "edit": "עריכת לקוח",
+    "delete": "מחיקת לקוח",
+    "details": "פרטים",
+    "email": "אימייל",
+    "phone": "טלפון",
+    "website": "אתר אינטרנט",
+    "companyId": "ח״פ / מספר עוסק",
+    "address": "כתובת",
+    "about": "מידע כללי",
+    "nothingYetCanEdit": "אין עדיין. אפשר להוסיף דרך “עריכת לקוח”.",
+    "nothingYet": "אין עדיין.",
+    "projects": "פרויקטים",
+    "newProject": "פרויקט חדש",
+    "noProjectsCanStart": "אין עדיין פרויקטים ללקוח הזה. אפשר להתחיל אחד עם “פרויקט חדש”.",
+    "noProjects": "אין עדיין פרויקטים ללקוח הזה.",
+    "openTasks": "משימות פתוחות",
+    "noOpenTasks": "אין משימות פתוחות ללקוח הזה.",
+    "notFound": {
+      "heading": "הלקוח לא נמצא",
+      "body": "ייתכן שהוא נמחק, או שאין לך גישה אליו.",
+      "back": "כל הלקוחות"
+    }
+  },
+  "customerDelete": {
+    "title": "למחוק את “<bdi>{name}</bdi>”?",
+    "subCompaniesFirst": "קודם צריך למחוק את החברות הבנות שלו: <bdi>{names}</bdi>",
+    "inUse": "פרויקטים של הלקוח הזה או באתרים שלו: <bdi>{projects}</bdi>. קודם צריך להעביר או למחוק אותם.",
+    "explain": "הלקוח יימחק עם אנשי הקשר וההערות שלו. מנהל יכול לשחזר אותו מ“פריטים שנמחקו”.",
+    "back": "חזרה ל־<bdi>{name}</bdi>",
+    "confirm": "כן, למחוק את הלקוח",
+    "cancel": "ביטול"
+  },
+  "subCompanies": {
+    "heading": "חברות בנות",
+    "new": "חברה בת חדשה",
+    "emptyCanAdd": "אין חברות בנות. אפשר להוסיף מותג או חברה בבעלותו עם “חברה בת חדשה”.",
+    "empty": "אין חברות בנות.",
+    "siteCount": "{count, plural, =0 {אין אתרים} one {אתר אחד} other {# אתרים}}"
+  },
+  "contacts": {
+    "heading": "אנשי קשר",
+    "empty": "אין עדיין אנשי קשר.",
+    "primary": "ראשי",
+    "makePrimary": "הגדרת <hidden>{name}</hidden> כאיש קשר ראשי",
+    "edit": "עריכה <hidden>{name}</hidden>",
+    "remove": "הסרה <hidden>{name}</hidden>",
+    "addHeading": "הוספת איש קשר",
+    "errors": {
+      "contactGone": "איש הקשר הזה כבר לא קיים"
+    }
+  },
+  "contactForm": {
+    "editHeading": "עריכת איש קשר ב־<bdi>{name}</bdi>",
+    "name": "שם איש הקשר",
+    "role": "תפקיד",
+    "rolePlaceholder": "לדוגמה: מנהלת שיווק",
+    "phone": "טלפון איש הקשר",
+    "email": "אימייל איש הקשר",
+    "add": "הוספת איש קשר",
+    "save": "שמירת איש קשר",
+    "cancel": "ביטול",
+    "notFound": {
+      "heading": "איש הקשר לא נמצא",
+      "body": "ייתכן שהוא הוסר, או שאין לך גישה אליו.",
+      "back": "כל הלקוחות"
+    },
+    "errors": {
+      "nameRequired": "יש להזין שם לאיש הקשר",
+      "invalidEmail": "יש להזין כתובת אימייל תקינה",
+      "contactGone": "איש הקשר הזה כבר לא קיים"
+    }
+  },
+  "notes": {
+    "heading": "הערות",
+    "empty": "אין עדיין הערות.",
+    "at": "{time} UTC",
+    "by": "· מאת <bdi>{name}</bdi>",
+    "delete": "מחיקת ההערה <hidden>מ־{time}</hidden>"
+  },
+  "noteForm": {
+    "label": "הערה",
+    "placeholder": "לדוגמה: שיחת הפתיחה הלכה טוב; הם רוצים הצעת מחיר לשלב 2.",
+    "add": "הוספת הערה",
+    "errors": {
+      "bodyRequired": "יש לכתוב משהו לפני הוספת ההערה"
+    }
+  },
+  "sites": {
+    "heading": "אתרים",
+    "new": "אתר חדש",
+    "emptyCanAdd": "אין עדיין אתרים. אפשר להוסיף כל מקום שבו מתבצעת עבודה עם “אתר חדש”.",
+    "empty": "אין עדיין אתרים."
+  },
+  "sitePage": {
+    "breadcrumb": "נתיב ניווט",
+    "customers": "לקוחות",
+    "siteOf": "אתר של <customer>{name}</customer>",
+    "edit": "עריכת אתר",
+    "delete": "מחיקת אתר",
+    "where": "מיקום",
+    "openInMaps": "פתיחה במפות",
+    "address": "כתובת",
+    "coordinates": "קואורדינטות",
+    "accessNotes": "הנחיות גישה",
+    "nothingYetCanEdit": "אין עדיין. אפשר להוסיף קודים לשער, שעות או הנחיות בטיחות דרך “עריכת אתר”.",
+    "nothingYet": "אין עדיין.",
+    "projects": "פרויקטים",
+    "newProject": "פרויקט חדש",
+    "noProjects": "אין עדיין פרויקטים באתר הזה.",
+    "notFound": {
+      "heading": "האתר לא נמצא",
+      "body": "ייתכן שהוא נמחק, או שאין לך גישה אליו.",
+      "back": "כל הלקוחות"
+    }
+  },
+  "siteContacts": {
+    "heading": "אנשי קשר באתר",
+    "empty": "אין עדיין את מי לפגוש באתר.",
+    "edit": "עריכה <hidden>{name}</hidden>",
+    "remove": "הסרה <hidden>{name}</hidden>",
+    "addHeading": "הוספת מישהו לפגוש באתר"
+  },
+  "projectSite": {
+    "heading": "אתר",
+    "openInMaps": "פתיחה במפות",
+    "accessNotes": "הנחיות גישה",
+    "onSiteContacts": "אנשי קשר באתר",
+    "noContacts": "אין עדיין את מי לפגוש באתר."
+  },
+  "siteForm": {
+    "newHeading": "אתר חדש עבור <bdi>{name}</bdi>",
+    "newHeadingSub": "אתר חדש עבור <bdi>{parent}</bdi> › <bdi>{name}</bdi>",
+    "editHeading": "עריכת אתר",
+    "name": "שם האתר",
+    "namePlaceholder": "לדוגמה: המחסן בחיפה",
+    "address": "כתובת",
+    "accessNotes": "הנחיות גישה",
+    "accessNotesPlaceholder": "קודים לשער, שעות פתיחה, למי לפנות, הנחיות בטיחות",
+    "location": "מיקום (לא חובה)",
+    "latitude": "קו רוחב",
+    "longitude": "קו אורך",
+    "save": "שמירת אתר",
+    "cancel": "ביטול",
+    "errors": {
+      "nameRequired": "יש להזין שם לאתר",
+      "nameTooLong": "השם צריך להיות קצר מ־{max} תווים",
+      "addressTooLong": "הכתובת צריכה להיות קצרה מ־{max} תווים",
+      "accessNotesTooLong": "הנחיות הגישה צריכות להיות קצרות מ־{max} תווים",
+      "bothCoordinates": "יש להזין גם קו רוחב וגם קו אורך, או אף אחד מהם",
+      "invalidLatitude": "יש להזין קו רוחב בין ‎-90 ל־90",
+      "invalidLongitude": "יש להזין קו אורך בין ‎-180 ל־180"
+    }
+  },
+  "siteDelete": {
+    "title": "למחוק את “<bdi>{name}</bdi>”?",
+    "inUse": "פרויקטים באתר הזה: <bdi>{projects}</bdi>. קודם צריך להעביר אותם לאתר אחר.",
+    "explain": "האתר יימחק עם אנשי הקשר שלו. מנהל יכול לשחזר אותו מ“פריטים שנמחקו”.",
+    "back": "חזרה לאתר",
+    "confirm": "כן, למחוק את האתר",
+    "cancel": "ביטול"
+  },
+  "partners": {
+    "heading": "שותפים",
+    "new": "שותף חדש",
+    "empty": "אין עדיין שותפים. חברות שותפות עובדות על פרויקטים משלהן עבור הלקוחות שמשייכים להן.",
+    "table": {
+      "caption": "שותפים",
+      "partner": "שותף",
+      "users": "משתמשים",
+      "customers": "לקוחות"
+    },
+    "userCount": "{count, plural, one {משתמש אחד} other {# משתמשים}}",
+    "customerCount": "{count, plural, one {לקוח אחד} other {# לקוחות}}"
+  },
+  "partnerPage": {
+    "breadcrumb": "נתיב ניווט",
+    "partners": "שותפים",
+    "customers": "לקוחות",
+    "noCustomers": "עדיין לא שויכו לקוחות.",
+    "noMoreCustomers": "אין עוד לקוחות לשייך.",
+    "customer": "לקוח",
+    "chooseCustomer": "בחירת לקוח",
+    "assign": "שיוך לקוח",
+    "unassign": "ביטול שיוך <hidden>{name}</hidden>",
+    "users": "משתמשים",
+    "noUsers": "אין עדיין משתמשים.",
+    "inviteUsers": "אפשר להזמין אנשים כמשתמשים של <bdi>{name}</bdi> מ<link>דף החברים</link>.",
+    "deleteHeading": "מחיקת שותף",
+    "deleteExplain": "המשתמשים שלו מאבדים גישה לסביבת העבודה וקישורי ההזמנה שלו מפסיקים לעבוד. הפרויקטים שלו נשמרים למנהלים ולמבקרים. אפשר לשחזר אותו מ“פריטים שנמחקו”.",
+    "delete": "מחיקת שותף",
+    "errors": {
+      "chooseCustomer": "יש לבחור לקוח"
+    }
+  },
+  "partnerForm": {
+    "newHeading": "שותף חדש",
+    "name": "שם",
+    "create": "יצירת שותף",
+    "cancel": "ביטול",
+    "errors": {
+      "nameRequired": "יש להזין שם",
+      "nameTooLong": "אפשר להשתמש בעד {max} תווים"
+    }
+  },
+  "members": {
+    "heading": "חברים",
+    "you": "(אני)",
+    "roleFor": "התפקיד של {name}",
+    "changeRole": "שינוי תפקיד <hidden>{name}</hidden>",
+    "alsoRevoke": "לבטל גם קישורי הזמנה פתוחים",
+    "remove": "הסרה <hidden>{name}</hidden>",
+    "invitesHeading": "קישורי הזמנה",
+    "inviteDetails": "נוצר {created} · {expiry} · {role}",
+    "expired": "פג תוקף",
+    "expires": "בתוקף עד {date}",
+    "revoke": "ביטול קישור ההזמנה <hidden>שנוצר {created}</hidden>",
+    "leave": "יציאה מסביבת העבודה",
+    "inviteRole": "תפקיד",
+    "createInvite": "יצירת קישור הזמנה",
+    "inviteLink": "קישור הזמנה",
+    "copyInvite": "העתקת קישור ההזמנה",
+    "copied": "הועתק",
+    "copyFailed": "ההעתקה נכשלה",
+    "inviteHint": "כדאי להעתיק אותו עכשיו: הוא לא יוצג שוב. כל מי שיש לו את הקישור יכול להצטרף בתפקיד {role} במשך 7 ימים.",
+    "errors": {
+      "adminsOnly": "רק מנהלים יכולים לנהל את סביבת העבודה הזו",
+      "notAMember": "לא חבר בסביבת העבודה הזו",
+      "lastAdmin": "בסביבת עבודה צריך להיות לפחות מנהל אחד",
+      "unknownPartner": "יש לבחור שותף של סביבת העבודה הזו",
+      "chooseRole": "יש לבחור תפקיד",
+      "unknownRole": "תפקיד לא מוכר",
+      "inviteAlreadyRevoked": "קישור ההזמנה הזה כבר בוטל"
+    }
+  },
+  "invite": {
+    "alreadyMember": "כבר הצטרפת לסביבת העבודה הזו",
+    "alreadyMemberExplain": "שום דבר לא השתנה: אם צריך תפקיד אחר, אפשר לפנות למנהל של <bdi>{name}</bdi>.",
+    "join": "הצטרפות ל־<bdi>{name}</bdi>",
+    "joinExplain": "יוצגו לך הפרויקטים, המשימות והלקוחות שלה, ואפשר יהיה לעבוד עליהם.",
+    "joinButton": "הצטרפות לסביבת העבודה",
+    "invalid": "קישור ההזמנה הזה לא תקין או שפג תוקפו",
+    "noLongerValid": "קישור ההזמנה הזה כבר לא בתוקף",
+    "askAdmin": "אפשר לבקש קישור חדש ממנהל של סביבת העבודה.",
+    "dashboard": "מעבר ללוח הבקרה"
+  },
+  "workspaces": {
+    "heading": "סביבות עבודה",
+    "yours": "סביבות העבודה שלך",
+    "details": "{role} · {count, plural, one {חבר אחד} other {# חברים}}",
+    "current": "נוכחית",
+    "membersAndInvites": "חברים והזמנות",
+    "settings": "הגדרות",
+    "switch": "מעבר <hidden>אל {name}</hidden>",
+    "newHeading": "סביבת עבודה חדשה"
+  },
+  "workspaceSwitcher": {
+    "label": "{name}: החלפת סביבת עבודה",
+    "otherWorkspace": "בסביבת עבודה אחרת"
+  },
+  "workspaceForm": {
+    "name": "שם סביבת העבודה",
+    "namePlaceholder": "לדוגמה: הצוות של אקמה",
+    "create": "יצירת סביבת עבודה",
+    "rename": "שינוי שם סביבת העבודה",
+    "errors": {
+      "nameRequired": "יש להזין שם לסביבת העבודה",
+      "nameTooLong": "שם סביבת העבודה יכול להכיל עד {max} תווים"
+    }
+  },
+  "workspaceSettings": {
+    "heading": "הגדרות סביבת העבודה",
+    "membersAndInvites": "חברים והזמנות",
+    "readingForms": "טופסי קריאות",
+    "adminsOnly": "רק מנהלים יכולים לנהל את סביבת העבודה הזו.",
+    "nameHeading": "שם",
+    "deleteHeading": "מחיקת סביבת העבודה",
+    "deleteExplain": "מוחק את הפרויקטים, המשימות, הלקוחות וקישורי ההזמנה שלה לכל החברים, ומסיר ממנה את כולם.",
+    "delete": "מחיקת סביבת העבודה",
+    "confirmLabel": "יש להקליד את השם לאישור",
+    "confirmHint": "יש להקליד <bdi>{name}</bdi> לאישור. אי אפשר לבטל את הפעולה.",
+    "errors": {
+      "adminsOnly": "רק מנהלים יכולים לנהל את סביבת העבודה הזו",
+      "wrongName": "כדי למחוק, יש להקליד את שם סביבת העבודה בדיוק"
+    }
+  },
+  "crew": {
+    "heading": "צוות",
+    "empty": "אין עדיין עובדי שטח בפרויקט הזה.",
+    "remove": "הסרה <hidden>{name}</hidden>",
+    "noWorkers": "כל עובדי השטח של סביבת העבודה כבר בצוות, או שאין עדיין כאלה. אפשר להזמין עובדי שטח מדף החברים.",
+    "workerToAdd": "עובד שטח להוספה",
+    "add": "הוספה לצוות",
+    "errors": {
+      "chooseWorker": "יש לבחור עובד שטח"
+    }
+  },
+  "deleted": {
+    "heading": "פריטים שנמחקו",
+    "explain": "פריטים שנמחקו מוסתרים בכל מקום אחר. פרויקט שנמחק מסתיר את המשימות שלו, לקוח שנמחק את אנשי הקשר, ההערות והאתרים שלו, ואתר שנמחק את אנשי הקשר שלו, עד שהם משוחזרים.",
+    "empty": "שום דבר לא נמחק.",
+    "table": {
+      "caption": "פריטים שנמחקו",
+      "item": "פריט",
+      "kind": "סוג",
+      "in": "שייך ל־",
+      "deleted": "נמחק",
+      "restore": "שחזור"
+    },
+    "at": "{time} UTC",
+    "by": "· מאת <bdi>{name}</bdi>",
+    "restore": "שחזור <hidden>{name}</hidden>",
+    "errors": {
+      "restoreProjectFirst": "קודם צריך לשחזר את הפרויקט שלו",
+      "restoreParentFirst": "קודם צריך לשחזר את חברת האם",
+      "restoreCustomerFirst": "קודם צריך לשחזר את הלקוח שלו",
+      "restoreSiteFirst": "קודם צריך לשחזר את האתר שלו",
+      "restoreVisitFirst": "קודם צריך לשחזר את הביקור שלו"
+    }
+  },
+  "deletedKind": {
+    "project": "פרויקט",
+    "task": "משימה",
+    "customer": "לקוח",
+    "contact": "איש קשר",
+    "note": "הערה",
+    "partner": "שותף",
+    "site": "אתר",
+    "siteContact": "איש קשר באתר",
+    "visit": "ביקור",
+    "attachment": "תמונה או קובץ",
+    "report": "דוח"
   }
 }

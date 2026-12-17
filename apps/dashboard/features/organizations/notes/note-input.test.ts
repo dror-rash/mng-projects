@@ -17,6 +17,6 @@ describe("parseNoteInput", () => {
   });
 
   it("rejects an empty note", () => {
-    expect(parseNoteInput(form(" \n "))).toEqual({ ok: false, field: "body", error: "Write something before adding the note" });
+    expect(parseNoteInput(form(" \n "))).toEqual({ ok: false, field: "body", error: "noteForm.errors.bodyRequired" });
   });
 });

@@ -13,7 +13,7 @@ import {
   normalizeWorkspaceRole,
   parseRoleChoice,
   type RoleChoice,
-  roleChoiceLabel,
+  roleChoiceMessage,
   roleChoiceValue,
 } from "@/features/access/roles";
 import { type FormState, invalid } from "@/features/forms/form-state";
@@ -29,7 +29,7 @@ import {
   readInviteToken,
 } from "./invite-token";
 import { findInvite } from "./members";
-import { ADMINS_ONLY, membershipError, type MembershipResult } from "./membership-errors";
+import { ADMINS_ONLY, membershipError, type MembershipResult, UNKNOWN_PARTNER } from "./membership-errors";
 import { createWorkspace, ensurePersonalWorkspace, isMember, listMemberships } from "./queries";
 import { requireWorkspaceForAction } from "./require-workspace";
 import { parseWorkspaceName } from "./workspace-name";
@@ -153,8 +153,11 @@ async function publicOrigin() {
   });
 }
 
-/** A created link comes back once, with the role choice it gives (its select value) and that role's label. */
-export type InviteState = FormState & { link?: string; role?: string; roleLabel?: string };
+/**
+ * A created link comes back once, with the role choice it gives (its select value) and that role's label as a
+ * `role` message (`roleChoiceMessage`), which the form translates.
+ */
+export type InviteState = FormState & { link?: string; role?: string; roleLabel?: ReturnType<typeof roleChoiceMessage> };
 
 /** Creates a link for the chosen role (or partner company) and returns it once; only its hash is stored. */
 export async function createInviteAction(_prev: InviteState, formData: FormData): Promise<InviteState> {
@@ -165,7 +168,7 @@ export async function createInviteAction(_prev: InviteState, formData: FormData)
   const { session, workspace } = context;
   const choice = parseRoleChoice(formData.get("role"));
   if (!choice) {
-    return invalid("Choose a role", formData, "role");
+    return invalid("members.errors.chooseRole", formData, "role");
   }
   const token = newInviteToken();
   const roleLabel = await withAccess(session.user.id, async () => {
@@ -183,10 +186,10 @@ export async function createInviteAction(_prev: InviteState, formData: FormData)
       role: choice.role,
       partnerId: choice.partnerId,
     });
-    return roleChoiceLabel(choice.role, partner?.name ?? null);
+    return roleChoiceMessage(choice.role, partner?.name ?? null);
   });
   if (!roleLabel) {
-    return invalid("Choose a partner of this workspace", formData, "role");
+    return invalid(UNKNOWN_PARTNER, formData, "role");
   }
   log.info("Workspace invite created", {
     event: "workspace.invite.created",
@@ -221,7 +224,7 @@ export async function revokeInviteAction(_prev: FormState, formData: FormData): 
       .returning({ id: schema.workspaceInvite.id }),
   );
   if (revoked.length === 0) {
-    return { error: "This invite link was already revoked" };
+    return { error: "members.errors.inviteAlreadyRevoked" };
   }
   log.info("Workspace invite revoked", { event: "workspace.invite.revoked", feature: "workspaces", workspace_id: context.workspace.id });
   revalidatePath("/workspace");
@@ -235,7 +238,7 @@ export async function changeRoleAction(_prev: FormState, formData: FormData): Pr
   }
   const choice = parseRoleChoice(formData.get("role"));
   if (!choice) {
-    return { error: "Unknown role" };
+    return { error: "members.errors.unknownRole" };
   }
   const userId = String(formData.get("userId") ?? "");
   const change = await changeMembership(context.workspace.id, { userId, ...choice }, context.session.user.id);
@@ -297,10 +300,11 @@ export async function leaveWorkspaceAction(_prev: FormState, formData: FormData)
   return redirectFromAction("/");
 }
 
-const INVALID_INVITE = "This invite link is invalid or has expired";
+// Message keys (ADR-0011): the invite page translates them.
+const INVALID_INVITE = "invite.invalid";
 /** A link of a deleted partner company (design rule 8c). */
-const NO_LONGER_VALID_INVITE = "This invite link is no longer valid";
-const ALREADY_A_MEMBER = "You're already a member of this workspace";
+const NO_LONGER_VALID_INVITE = "invite.noLongerValid";
+const ALREADY_A_MEMBER = "invite.alreadyMember";
 
 /**
  * Joins the invite's workspace and switches to it. The token comes from the invite cookie (not the form),
@@ -368,7 +372,7 @@ export async function createWorkspaceAction(_prev: FormState, formData: FormData
   }
   const name = parseWorkspaceName(formData.get("name"));
   if (!name.ok) {
-    return invalid(name.error, formData, "name");
+    return invalid(name.error, formData, "name", name.values);
   }
   const id = await createWorkspace(session.user.id, name.value);
   log.info("Workspace created", { event: "workspace.created", feature: "workspaces", workspace_id: id });

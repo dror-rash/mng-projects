@@ -73,7 +73,7 @@ export async function updateContactAction(_prev: FormState, formData: FormData):
       .where(contactOf(formData, customer.id))
       .returning({ id: schema.organizationContact.id });
     if (updated.length === 0) {
-      return invalid("This contact no longer exists", formData);
+      return invalid("contactForm.errors.contactGone", formData);
     }
     return { customerId: customer.id, workspaceId: customer.workspaceId };
   });
@@ -114,7 +114,7 @@ export async function makePrimaryContactAction(_prev: FormState, formData: FormD
       )
       .returning({ id: schema.organization.id });
     if (updated.length === 0) {
-      return invalid("This contact no longer exists", formData);
+      return invalid("contacts.errors.contactGone", formData);
     }
     return { customerId: customer.id, workspaceId: customer.workspaceId };
   });
