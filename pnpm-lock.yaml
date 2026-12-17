@@ -71,8 +71,8 @@ importers:
         version: 0.0.1
     devDependencies:
       '@next/env':
-        specifier: ^15.5.29
-        version: 15.5.29
+        specifier: ^16.5.1
+        version: 16.5.1
       '@repo/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -150,8 +150,8 @@ importers:
         version: 19.3.1(react@19.3.1)
     devDependencies:
       '@next/env':
-        specifier: ^15.5.29
-        version: 15.5.29
+        specifier: ^16.5.1
+        version: 16.5.1
       '@repo/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -208,8 +208,8 @@ importers:
         version: 19.3.1(react@19.3.1)
     devDependencies:
       '@next/env':
-        specifier: ^15.5.29
-        version: 15.5.29
+        specifier: ^16.5.1
+        version: 16.5.1
       '@repo/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -1600,6 +1600,9 @@ packages:
 
   '@next/env@15.5.29':
     resolution: {integrity: sha512-9SrTiTsgORa+KfhlXXAGC1eSs847E+d2MQTPUX+n7R5XA8g/B6ZitfL6GoYHNMLwG3Hzs1wjDH0/ME5WrGMqBQ==}
+
+  '@next/env@16.5.1':
+    resolution: {integrity: sha512-D1m3eyvnEKz7i2HtYrcghprEvR5WGLI1AfVaWRmJzdWy2glqibp9r03UGhdqyR5XVKmLVvn7eABIvDDe622CgA==}
 
   '@next/swc-darwin-arm64@15.5.29':
     resolution: {integrity: sha512-vozRDuM23T0faRR0O3oN1eRqjEqUue4Eljhkb9f7urQgzmyzve7j3atzTv3Z1AnjQ9IeVY0X3aS1/an56TOiTg==}
@@ -5437,6 +5440,8 @@ snapshots:
     optional: true
 
   '@next/env@15.5.29': {}
+
+  '@next/env@16.5.1': {}
 
   '@next/swc-darwin-arm64@15.5.29':
     optional: true
