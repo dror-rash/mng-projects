@@ -5,9 +5,11 @@ import { FieldError } from "@repo/ui/field-error";
 import { Input } from "@repo/ui/input";
 import { NativeSelect } from "@repo/ui/native-select";
 import { Textarea } from "@repo/ui/textarea";
+import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 
 import type { FormState } from "@/features/forms/form-state";
+import { useErrorText } from "@/features/forms/use-error-text";
 
 import { MAX_DUE_DATE, MIN_DUE_DATE } from "./due-dates";
 import { normalizeTaskPriority, parseTaskPriority, TASK_PRIORITIES } from "./task-priority";
@@ -42,14 +44,18 @@ export function EditTaskForm({
   members: MemberOption[];
 }) {
   const [state, formAction, pending] = useActionState<FormState, FormData>(updateTaskAction, {});
-  // Errors without a field are about the title, the only other required input.
-  const titleError = state.field === "title" ? state.error : undefined;
+  const priorityText = useTranslations("taskPriority");
+  const t = useTranslations("taskForm");
+  // The action answers with a catalogue key (ADR-0011).
+  const errorText = useErrorText();
+  const error = errorText(state.error, state.errorValues);
+  const titleError = state.field === "title" ? error : undefined;
   // Errors that belong to no field (e.g. "This task no longer exists") show above the form.
-  const formError = state.field ? undefined : state.error;
-  const customerError = state.field === "customerId" ? state.error : undefined;
-  const priorityError = state.field === "priority" ? state.error : undefined;
-  const dueDateError = state.field === "dueDate" ? state.error : undefined;
-  const assigneeError = state.field === "assigneeId" ? state.error : undefined;
+  const formError = state.field ? undefined : error;
+  const customerError = state.field === "customerId" ? error : undefined;
+  const priorityError = state.field === "priority" ? error : undefined;
+  const dueDateError = state.field === "dueDate" ? error : undefined;
+  const assigneeError = state.field === "assigneeId" ? error : undefined;
   // An assignee who isn't one of the choices (an auditor, rule 7) shows as "Unassigned". Until I choose
   // someone, the form doesn't post the field, so the server keeps them rather than clearing them.
   const assigneeHidden =
@@ -79,7 +85,7 @@ export function EditTaskForm({
       <input type="hidden" name="projectId" value={projectId} />
       <input type="hidden" name="taskId" value={task.id} />
       <div className="space-y-1">
-        <label htmlFor="title" className="text-sm font-medium">Title</label>
+        <label htmlFor="title" className="text-sm font-medium">{t("title")}</label>
         <Input
           id="title"
           name="title"
@@ -91,11 +97,11 @@ export function EditTaskForm({
         <FieldError id="title-error" message={titleError} />
       </div>
       <div className="space-y-1">
-        <label htmlFor="description" className="text-sm font-medium">Description</label>
+        <label htmlFor="description" className="text-sm font-medium">{t("description")}</label>
         <Textarea id="description" name="description" defaultValue={state.values?.description ?? task.description ?? ""} rows={5} />
       </div>
       <div className="space-y-1">
-        <label htmlFor="priority" className="text-sm font-medium">Priority</label>
+        <label htmlFor="priority" className="text-sm font-medium">{t("priority")}</label>
         {/* Keyed on the value: a select only applies defaultValue when it mounts. */}
         <NativeSelect
           key={priority}
@@ -106,13 +112,13 @@ export function EditTaskForm({
           aria-describedby={priorityError ? "priority-error" : undefined}
         >
           {TASK_PRIORITIES.map((p) => (
-            <option key={p.priority} value={p.priority}>{p.label}</option>
+            <option key={p.priority} value={p.priority}>{priorityText(p.labelKey)}</option>
           ))}
         </NativeSelect>
         <FieldError id="priority-error" message={priorityError} />
       </div>
       <div className="space-y-1">
-        <label htmlFor="dueDate" className="text-sm font-medium">Due date</label>
+        <label htmlFor="dueDate" className="text-sm font-medium">{t("dueDate")}</label>
         <Input
           id="dueDate"
           name="dueDate"
@@ -127,7 +133,7 @@ export function EditTaskForm({
         <FieldError id="dueDate-error" message={dueDateError} />
       </div>
       <div className="space-y-1">
-        <label htmlFor="assigneeId" className="text-sm font-medium">Assignee</label>
+        <label htmlFor="assigneeId" className="text-sm font-medium">{t("assignee")}</label>
         {/* Keyed on the value: a select only applies defaultValue when it mounts. */}
         <NativeSelect
           key={assigneeValue}
@@ -138,7 +144,7 @@ export function EditTaskForm({
           aria-invalid={assigneeError ? true : undefined}
           aria-describedby={assigneeError ? "assigneeId-error" : undefined}
         >
-          <option value="">Unassigned</option>
+          <option value="">{t("unassigned")}</option>
           {members.map((m) => (
             <option key={m.userId} value={m.userId}>{m.name}</option>
           ))}
@@ -146,7 +152,7 @@ export function EditTaskForm({
         <FieldError id="assigneeId-error" message={assigneeError} />
       </div>
       <div className="space-y-1">
-        <label htmlFor="customerId" className="text-sm font-medium">Customer</label>
+        <label htmlFor="customerId" className="text-sm font-medium">{t("customer")}</label>
         {/* A select only applies defaultValue when it mounts, and React resets the form after every
             submit; keying on the value just submitted keeps the user's choice after an error. */}
         <NativeSelect
@@ -158,14 +164,14 @@ export function EditTaskForm({
           aria-invalid={customerError ? true : undefined}
           aria-describedby={customerError ? "customerId-error" : undefined}
         >
-          <option value="">No customer</option>
+          <option value="">{t("noCustomer")}</option>
           {customers.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
           ))}
         </NativeSelect>
         <FieldError id="customerId-error" message={customerError} />
       </div>
-      <Button type="submit" disabled={pending}>Save changes</Button>
+      <Button type="submit" disabled={pending}>{t("save")}</Button>
     </form>
   );
 }

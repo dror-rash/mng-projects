@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { PROJECT_LIFECYCLE, parseProjectLifecycle, projectLifecycleLabel } from "./project-lifecycle";
+import en from "../../messages/en.json";
+import he from "../../messages/he.json";
+
+import { PROJECT_LIFECYCLE, parseProjectLifecycle, projectLifecycleLabelKey } from "./project-lifecycle";
 
 describe("parseProjectLifecycle", () => {
   it("accepts active and canceled", () => {
@@ -15,19 +18,24 @@ describe("parseProjectLifecycle", () => {
   });
 });
 
-describe("projectLifecycleLabel", () => {
-  it("gives the label for a lifecycle", () => {
-    expect(projectLifecycleLabel("canceled")).toBe("Canceled");
-    expect(projectLifecycleLabel("active")).toBe("Active");
+describe("projectLifecycleLabelKey", () => {
+  it("gives the message key for a lifecycle", () => {
+    expect(projectLifecycleLabelKey("canceled")).toBe("canceled");
+    expect(projectLifecycleLabelKey("active")).toBe("active");
   });
 
   it("treats an unknown stored value as active", () => {
-    expect(projectLifecycleLabel("archived")).toBe("Active");
+    expect(projectLifecycleLabelKey("archived")).toBe("active");
   });
 });
 
 describe("PROJECT_LIFECYCLE", () => {
   it("lists active first, the default", () => {
     expect(PROJECT_LIFECYCLE.map((l) => l.status)).toEqual(["active", "canceled"]);
+  });
+
+  it("labels each lifecycle in English and Hebrew", () => {
+    expect(PROJECT_LIFECYCLE.map((l) => en.projectLifecycle[l.labelKey])).toEqual(["Active", "Canceled"]);
+    expect(PROJECT_LIFECYCLE.map((l) => he.projectLifecycle[l.labelKey])).toEqual(["פעיל", "בוטל"]);
   });
 });

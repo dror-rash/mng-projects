@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { MessagesProvider } from "@/features/language/messages-provider";
+
 import { CustomerSiteFields } from "./customer-site-fields";
 
 const customers = [
@@ -16,6 +18,8 @@ const meta = {
   title: "Dashboard/CustomerSiteFields",
   component: CustomerSiteFields,
   parameters: { layout: "padded" },
+  // The fields' text in the toolbar's language.
+  decorators: [(Story, { globals }) => <MessagesProvider locale={globals.language}><Story /></MessagesProvider>],
   args: { customers, sites, customerId: "", siteId: "", chooseCustomer: true, canAddSite: true },
 } satisfies Meta<typeof CustomerSiteFields>;
 

@@ -1,8 +1,8 @@
 # Task 098: Translate the overview, projects and tasks
 
-- **Status:** todo
+- **Status:** in-review
 - **Milestone:** M14 Hebrew and English
-- **Zone / package:** `apps/dashboard` (`features/projects`, `features/tasks`, `features/layout`, `features/navigation`, `features/workspaces` header parts, home page), `e2e`
+- **Zone / package:** `apps/dashboard` (`features/projects`, `features/tasks`, `features/forms`, `features/language`, the home page, All projects, project, task and My tasks pages), `e2e` (one step). The menu, navigation and workspace header parts first planned here were left to task 097.
 - **Feature file:** `docs/features/language.feature` (`@task:098`)
 - **Depends on:** tasks 094, 135 (logical CSS lint rule) and 136 (dates by language); task 096 (font, `dir="auto"`) can run alongside (split 2026-12-14)
 
@@ -43,5 +43,13 @@ One feature folder at a time, keeping each commit green. The value-set helpers c
 
 ## Progress log
 - 2026-11-11 – Drafted with `language.feature` (`@wip`).
+- 2026-12-17 – Started in lane 2 (branch `feat/translate-overview-projects-tasks`); planner READY.
+- 2026-12-17 – Spec-writer: "The overview and a project's board in Hebrew" un-`@wip`ed and red. Project/task form steps (`createProject`, the edit-page step, "the project has a task") now find fields by name, not English label. "A project form error in Hebrew" kept `@wip`: it fills the name with "" and the field is `required`, so the browser blocks the submit; back to the planner (English scenarios use "   ").
+
+- 2026-12-17 – Implementer: value sets and project/task form errors as keys; the overview, All projects (table, filters, sort, tiles), new/edit/copy/delete, the project page's header, the task board, the task page and My tasks from the catalogue, one namespace per screen. Form errors can carry `errorValues` for placeholders. The shared "actions return message keys" pattern is in ARCHITECTURE.md (Languages). The task 136 due-date step finds the date by `datetime`, not the English "Due". `@task:098` green.
+
+- 2026-12-17 – Review fixes: a missing error key or `ClientMessages` namespace is reported in development (`translateError`, `pickNamespaces`); Hebrew wording for the assignee label, move buttons, due this week, tile counts and the copy note. `errorValues` has no caller yet: its first is task 099 ("Delete its sub-companies first: {names}").
 
 ## Parking lot
+- `changeStageAction` (stage bar, "Move to") still answers "Choose a stage" in English (only for a tampered post), and its "N items are still open… Move anyway?" question is translated on the server. Move both to message keys (`useErrorText` in `StageBar` / `MoveToNextStage` under `ClientMessages`) when their jsdom tests can be run.
+- The overview chart's tooltip ("To do: 3 (50%)") writes its number and percent in `packages/ui` without the page's number format.

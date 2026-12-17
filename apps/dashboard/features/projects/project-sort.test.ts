@@ -1,6 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_SORT, nextSort, parseProjectSort, sortParams, sortProjects } from "./project-sort";
+import en from "../../messages/en.json";
+import he from "../../messages/he.json";
+
+import { DEFAULT_SORT, nextSort, PROJECT_SORTS, parseProjectSort, sortParams, sortProjects } from "./project-sort";
+
+describe("PROJECT_SORTS", () => {
+  it("labels each column with a message key in English and Hebrew", () => {
+    expect(PROJECT_SORTS.map((s) => en.projects.columns[s.labelKey])).toEqual([
+      "Project", "Customer", "Status", "Stage", "Progress", "Overdue", "Started",
+    ]);
+    expect(PROJECT_SORTS.map((s) => he.projects.columns[s.labelKey])).toEqual([
+      "פרויקט", "לקוח", "סטטוס", "שלב", "התקדמות", "באיחור", "התחיל",
+    ]);
+  });
+});
 
 describe("parseProjectSort", () => {
   it("sorts by start date, newest first, when there are no params", () => {

@@ -95,6 +95,225 @@
     "empty": "אין כרגע מה לטפל.",
     "viewAll": "הצג הכול בלוח"
   },
+  "taskStatus": {
+    "todo": "לביצוע",
+    "inProgress": "בתהליך",
+    "done": "הושלם"
+  },
+  "taskPriority": {
+    "high": "גבוהה",
+    "medium": "בינונית",
+    "low": "נמוכה",
+    "line": "עדיפות {priority}"
+  },
+  "projectStatus": {
+    "noTasks": "אין משימות",
+    "notStarted": "טרם התחיל",
+    "inProgress": "בתהליך",
+    "done": "הושלם",
+    "canceled": "בוטל"
+  },
+  "projectLifecycle": {
+    "active": "פעיל",
+    "canceled": "בוטל"
+  },
+  "projectForm": {
+    "errors": {
+      "nameRequired": "יש להזין שם לפרויקט",
+      "chooseStage": "יש לבחור שלב",
+      "chooseOwner": "יש לבחור בעלים",
+      "chooseCustomer": "יש לבחור לקוח",
+      "customerNotYours": "יש לבחור אחד מהלקוחות שלך",
+      "customerNotPartners": "יש לבחור לקוח שמשויך לשותף הזה",
+      "chooseSite": "יש לבחור אתר",
+      "siteNotCustomers": "יש לבחור אתר של הלקוח הזה"
+    },
+    "name": "שם הפרויקט",
+    "namePlaceholder": "לדוגמה: עיצוב מחדש של האתר",
+    "description": "תיאור",
+    "descriptionPlaceholder": "תיאור קצר של הפרויקט",
+    "customer": "לקוח",
+    "chooseCustomerOption": "בחירת לקוח",
+    "site": "אתר",
+    "chooseSiteOption": "בחירת אתר",
+    "noSites": "ל־<bdi>{name}</bdi> אין עדיין אתרים.",
+    "addSite": "הוספת אתר",
+    "askAdmin": "אפשר לבקש ממנהל להוסיף אתר.",
+    "owner": "בעלים",
+    "internalOwner": "פנימי",
+    "stage": "שלב",
+    "create": "יצירת פרויקט",
+    "save": "שמירת שינויים",
+    "copy": "העתקת פרויקט",
+    "cancel": "ביטול",
+    "newHeading": "פרויקט חדש",
+    "editHeading": "עריכת פרויקט",
+    "copyHeading": "העתקה לפרויקט חדש",
+    "copyNote": "הפרויקט החדש יקבל את התיאור והמשימות של הפרויקט הזה, בלי שיוך לאנשים. הפרויקט הזה יישאר כמו שהוא."
+  },
+  "taskForm": {
+    "errors": {
+      "titleRequired": "יש להזין כותרת למשימה",
+      "choosePriority": "יש לבחור עדיפות",
+      "invalidDate": "יש להזין תאריך תקין",
+      "customerNotYours": "יש לבחור אחד מהלקוחות שלך",
+      "assigneeNotMember": "יש לבחור מישהו מסביבת העבודה הזו",
+      "taskGone": "המשימה הזו כבר לא קיימת"
+    },
+    "newTitle": "כותרת המשימה",
+    "newTitlePlaceholder": "לדוגמה: כתיבת טקסט לדף הבית",
+    "add": "הוספת משימה",
+    "title": "כותרת",
+    "description": "תיאור",
+    "priority": "עדיפות",
+    "dueDate": "תאריך יעד",
+    "assignee": "אחראי/ת",
+    "unassigned": "לא משויכת",
+    "customer": "לקוח",
+    "noCustomer": "ללא לקוח",
+    "save": "שמירת שינויים"
+  },
+  "taskBoard": {
+    "noTasks": "אין משימות",
+    "moveTo": "העברה ל־{status}",
+    "deleteTask": "מחיקת משימה",
+    "drag": "גרירת {title}",
+    "due": "יעד: <time>{date}</time>",
+    "overdue": "באיחור",
+    "assignedTo": "באחריות <bdi>{name}</bdi>",
+    "forCustomer": "עבור <bdi>{name}</bdi>",
+    "pickedUp": "{title} נבחרה להעברה.",
+    "over": "{title} מעל {status}.",
+    "notOver": "{title} לא מעל אף עמודה.",
+    "moved": "{title} הועברה ל־{status}.",
+    "stays": "{title} נשארת ב־{status}.",
+    "cancelled": "בוטל. {title} נשארת ב־{status}.",
+    "instructions": "כדי להעביר את המשימה לעמודה אחרת, לחצו על רווח או Enter כדי להרים אותה, בחרו עמודה במקשי החיצים, ואז לחצו על רווח או Enter כדי להניח אותה, או על Escape כדי לבטל. כפתורי ״העברה ל־״ עושים את אותו הדבר.",
+    "moveFailed": "לא הצלחנו להעביר את {title}. היא חזרה ל־{status}."
+  },
+  "overview": {
+    "heading": "לוח פרויקטים",
+    "overview": "סקירה",
+    "stats": {
+      "totalProjects": "סך הכול פרויקטים",
+      "totalProjectsHint": "פעילים בסביבת העבודה שלך",
+      "openTasks": "משימות פתוחות",
+      "openTasksHint": "לביצוע או בתהליך",
+      "completionRate": "שיעור השלמה",
+      "percent": "{value}%",
+      "completionRateHint": "{done} מתוך {total} משימות הושלמו",
+      "overdue": "באיחור",
+      "overdueHint": "משימות פתוחות שתאריך היעד שלהן עבר",
+      "dueThisWeek": "תאריך יעד השבוע",
+      "dueThisWeekHint": "משימות פתוחות שתאריך היעד שלהן בשבעת הימים הקרובים, כולל היום"
+    },
+    "tasksByStatus": "משימות לפי סטטוס",
+    "noTasksYet": "אין עדיין משימות. פתחו פרויקט כדי להוסיף.",
+    "week": {
+      "heading": "השבוע",
+      "created": "נוצרו",
+      "createdHint": "משימות חדשות, בשבעת הימים האחרונים",
+      "completed": "הושלמו",
+      "completedHint": "הועברו ל״הושלם״, בשבעת הימים האחרונים",
+      "srSuffix": "השבוע"
+    },
+    "recentlyStarted": "התחילו לאחרונה",
+    "viewAllProjects": "לכל הפרויקטים",
+    "noProjects": "אין עדיין פרויקטים. <link>צרו את הפרויקט הראשון</link>."
+  },
+  "projects": {
+    "heading": "כל הפרויקטים",
+    "newProject": "פרויקט חדש",
+    "empty": "אין עדיין פרויקטים. הוסיפו את הראשון עם ״פרויקט חדש״.",
+    "emptyReadOnly": "אין עדיין פרויקטים.",
+    "views": {
+      "label": "תצוגה",
+      "table": "טבלה",
+      "tiles": "אריחים"
+    },
+    "count": "{count, plural, one {פרויקט אחד} other {# פרויקטים}}",
+    "countFiltered": "{shown} מתוך {total} פרויקטים",
+    "clearFilters": "ניקוי מסננים",
+    "noMatch": "אין פרויקטים שמתאימים למסננים האלה.",
+    "columns": {
+      "name": "פרויקט",
+      "customer": "לקוח",
+      "status": "סטטוס",
+      "stage": "שלב",
+      "progress": "התקדמות",
+      "overdue": "באיחור",
+      "started": "התחיל"
+    },
+    "table": {
+      "caption": "פרויקטים",
+      "tasksDone": "{done} מתוך {total} הושלמו",
+      "overdue": "{count} באיחור"
+    },
+    "progressLabel": "ההתקדמות של {name}",
+    "noTasksYet": "אין עדיין משימות",
+    "tiles": {
+      "forCustomer": "עבור <customer>{name}</customer>",
+      "started": "התחיל ב־{date}",
+      "tasksDone": "{done, plural, one {# הושלמה} other {# הושלמו}} מתוך {total}"
+    },
+    "filters": {
+      "label": "סינון פרויקטים",
+      "search": "חיפוש פרויקטים",
+      "searchPlaceholder": "שם הפרויקט",
+      "customer": "לקוח",
+      "anyCustomer": "כל הלקוחות",
+      "status": "סטטוס",
+      "anyStatus": "כל הסטטוסים",
+      "stage": "שלב",
+      "anyStage": "כל השלבים",
+      "overdueOnly": "רק באיחור",
+      "apply": "החלה"
+    }
+  },
+  "projectDelete": {
+    "heading": "למחוק את ״<bdi>{name}</bdi>״?",
+    "description": "הפעולה מוחקת את הפרויקט ואת כל המשימות שלו. מנהל יכול לשחזר אותם מ״נמחקו״.",
+    "confirm": "כן, למחוק את הפרויקט",
+    "cancel": "ביטול"
+  },
+  "projectPage": {
+    "customer": "לקוח: <customer>{name}</customer>",
+    "copiedFrom": "הועתק מ־<link>{name}</link>",
+    "edit": "עריכת פרויקט",
+    "copy": "העתקה לפרויקט חדש",
+    "cancel": "ביטול הפרויקט",
+    "reopen": "פתיחה מחדש של הפרויקט",
+    "delete": "מחיקת הפרויקט",
+    "notFound": {
+      "heading": "הפרויקט לא נמצא",
+      "body": "ייתכן שהוא נמחק, או שאין לך גישה אליו.",
+      "back": "חזרה ללוח הפרויקטים"
+    }
+  },
+  "taskPage": {
+    "breadcrumb": "נתיב ניווט",
+    "assignedTo": "באחריות <bdi>{name}</bdi>",
+    "unassigned": "לא משויכת",
+    "due": "יעד: <time>{date}</time>",
+    "overdue": "באיחור",
+    "noDueDate": "אין תאריך יעד",
+    "customer": "לקוח: <customer>{name}</customer>",
+    "noCustomer": "ללא לקוח",
+    "noDescription": "אין עדיין תיאור.",
+    "editHeading": "עריכת משימה",
+    "delete": "מחיקת משימה",
+    "notFound": {
+      "heading": "המשימה לא נמצאה",
+      "body": "ייתכן שהיא נמחקה, או שאין לך גישה אליה.",
+      "back": "כל הפרויקטים"
+    }
+  },
+  "myTasks": {
+    "heading": "המשימות שלי",
+    "empty": "אין כרגע משימות שמשויכות אליך.",
+    "due": "יעד: <time>{date}</time>",
+    "overdue": "באיחור"
+  },
   "organizationStatus": {
     "lead": "ליד",
     "active": "פעיל",

@@ -61,10 +61,10 @@ export function nextStage(value: string): ProjectStage | null {
 
 export type StageChoice = { ok: true; value: ProjectStage | undefined } | { ok: false; field: "stage"; error: string };
 
-/** The form's Stage select: undefined when the form has none, an error for an empty or unknown value. */
+/** The form's Stage select: undefined when the form has none, an error (a catalogue key) for an empty or unknown value. */
 export function parseStageChoice(formData: FormData): StageChoice {
   const value = formData.get("stage");
   if (value === null) return { ok: true, value: undefined };
   const stage = parseProjectStage(value);
-  return stage ? { ok: true, value: stage } : { ok: false, field: "stage", error: "Choose a stage" };
+  return stage ? { ok: true, value: stage } : { ok: false, field: "stage", error: "projectForm.errors.chooseStage" };
 }

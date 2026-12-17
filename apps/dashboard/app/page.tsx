@@ -3,6 +3,7 @@ import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@repo/ui/card";
 import { StackedBar } from "@repo/ui/stacked-bar";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 import { canSeeCustomers } from "@/features/access/scope";
 import { pageLocale } from "@/features/language/page-locale";
@@ -27,11 +28,13 @@ const RECENT_PROJECTS = 5;
 
 export default async function DashboardPage() {
   const { session, workspace } = await requireWorkspace("/");
-  const [allProjects, overviewCounts, projectCounts, locale] = await Promise.all([
+  const [allProjects, overviewCounts, projectCounts, locale, statusText, t] = await Promise.all([
     listProjects(session.user.id, workspace.id),
     countWorkspaceOverview(session.user.id, workspace.id, overviewWindow(new Date())),
     countTasksByProjectAndStatus(session.user.id, workspace.id),
     pageLocale(),
+    getTranslations("taskStatus"),
+    getTranslations("overview"),
   ]);
   const projectCount = allProjects.length;
   const recentProjects = allProjects.slice(0, RECENT_PROJECTS);
@@ -45,28 +48,33 @@ export default async function DashboardPage() {
   const needsAction = await needsActionSection(open, ticks, changedAt, todayUtc());
   const { summary: overall, overdue, dueSoon, thisWeek, byStatus } = summarizeOverview(overviewCounts);
 
-  // Counts in the page's language (task 136); the words around them are translated later (tasks 097–100).
+  // Counts in the page's language (task 136), in sentences from the `overview` messages (task 098).
   const n = (value: number) => formatNumber(value, locale);
   const stats = [
-    { id: "total-projects", label: "Total Projects", value: n(projectCount), hint: "Active in your workspace" },
-    { id: "open-tasks", label: "Open Tasks", value: n(overall.open), hint: "To do or in progress" },
-    { id: "completion-rate", label: "Completion Rate", value: `${n(overall.completionRate)}%`, hint: `${n(overall.done)} of ${n(overall.total)} tasks done` },
-    { id: "overdue", label: "Overdue", value: n(overdue), hint: "Open tasks past their due date" },
-    { id: "due-this-week", label: "Due This Week", value: n(dueSoon), hint: "Open tasks due within seven days, including today" },
+    { id: "total-projects", label: t("stats.totalProjects"), value: n(projectCount), hint: t("stats.totalProjectsHint") },
+    { id: "open-tasks", label: t("stats.openTasks"), value: n(overall.open), hint: t("stats.openTasksHint") },
+    {
+      id: "completion-rate",
+      label: t("stats.completionRate"),
+      value: t("stats.percent", { value: n(overall.completionRate) }),
+      hint: t("stats.completionRateHint", { done: n(overall.done), total: n(overall.total) }),
+    },
+    { id: "overdue", label: t("stats.overdue"), value: n(overdue), hint: t("stats.overdueHint") },
+    { id: "due-this-week", label: t("stats.dueThisWeek"), value: n(dueSoon), hint: t("stats.dueThisWeekHint") },
   ];
   const weekStats = [
-    { id: "created-this-week", label: "Created", value: n(thisWeek.created), hint: "New tasks, last seven days" },
-    { id: "completed-this-week", label: "Completed", value: n(thisWeek.completed), hint: "Moved to Done, last seven days" },
+    { id: "created-this-week", label: t("week.created"), value: n(thisWeek.created), hint: t("week.createdHint") },
+    { id: "completed-this-week", label: t("week.completed"), value: n(thisWeek.completed), hint: t("week.completedHint") },
   ];
 
   return (
     <AppFrame email={session.user.email} name={session.user.name} role={workspace.role} workspaceName={workspace.name} className="max-w-6xl space-y-8 p-6">
-      <h1 className="text-2xl font-bold tracking-tight">Project Dashboard</h1>
+      <h1 className="text-2xl font-bold tracking-tight">{t("heading")}</h1>
 
       <NeedsActionSection groups={needsAction.groups} text={needsAction.text} linkCustomers={canSeeCustomers(workspace.role)} />
 
       <section className="space-y-4">
-        <h2 className="text-xl font-semibold tracking-tight">Overview</h2>
+        <h2 className="text-xl font-semibold tracking-tight">{t("overview")}</h2>
         {/* Five tiles: on two-column screens the last one spans the row instead of sitting alone. */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 sm:[&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1">
           {stats.map((stat) => (
@@ -85,23 +93,27 @@ export default async function DashboardPage() {
         <div className="grid gap-4 md:grid-cols-3">
           <Card className="md:col-span-2">
             <CardHeader className="pb-2">
-              <CardTitle className="text-base">Tasks by status</CardTitle>
+              <CardTitle className="text-base">{t("tasksByStatus")}</CardTitle>
             </CardHeader>
             <CardContent>
-              <StackedBar label="Tasks by status" segments={byStatus} emptyText="No tasks yet. Open a project to add some." />
+              <StackedBar
+                label={t("tasksByStatus")}
+                segments={byStatus.map(({ labelKey, ...segment }) => ({ ...segment, label: statusText(labelKey) }))}
+                emptyText={t("noTasksYet")}
+              />
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-base">This week</CardTitle>
+              <CardTitle className="text-base">{t("week.heading")}</CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-2 gap-4">
               {weekStats.map((stat) => (
                 <div key={stat.id} role="group" aria-labelledby={`stat-${stat.id}`} className="space-y-1">
                   <p id={`stat-${stat.id}`} className="text-sm text-muted-foreground">
                     {stat.label}{" "}
-                    <span className="sr-only">this week</span>
+                    <span className="sr-only">{t("week.srSuffix")}</span>
                   </p>
                   <p className="text-2xl font-semibold tabular-nums">{stat.value}</p>
                   <p className="text-xs text-muted-foreground">{stat.hint}</p>
@@ -114,14 +126,14 @@ export default async function DashboardPage() {
 
       <section aria-labelledby="recent-projects" className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 id="recent-projects" className="text-xl font-semibold tracking-tight">Recently started</h2>
+          <h2 id="recent-projects" className="text-xl font-semibold tracking-tight">{t("recentlyStarted")}</h2>
           <Button asChild variant="outline" size="sm">
-            <Link href="/projects">View all projects</Link>
+            <Link href="/projects">{t("viewAllProjects")}</Link>
           </Button>
         </div>
         {recentProjects.length === 0 ? (
           <Card className="border-dashed p-8 text-center text-muted-foreground">
-            No projects yet. <Link href="/projects" className="underline">Create your first project</Link>.
+            {t.rich("noProjects", { link: (chunks) => <Link href="/projects" className="underline">{chunks}</Link> })}
           </Card>
         ) : (
           <ProjectList

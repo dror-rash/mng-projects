@@ -19,24 +19,25 @@ export type TaskInput = {
   assigneeId: string | null | undefined;
 };
 
+/** `error` is a catalogue key (ADR-0011): the form translates it. */
 export function parseTaskInput(
   formData: FormData,
 ): { ok: true; value: TaskInput } | { ok: false; error: string; field: "title" | "priority" | "dueDate" } {
   const title = cleanText(formData.get("title"));
   const description = cleanText(formData.get("description"));
   if (!title) {
-    return { ok: false, field: "title", error: "Task title is required" };
+    return { ok: false, field: "title", error: "taskForm.errors.titleRequired" };
   }
   const customerId = formData.get("customerId");
   const organizationId = customerId === null ? undefined : String(customerId).trim() || null;
   const rawPriority = formData.get("priority");
   const priority = rawPriority === null ? undefined : parseTaskPriority(String(rawPriority).trim());
   if (priority === null) {
-    return { ok: false, field: "priority", error: "Choose a priority" };
+    return { ok: false, field: "priority", error: "taskForm.errors.choosePriority" };
   }
   const dueDate = parseDueDate(formData.get("dueDate"));
   if (!dueDate.ok) {
-    return { ok: false, field: "dueDate", error: "Enter a valid date" };
+    return { ok: false, field: "dueDate", error: "taskForm.errors.invalidDate" };
   }
   const rawAssignee = formData.get("assigneeId");
   const assigneeId = rawAssignee === null ? undefined : String(rawAssignee).trim() || null;

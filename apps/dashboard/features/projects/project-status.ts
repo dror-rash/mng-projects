@@ -5,24 +5,27 @@ import { isCanceled } from "./project-lifecycle";
 
 /**
  * A project's status as lists show it: its progress, derived from its tasks, or "Canceled" once someone
- * cancels it (its lifecycle, `project-lifecycle.ts`).
+ * cancels it (its lifecycle, `project-lifecycle.ts`). `labelKey` is a key in the `projectStatus` messages
+ * (ADR-0011): the caller translates it.
  */
 export const PROJECT_STATUSES = [
-  { status: "no_tasks", label: "No tasks" },
-  { status: "not_started", label: "Not started" },
-  { status: "in_progress", label: "In progress" },
-  { status: "done", label: "Done" },
-  { status: "canceled", label: "Canceled" },
+  { status: "no_tasks", labelKey: "noTasks" },
+  { status: "not_started", labelKey: "notStarted" },
+  { status: "in_progress", labelKey: "inProgress" },
+  { status: "done", labelKey: "done" },
+  { status: "canceled", labelKey: "canceled" },
 ] as const;
 
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number]["status"];
+
+export type ProjectStatusLabelKey = (typeof PROJECT_STATUSES)[number]["labelKey"];
 
 export function parseProjectStatus(value: unknown): ProjectStatus | null {
   return PROJECT_STATUSES.find((s) => s.status === value)?.status ?? null;
 }
 
-export function projectStatusLabel(status: ProjectStatus): string {
-  return PROJECT_STATUSES.find((s) => s.status === status)!.label;
+export function projectStatusLabelKey(status: ProjectStatus): ProjectStatusLabelKey {
+  return PROJECT_STATUSES.find((s) => s.status === status)!.labelKey;
 }
 
 /**

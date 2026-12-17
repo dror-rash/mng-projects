@@ -100,7 +100,7 @@ describe("parseStageChoice", () => {
 
   it("refuses an empty or made-up stage on the Stage field", () => {
     for (const stage of ["", "Made up", "In work"]) {
-      expect(parseStageChoice(form({ stage }))).toEqual({ ok: false, field: "stage", error: "Choose a stage" });
+      expect(parseStageChoice(form({ stage }))).toEqual({ ok: false, field: "stage", error: "projectForm.errors.chooseStage" });
     }
   });
 });

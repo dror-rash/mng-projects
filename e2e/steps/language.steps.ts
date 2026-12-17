@@ -82,9 +82,10 @@ Then(
     await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
     const due = daysFromToday(days);
     const [year, month, day] = due.split("-");
-    // The date next to the task's "Due" label, not any other date on the page.
-    const dueLine = page.locator("span").filter({ hasText: /^\s*Due\s/ });
-    await expect(dueLine.locator(`time[datetime="${due}"]`)).toHaveText(`${day}.${month}.${year}`);
+    // The due date in the task's details under its heading, not any other date on the page. Found by its
+    // datetime, not the "Due" word, which is in Hebrew here (task 098).
+    const details = page.locator("section").filter({ has: page.getByRole("heading", { name: title, level: 1 }) });
+    await expect(details.locator(`time[datetime="${due}"]`)).toHaveText(`${day}.${month}.${year}`);
   },
 );
 

@@ -5,9 +5,11 @@ import { FieldError } from "@repo/ui/field-error";
 import { Input } from "@repo/ui/input";
 import { NativeSelect } from "@repo/ui/native-select";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
 import type { FormState } from "@/features/forms/form-state";
+import { useErrorText } from "@/features/forms/use-error-text";
 import type { SiteChoice } from "@/features/sites/site-options";
 
 import { createProjectAction, updateProjectAction } from "./actions";
@@ -54,7 +56,7 @@ export function ProjectForm({
   defaultSiteId?: string;
   /** Where Cancel goes; defaults to the project, or All projects for a new one. */
   cancelHref?: string;
-  /** For an admin's new project or copy: the Owner choices, "Internal" first (see `project-owner.ts`). */
+  /** For an admin's new project or copy: the Owner choices, "Internal" (`projectForm.internalOwner`) first (see `project-owner.ts`). */
   owners?: OwnerOption[];
   /** The Owner choice to start with; the first one otherwise. */
   defaultOwner?: string;
@@ -65,18 +67,21 @@ export function ProjectForm({
   /** For a new project: the Stage choices in order, the first (Inquiry) chosen to start with (task 101). */
   stages?: StageOption[];
 }) {
+  const t = useTranslations("projectForm");
   const [state, formAction, pending] = useActionState<FormState, FormData>(
     copyOf ? copyProjectAction : project ? updateProjectAction : createProjectAction,
     {},
   );
   const value = (field: "name" | "description" | "customerId" | "siteId" | "owner" | "stage", fallback: string) =>
     state.values?.[field] ?? fallback;
+  // The actions answer with a catalogue key (ADR-0011).
+  const error = useErrorText()(state.error, state.errorValues);
   // Errors without a field are about the name, the only other required input.
-  const nameError = state.field ? undefined : state.error;
-  const customerError = state.field === "customerId" ? state.error : undefined;
-  const siteError = state.field === "siteId" ? state.error : undefined;
-  const ownerError = state.field === "owner" ? state.error : undefined;
-  const stageError = state.field === "stage" ? state.error : undefined;
+  const nameError = state.field ? undefined : error;
+  const customerError = state.field === "customerId" ? error : undefined;
+  const siteError = state.field === "siteId" ? error : undefined;
+  const ownerError = state.field === "owner" ? error : undefined;
+  const stageError = state.field === "stage" ? error : undefined;
   const owner = value("owner", defaultOwner ?? owners?.[0]?.value ?? "");
   const stage = value("stage", stages?.[0]?.value ?? "");
   const start = project ?? copyOf;
@@ -89,11 +94,11 @@ export function ProjectForm({
       {copyOf && <input type="hidden" name="sourceId" value={copyOf.id} />}
       {workspaceId && <input type="hidden" name="workspaceId" value={workspaceId} />}
       <div className="space-y-1">
-        <label htmlFor="name" className="text-sm font-medium">Project name</label>
+        <label htmlFor="name" className="text-sm font-medium">{t("name")}</label>
         <Input
           id="name"
           name="name"
-          placeholder="e.g. Website Redesign"
+          placeholder={t("namePlaceholder")}
           defaultValue={value("name", start?.name ?? "")}
           aria-invalid={nameError ? true : undefined}
           aria-describedby={nameError ? "name-error" : undefined}
@@ -103,11 +108,11 @@ export function ProjectForm({
       </div>
       {!copyOf && (
         <div className="space-y-1">
-          <label htmlFor="description" className="text-sm font-medium">Description</label>
+          <label htmlFor="description" className="text-sm font-medium">{t("description")}</label>
           <Input
             id="description"
             name="description"
-            placeholder="Short description of this project"
+            placeholder={t("descriptionPlaceholder")}
             defaultValue={value("description", project?.description ?? "")}
           />
         </div>
@@ -126,7 +131,7 @@ export function ProjectForm({
       />
       {owners && (
         <div className="space-y-1">
-          <label htmlFor="owner" className="text-sm font-medium">Owner</label>
+          <label htmlFor="owner" className="text-sm font-medium">{t("owner")}</label>
           {/* Keyed on the value: a select only applies defaultValue when it mounts. */}
           <NativeSelect
             key={owner}
@@ -145,7 +150,7 @@ export function ProjectForm({
       )}
       {stages && (
         <div className="space-y-1">
-          <label htmlFor="stage" className="text-sm font-medium">Stage</label>
+          <label htmlFor="stage" className="text-sm font-medium">{t("stage")}</label>
           {/* Keyed on the value: a select only applies defaultValue when it mounts. */}
           <NativeSelect
             key={stage}
@@ -163,9 +168,9 @@ export function ProjectForm({
         </div>
       )}
       <div className="flex gap-2">
-        <Button type="submit" disabled={pending}>{copyOf ? "Copy project" : project ? "Save changes" : "Create Project"}</Button>
+        <Button type="submit" disabled={pending}>{copyOf ? t("copy") : project ? t("save") : t("create")}</Button>
         <Button asChild variant="ghost">
-          <Link href={cancelHref ?? (start ? `/projects/${start.id}` : "/projects")}>Cancel</Link>
+          <Link href={cancelHref ?? (start ? `/projects/${start.id}` : "/projects")}>{t("cancel")}</Link>
         </Button>
       </div>
     </form>

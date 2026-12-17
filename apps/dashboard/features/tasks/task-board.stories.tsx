@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 
+import { MessagesProvider } from "@/features/language/messages-provider";
+
 import { type BoardTask, TaskBoard } from "./task-board";
 
 const tasks: BoardTask[] = [
@@ -14,6 +16,8 @@ const meta = {
   title: "Dashboard/TaskBoard",
   component: TaskBoard,
   parameters: { layout: "padded" },
+  // The board's text in the toolbar's language.
+  decorators: [(Story, { globals }) => <MessagesProvider locale={globals.language}><Story /></MessagesProvider>],
   args: {
     projectId: "project-1",
     tasks,

@@ -22,7 +22,7 @@ import { ProjectList } from "@/features/projects/project-list";
 import { listCustomerProjects } from "@/features/projects/queries";
 import { summarizeProjectStatusCounts } from "@/features/tasks/progress";
 import { countTasksByProjectAndStatus, listCustomerOpenTasks } from "@/features/tasks/queries";
-import { TASK_STATUSES } from "@/features/tasks/task-status";
+import { taskStatusLabelKey } from "@/features/tasks/task-status";
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
 export const dynamic = "force-dynamic";
@@ -48,7 +48,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
   // Starting a project for this customer: admins, like changing it (partners start their own with task 049).
   const canStartProjects = customer.canChange;
   const isTopLevel = customer.parentId === null;
-  const [contacts, notes, projects, projectCounts, openTasks, subCompanies, sites, locale, t, statusText] = await Promise.all([
+  const [contacts, notes, projects, projectCounts, openTasks, subCompanies, sites, locale, t, statusText, taskStatusText] = await Promise.all([
     listContacts(session.user.id, customer.id),
     listNotes(session.user.id, customer.id),
     listCustomerProjects(session.user.id, customer.workspaceId, customer.id),
@@ -59,6 +59,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
     pageLocale(),
     getTranslations("customerPage"),
     getTranslations("organizationStatus"),
+    getTranslations("taskStatus"),
   ]);
 
   return (
@@ -183,8 +184,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
                     <span className="flex items-center gap-2 text-xs text-muted-foreground">
                       <bdi>{task.projectName}</bdi>
                       <Badge variant="outline">
-                        {/* The task status label is task 098's (`taskStatus` messages); English until it merges. */}
-                        {TASK_STATUSES.find((s) => s.status === task.status)?.label ?? "To do"}
+                        {taskStatusText(taskStatusLabelKey(task.status))}
                       </Badge>
                     </span>
                   </li>

@@ -43,13 +43,14 @@ type Project = Awaited<ReturnType<typeof requireProjectAccess>>;
  * Why a task's customer or assignee can't be saved in `project`, or null when both can: the customer must
  * be one of the user's choices, in a partner's project one of the partner's (rule 7a); the assignee must
  * be assignable there (rule 7). A tampered id gets the same answer as a made-up one. Inside `withAccess`.
+ * The error is a catalogue key (ADR-0011): the form translates it.
  */
 async function refusal(project: Project, organizationId: string | null | undefined, assigneeId: string | null | undefined) {
   if (organizationId && !(await isCustomerChoice(project.workspaceId, project.partnerId, organizationId))) {
-    return { error: "Choose one of your customers", field: "customerId" };
+    return { error: "taskForm.errors.customerNotYours", field: "customerId" };
   }
   if (assigneeId && !(await isAssignable(assigneeId, project))) {
-    return { error: "Choose someone in this workspace", field: "assigneeId" };
+    return { error: "taskForm.errors.assigneeNotMember", field: "assigneeId" };
   }
   return null;
 }
@@ -195,7 +196,7 @@ export async function updateTaskAction(_prev: FormState, formData: FormData): Pr
       .where(taskInProject(formData, project.id))
       .returning({ id: schema.task.id });
     if (updated.length === 0) {
-      return invalid("This task no longer exists", formData);
+      return invalid("taskForm.errors.taskGone", formData);
     }
     // Whether the task is assigned after the change; undefined (left out of the line) when the form has no assignee.
     return { projectId: project.id, assigned: assigneeId === undefined ? undefined : assigneeId !== null };

@@ -1,10 +1,22 @@
 import { describe, expect, it } from "vitest";
 
-import { groupTasksByStatus, parseTaskStatus, TASK_STATUSES } from "./task-status";
+import en from "../../messages/en.json";
+import he from "../../messages/he.json";
+
+import { groupTasksByStatus, parseTaskStatus, TASK_STATUSES, taskStatusLabelKey } from "./task-status";
 
 describe("TASK_STATUSES", () => {
-  it("lists the board columns in workflow order", () => {
-    expect(TASK_STATUSES.map((s) => s.label)).toEqual(["To do", "In progress", "Done"]);
+  it("lists the board columns in workflow order, each labelled in English and Hebrew", () => {
+    expect(TASK_STATUSES.map((s) => en.taskStatus[s.labelKey])).toEqual(["To do", "In progress", "Done"]);
+    expect(TASK_STATUSES.map((s) => he.taskStatus[s.labelKey])).toEqual(["לביצוע", "בתהליך", "הושלם"]);
+  });
+});
+
+describe("taskStatusLabelKey", () => {
+  it("gives the message key for a stored status, treating an unknown one as to do", () => {
+    expect(taskStatusLabelKey("in_progress")).toBe("inProgress");
+    expect(taskStatusLabelKey("done")).toBe("done");
+    expect(taskStatusLabelKey("legacy")).toBe("todo");
   });
 });
 
@@ -45,6 +57,10 @@ describe("groupTasksByStatus", () => {
       ["in_progress", []],
       ["done", ["1"]],
     ]);
+  });
+
+  it("gives each column its label's message key", () => {
+    expect(groupTasksByStatus([]).map((c) => c.labelKey)).toEqual(["todo", "inProgress", "done"]);
   });
 
   it("treats a task with an unknown status as to do", () => {

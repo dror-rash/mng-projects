@@ -2,6 +2,7 @@ import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@repo/ui/card";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { deleteProjectAction } from "@/features/projects/actions";
 import { getProjectForUser } from "@/features/projects/queries";
@@ -18,22 +19,23 @@ export default async function DeleteProjectPage({ params }: { params: Promise<{ 
   if (!project?.canChange) {
     notFound();
   }
+  const t = await getTranslations("projectDelete");
 
   return (
     <main className="mx-auto flex min-h-screen max-w-lg items-center p-6">
       <Card className="w-full">
         <CardHeader>
-          <CardTitle>Delete &ldquo;<bdi>{project.name}</bdi>&rdquo;?</CardTitle>
+          <CardTitle>{t.rich("heading", { name: project.name, bdi: (chunks) => <bdi>{chunks}</bdi> })}</CardTitle>
           <CardDescription>
-            This deletes the project and all of its tasks. An admin can restore them from Deleted.
+            {t("description")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form action={deleteProjectAction} className="flex gap-2">
             <input type="hidden" name="projectId" value={project.id} />
-            <Button type="submit" variant="destructive">Yes, delete project</Button>
+            <Button type="submit" variant="destructive">{t("confirm")}</Button>
             <Button asChild variant="ghost">
-              <Link href={`/projects/${project.id}`}>Cancel</Link>
+              <Link href={`/projects/${project.id}`}>{t("cancel")}</Link>
             </Button>
           </form>
         </CardContent>
