@@ -7,11 +7,11 @@ import { createWorkspace, pressAndWait } from "./workspaces.steps";
 
 // Reading forms (task 060, ADR-0008). Every form is built through the app's pages (no database writes), so
 // task 069 can run these steps against a preview. A form's fields are the row headers of the table in its
-// "Fields" section.
+// "Fields" section (Hebrew "שדות", task 100).
 
 const formPath = (id: string) => `/dashboard/forms/${id}`;
 
-const fieldsOf = (page: Page) => page.getByRole("region", { name: "Fields", exact: true });
+const fieldsOf = (page: Page) => page.getByRole("region", { name: /^(Fields|שדות)$/ });
 
 const lines = (text: string) => text.split(",").map((t) => t.trim());
 

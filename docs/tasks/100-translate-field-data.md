@@ -44,5 +44,6 @@ As task 098. The attachment-limit messages become keys, with their unit tests.
 - 2026-11-11 – Drafted with `language.feature` (`@wip`).
 - 2026-12-17 – Started in lane 1 (branch `feat/translate-field-data`). Owner answered the planner's NOT READY questions: move the language cookie after setup, use the heading step for "ביקורים", accept "תאריך הביקור" / "שמירת ביקור", add a translated-label check to the typed-text scenario.
 - 2026-12-17 – Planner: scenarios and acceptance criteria updated to the owner's answers (cookie after setup, heading "ביקורים", heading "שדות" in the typed-text scenario); open question 1 closed; step-writer note on `fieldsOf` added to Approach.
+- 2026-12-17 – Spec-writer: `@wip` off both `@task:100` scenarios; `fieldsOf` accepts the Hebrew region "שדות". Red: "Visits in Hebrew" fails at the heading "ביקורים", "What people type stays as typed" at the heading "שדות" (both not found). `@task:060` stays green (12 passed).
 
 ## Parking lot

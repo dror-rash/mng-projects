@@ -186,7 +186,7 @@ Feature: Hebrew and English
     And I press "שמירת לקוח"
     Then I see the error "יש להזין כתובת אימייל תקינה"
 
-  @wip @task:100
+  @task:100
   Scenario: Visits in Hebrew
     Given I am signed in with an existing account
     And I have a customer "Acme Ltd" with status "Active" and tags "retail"
@@ -201,7 +201,7 @@ Feature: Hebrew and English
     And I press "שמירת ביקור"
     Then I see the error "ביקור לא יכול להיות בעתיד"
 
-  @wip @task:100
+  @task:100
   Scenario: What people type stays as typed
     Given I am signed in with an existing account
     And I have a draft reading form "Panel check" with the field "Voltage"
