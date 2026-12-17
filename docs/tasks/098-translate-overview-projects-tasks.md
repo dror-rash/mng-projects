@@ -46,4 +46,8 @@ One feature folder at a time, keeping each commit green. The value-set helpers c
 - 2026-12-17 – Started in lane 2 (branch `feat/translate-overview-projects-tasks`); planner READY.
 - 2026-12-17 – Spec-writer: "The overview and a project's board in Hebrew" un-`@wip`ed and red. Project/task form steps (`createProject`, the edit-page step, "the project has a task") now find fields by name, not English label. "A project form error in Hebrew" kept `@wip`: it fills the name with "" and the field is `required`, so the browser blocks the submit; back to the planner (English scenarios use "   ").
 
+- 2026-12-17 – Implementer: value sets and project/task form errors as keys; the overview, All projects (table, filters, sort, tiles), new/edit/copy/delete, the project page's header, the task board, the task page and My tasks from the catalogue, one namespace per screen. Form errors can carry `errorValues` for placeholders. The shared "actions return message keys" pattern is in ARCHITECTURE.md (Languages). The task 136 due-date step finds the date by `datetime`, not the English "Due". `@task:098` green.
+
 ## Parking lot
+- `changeStageAction` (stage bar, "Move to") still answers "Choose a stage" in English (only for a tampered post), and its "N items are still open… Move anyway?" question is translated on the server. Move both to message keys (`useErrorText` in `StageBar` / `MoveToNextStage` under `ClientMessages`) when their jsdom tests can be run.
+- The overview chart's tooltip ("To do: 3 (50%)") writes its number and percent in `packages/ui` without the page's number format.
