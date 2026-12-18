@@ -16,8 +16,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Vulnerable runtime dependencies and committed secrets (task 082). Accepted advisories are in package.json's
-  # pnpm.auditConfig.ignoreGhsas, each with a register line. A registry outage fails the audit; rerun it by hand.
+  # Vulnerable runtime dependencies and committed secrets (task 082). If an advisory is accepted, it goes in
+  # package.json's pnpm.auditConfig.ignoreGhsas with a register line. A registry outage fails the audit; rerun it by hand.
   security:
     runs-on: ubuntu-latest
     timeout-minutes: 10

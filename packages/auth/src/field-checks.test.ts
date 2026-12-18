@@ -8,6 +8,7 @@ import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "./error-codes";
 import { authEvents } from "./auth-events";
 import { authFieldChecks, fieldErrors } from "./field-checks";
 import { countAttempt, isLocked, type LockoutState, type LockoutStore, signInLockout } from "./sign-in-lockout";
+import { testPassword } from "./test-password";
 
 // The sign-in and sign-up field checks (task 097): one code per bad field, all at once, from the body alone.
 
@@ -136,7 +137,12 @@ describe("sign-in and sign-up with the field checks", () => {
       database: memoryAdapter({ user: [], session: [], account: [], verification: [] }),
       secret: "a-test-secret-that-is-long-enough-for-better-auth",
       baseURL,
-      emailAndPassword: { enabled: true, minPasswordLength: MIN_PASSWORD_LENGTH, maxPasswordLength: MAX_PASSWORD_LENGTH },
+      emailAndPassword: {
+        enabled: true,
+        minPasswordLength: MIN_PASSWORD_LENGTH,
+        maxPasswordLength: MAX_PASSWORD_LENGTH,
+        password: testPassword,
+      },
       rateLimit: { enabled: false },
       plugins: [signInLockout({ store, now: () => start }), authFieldChecks(), authEvents()],
     });

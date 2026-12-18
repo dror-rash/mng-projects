@@ -13,6 +13,10 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    ignore:
+      # @next/env moves with next: its major comes with next's, never on its own (task 144).
+      - dependency-name: "@next/env"
+        update-types: ["version-update:semver-major"]
     groups:
       # Majors stay one PR each.
       runtime:
