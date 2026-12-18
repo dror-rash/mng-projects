@@ -265,3 +265,4 @@ Owner decisions (2026-11-11):
 - 2026-12-17 – Task 100 done (PR #183): visits, files, reports, reading forms and readings in Hebrew. With 097–099, every page now follows the chosen language.
 - 2026-12-18 – Task 143 in review (lane 4): the auth unit tests no longer run Better Auth's scrypt (a cheap test-only hasher), so the sign-in lockout test no longer times out in CI `verify`; production hashing unchanged.
 - 2026-12-18 – Task 143 done (PR #186): the auth unit tests run in about 2 s instead of 9; CI `verify` no longer times out on the lockout test.
+- 2026-12-18 – Task 144 in review (lane 1): SEC-43 closed (vitest 4 dropped tinypool; the two audit ignores removed), next-intl's family overrides dropped (SEC-50; use-intl 4.16.2, @eloqnt/icu-minify 4.16.1), Dependabot ignores @next/env majors (SEC-65 notes the trade-off).
