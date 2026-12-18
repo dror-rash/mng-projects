@@ -273,3 +273,4 @@ Owner decisions (2026-11-11):
 - 2026-12-18 – Task 145 in review (lane 1): Storybook and its add-ons on 11.0.5 together (11.0.6+ still inside SEC-54's wait); no config or story change needed; Storybook's `@vitest/*` 3.2.4 left the lockfile.
 - 2026-12-18 – Task 145 done (PR #196): Storybook and its add-ons on 11.0.5; Dependabot #163, #194 and #195 closed.
 - 2026-12-18 – Task 146 done (PR #198): CI's Postgres and the Dockerfile's Node come from ECR Public's mirror; fake-gcs-server and BuildKit stay on Docker Hub, pinned by digest (SEC-68).
+- 2026-12-18 – Task 147 drafted at the owner's request: remove `apps/example-zone` (template zone, not product) and its Cloud Run services, keeping a written (or scripted) recipe for adding a zone.
