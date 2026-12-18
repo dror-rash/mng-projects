@@ -28,8 +28,10 @@ describe("typed values in Hebrew plain-text messages", () => {
     expect(he.attachments.added).toContain(`${FSI}{names}${PDI}`);
   });
 
-  it("isolate the project's name in its page's tab title (task 133)", () => {
-    expect(he.meta.project).toContain(`${FSI}{name}${PDI}`);
+  it("isolate the record's name in every record page's tab title (task 133)", () => {
+    const named = Object.entries(he.meta.titles).filter(([, title]) => title.includes("{name}"));
+    expect(named.map(([key]) => key)).toEqual(expect.arrayContaining(["project", "task", "customer", "site", "partner", "readingForm"]));
+    for (const [, title] of named) expect(title).toContain(`${FSI}{name}${PDI}`);
   });
 
   it("keep the value isolated once the message is filled in", () => {
