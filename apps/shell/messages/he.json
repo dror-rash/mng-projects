@@ -1,4 +1,8 @@
 {
+  "meta": {
+    "template": "%s · Waypoint",
+    "default": "Waypoint"
+  },
   "login": {
     "heading": "ברוכים השבים",
     "description": "יש להזין את פרטי ההתחברות כדי לגשת לפרויקטים ולסביבות העבודה",
@@ -6,7 +10,8 @@
     "password": "סיסמה",
     "submit": "התחברות",
     "newHere": "חדשים כאן?",
-    "createAccount": "יצירת חשבון"
+    "createAccount": "יצירת חשבון",
+    "title": "כניסה"
   },
   "signup": {
     "heading": "פתיחת חשבון",
@@ -15,7 +20,8 @@
     "password": "סיסמה",
     "submit": "יצירת חשבון",
     "alreadyRegistered": "כבר רשומים?",
-    "logIn": "התחברות"
+    "logIn": "התחברות",
+    "title": "הרשמה"
   },
   "authErrors": {
     "emailInvalid": "יש להזין כתובת אימייל תקינה",

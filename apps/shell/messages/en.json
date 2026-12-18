@@ -1,4 +1,8 @@
 {
+  "meta": {
+    "template": "%s · Waypoint",
+    "default": "Waypoint"
+  },
   "login": {
     "heading": "Welcome back",
     "description": "Enter your credentials to access your projects and workspaces",
@@ -6,7 +10,8 @@
     "password": "Password",
     "submit": "Log in",
     "newHere": "New here?",
-    "createAccount": "Create an account"
+    "createAccount": "Create an account",
+    "title": "Log in"
   },
   "signup": {
     "heading": "Create your account",
@@ -15,7 +20,8 @@
     "password": "Password",
     "submit": "Create account",
     "alreadyRegistered": "Already registered?",
-    "logIn": "Log in"
+    "logIn": "Log in",
+    "title": "Sign up"
   },
   "authErrors": {
     "emailInvalid": "Enter a valid email address",
