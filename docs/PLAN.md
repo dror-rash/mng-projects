@@ -284,3 +284,4 @@ Before 2026-12-13: **the rest of M15** after M22 Guided project flow (done 2026-
 - 2026-12-18 – Task 145 in review (lane 1): Storybook and its add-ons on 11.0.5 together (11.0.6+ still inside SEC-54's wait); no config or story change needed; Storybook's `@vitest/*` 3.2.4 left the lockfile.
 - 2026-12-18 – Task 145 done (PR #196): Storybook and its add-ons on 11.0.5; Dependabot #163, #194 and #195 closed.
 - 2026-12-18 – Task 146 done (PR #198): CI's Postgres and the Dockerfile's Node come from ECR Public's mirror; fake-gcs-server and BuildKit stay on Docker Hub, pinned by digest (SEC-68).
+- 2026-12-18 – Task 133 in review: `repo/no-literal-text` lint rule (an error in shell, dashboard, `packages/ui`, `packages/auth`); tab titles, the dashboard's 404 and error page, the theme switch and the last English strings in Hebrew. The owner reviews the Hebrew wording.

@@ -1,6 +1,6 @@
 # Task 133: Hebrew is complete – no screen text left in English
 
-- **Status:** in-progress
+- **Status:** in-review
 - **Type:** feature
 - **Milestone:** M14 Hebrew and English
 - **Epic:** none
@@ -37,11 +37,11 @@ task makes sure nothing falls through the gaps between them, and that new Englis
 - Email text: the app sends no email yet (Later: External services).
 
 ## Acceptance criteria
-- [ ] In Hebrew, the browser tab title of the overview, a project page and the customers page is in Hebrew.
-- [ ] In Hebrew, the not-found page and the error page are in Hebrew.
-- [ ] `pnpm lint` fails on a new English string in a dashboard component, and passes on the whole repo.
-- [ ] The Hebrew screenshots are attached to the PR, and the owner has signed off on the wording.
-- [ ] Every existing scenario passes unchanged in English.
+- [x] In Hebrew, the browser tab title of the overview, a project page and the customers page is in Hebrew.
+- [x] In Hebrew, the not-found page and the error page are in Hebrew.
+- [x] `pnpm lint` fails on a new English string in a dashboard component, and passes on the whole repo.
+- [ ] The Hebrew screenshots are attached to the PR, and the owner has signed off on the wording (pending: owner).
+- [x] Every existing scenario passes unchanged in English.
 
 ## Security notes
 Text and lint only; no data, roles or queries change. No security-sensitive paths. Error text must stay generic in
@@ -82,9 +82,20 @@ Tech lead (2026-12-18):
 - 2026-12-18 – Spec: five `@task:133` scenarios in `language.feature` (tab titles in Hebrew and English, the
   dashboard's not-found page and the error page in Hebrew, the menu's theme switch in Hebrew), red for the right
   reasons (title "Waypoint Dashboard", Next's English 404, "Something went wrong", "Light").
+- 2026-12-18 – Green. The rule as a warning listed 10 places (shell and dashboard titles, the dashboard error page,
+  the nav's name, the website placeholder, `ConfirmByName`'s English default, `ThemeToggle`'s "Theme"); with the
+  English that reached pages through other routes (Next's English-only 404 in the dashboard, `ThemeToggle`'s
+  Light/Dark/System, `projectRestoreBlock`, the stage bar's "Choose a stage", login and sign-up titles) 20 strings
+  were added to each language (dashboard 12, shell 4, `packages/ui` 4), then the rule became an error. A walk of
+  40 Hebrew pages over the demo data (screenshots not committed) found no English left but typed data, the
+  language switch's "English" and "Language" (on purpose, task 094), byte units and "UTC" after note times.
+- 2026-12-18 – Review (orchestrator, own diff): ARCHITECTURE.md updated. No security-sensitive path beyond
+  `packages/auth/eslint.config.mjs` (lint config only); the project title reads the project through
+  `getProjectForUser` (`canSeeProject`, `withAccess`) and shows nothing for a project I can't see.
 
 ## Parking lot
 - Hebrew demo data (the demo seed's customer, site and project names): **assumed not wanted, owner to confirm**.
+- "UTC" after a note's time (`notes.at`, `deleted.at`) stays Latin in Hebrew: owner to say if it should read "שעון UTC" or go.
 - Titles for the remaining pages (task page, customer and site pages, forms, settings…): they show the zone's
   translated default title for now.
 - Splitting `messages/<locale>.json` into one file per feature, so the translation lanes don't conflict on one JSON
