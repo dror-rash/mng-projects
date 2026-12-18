@@ -1,7 +1,9 @@
 {
   "meta": {
     "template": "%s · Waypoint",
-    "default": "Waypoint"
+    "default": "Waypoint",
+    "login": "כניסה",
+    "signup": "הרשמה"
   },
   "login": {
     "heading": "ברוכים השבים",
@@ -10,8 +12,7 @@
     "password": "סיסמה",
     "submit": "התחברות",
     "newHere": "חדשים כאן?",
-    "createAccount": "יצירת חשבון",
-    "title": "כניסה"
+    "createAccount": "יצירת חשבון"
   },
   "signup": {
     "heading": "פתיחת חשבון",
@@ -20,8 +21,7 @@
     "password": "סיסמה",
     "submit": "יצירת חשבון",
     "alreadyRegistered": "כבר רשומים?",
-    "logIn": "התחברות",
-    "title": "הרשמה"
+    "logIn": "התחברות"
   },
   "authErrors": {
     "emailInvalid": "יש להזין כתובת אימייל תקינה",
