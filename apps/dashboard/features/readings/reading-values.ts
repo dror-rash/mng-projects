@@ -1,4 +1,4 @@
-import type { Locale } from "@repo/i18n";
+import { formatNumber, type Locale } from "@repo/i18n";
 
 import { cleanText } from "@/features/forms/clean-text";
 import { parseFieldType } from "@/features/reading-forms/field-type";
@@ -93,13 +93,17 @@ export function isFilledIn(value: unknown): boolean {
 export type ReadingValueKey = "notFilledIn" | (typeof YES_NO)[number]["labelKey"];
 
 /**
- * How a stored value shows on a reading: text as stored ("230 V", "Worn", "Nov 2, 2026" in `locale`), or a
+ * How a stored value shows on a reading: text as stored ("230 V", "12,345 V" and "Nov 2, 2026" in `locale`, "Worn"), or a
  * `readings` message key for the caller to translate (Yes, No, Not filled in; ADR-0011).
  */
 export function readingValueShown(field: ReadingField, value: unknown, locale: Locale): { key: ReadingValueKey } | { text: string } {
   if (!isFilledIn(value)) return { key: "notFilledIn" };
   const type = parseFieldType(field.type);
-  if (type === "number" && typeof value === "number") return { text: field.unit ? `${value} ${field.unit}` : String(value) };
+  if (type === "number" && typeof value === "number") {
+    // Grouped by the language, never rounded (task 142); the unit as typed. The page shows it in `dir="auto"`.
+    const number = formatNumber(value, locale, { fractionDigits: "all" });
+    return { text: field.unit ? `${number} ${field.unit}` : number };
+  }
   if (type === "yes_no" && typeof value === "boolean") return { key: YES_NO.find((option) => option.stored === value)!.labelKey };
   if (type === "date" && typeof value === "string") {
     const day = parseDueDate(value);

@@ -26,7 +26,7 @@ const DATE_OPTIONS: Record<Locale, Record<DateStyle, Intl.DateTimeFormatOptions>
 
 // One formatter per locale and style: building an Intl formatter is slow.
 const dateFormatters = new Map<string, Intl.DateTimeFormat>();
-const numberFormatters = new Map<Locale, Intl.NumberFormat>();
+const numberFormatters = new Map<string, Intl.NumberFormat>();
 
 function dateFormatter(locale: Locale, style: DateStyle): Intl.DateTimeFormat {
   const key = `${locale}:${style}`;
@@ -72,12 +72,33 @@ export function formatDateTime(value: Date | string, locale: Locale): string {
   return dateFormatter(locale, "dateTime").format(toDate(value));
 }
 
-/** Counts and percentages, grouped the way the language writes them. */
-export function formatNumber(value: number, locale: Locale): string {
-  let formatter = numberFormatters.get(locale);
+/**
+ * How `formatNumber` writes a number (task 142). Left out, Intl's defaults: grouped, at most 3 decimals.
+ * - `fractionDigits`: exactly 0–3 decimals (trailing zeros kept: "1.0"), or `"all"` for every digit the number
+ *   has (its shortest round-trip form, as `String(value)` but never in exponent form): nothing is rounded.
+ * - `grouping: false`: the digits together ("1023", not "1,023").
+ */
+export type NumberFormatOptions = { fractionDigits?: 0 | 1 | 2 | 3 | "all"; grouping?: boolean };
+
+function numberFormatter(locale: Locale, options: NumberFormatOptions): Intl.NumberFormat {
+  const { fractionDigits, grouping } = options;
+  const key = `${locale}:${fractionDigits ?? ""}:${grouping ?? ""}`;
+  let formatter = numberFormatters.get(key);
   if (!formatter) {
-    formatter = new Intl.NumberFormat(TAGS[locale]);
-    numberFormatters.set(locale, formatter);
+    const intl: Intl.NumberFormatOptions = {};
+    if (fractionDigits === "all") intl.maximumFractionDigits = 100;
+    else if (fractionDigits !== undefined) {
+      intl.minimumFractionDigits = fractionDigits;
+      intl.maximumFractionDigits = fractionDigits;
+    }
+    if (grouping === false) intl.useGrouping = false;
+    formatter = new Intl.NumberFormat(TAGS[locale], intl);
+    numberFormatters.set(key, formatter);
   }
-  return formatter.format(value);
+  return formatter;
+}
+
+/** Counts, percentages, sizes and readings, grouped the way the language writes them. */
+export function formatNumber(value: number, locale: Locale, options: NumberFormatOptions = {}): string {
+  return numberFormatter(locale, options).format(value);
 }

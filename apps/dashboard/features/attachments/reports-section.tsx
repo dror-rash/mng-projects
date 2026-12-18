@@ -53,7 +53,7 @@ export function ReportsSection({
                   <div className="space-y-0.5">
                     <a href={`/dashboard/attachments/${report.id}`} dir="auto" className="font-medium hover:underline">{report.fileName}</a>
                     <div className="text-xs text-muted-foreground">
-                      {formatSize(report.sizeBytes)}
+                      <bdi dir="ltr">{formatSize(report.sizeBytes, locale)}</bdi>
                       {report.uploaderName && <> · <bdi>{report.uploaderName}</bdi></>}
                       {" · "}
                       <time dateTime={report.uploadedAt.toISOString()}>{formatDay(report.uploadedAt, locale)}</time>
