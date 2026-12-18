@@ -3,6 +3,7 @@ import { memoryAdapter } from "better-auth/adapters/memory";
 import { describe, expect, it, vi } from "vitest";
 
 import { signInLanguage } from "./sign-in-language";
+import { testPassword } from "./test-password";
 
 // The language at sign-in (task 095): a successful sign-in always overwrites the `locale` cookie, with the
 // saved choice when there is one, otherwise with the browser's language, never the previous person's cookie.
@@ -17,7 +18,7 @@ async function setUp(saved: Record<string, string> = {}, failing = false) {
     database: memoryAdapter({ user: [], session: [], account: [], verification: [] }),
     secret: "a-test-secret-that-is-long-enough-for-better-auth",
     baseURL,
-    emailAndPassword: { enabled: true },
+    emailAndPassword: { enabled: true, password: testPassword },
     rateLimit: { enabled: false },
     plugins: [
       signInLanguage({

@@ -14,6 +14,7 @@ import {
   removableAfter,
   signInLockout,
 } from "./sign-in-lockout";
+import { testPassword } from "./test-password";
 
 // The sign-in lockout rule (task 090, SEC-10): 5 failed sign-ins to one email within 15 minutes lock it for
 // 15 minutes. Every attempt is counted before the password is checked (so parallel guesses can't slip past the
@@ -132,7 +133,7 @@ describe("sign-in with the lockout", () => {
       database: memoryAdapter({ user: [], session: [], account: [], verification: [] }),
       secret: "a-test-secret-that-is-long-enough-for-better-auth",
       baseURL,
-      emailAndPassword: { enabled: true },
+      emailAndPassword: { enabled: true, password: testPassword },
       rateLimit: { enabled: false },
       plugins: [signInLockout({ store: memoryStore(), now: () => clock.now })],
     });
