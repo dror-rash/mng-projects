@@ -215,7 +215,7 @@ Feature: Hebrew and English
     And the fields listed are "Voltage"
 
   # Units stay as the admin typed them (ADR-0011); only the number follows the language.
-  @wip @task:142
+  @task:142
   Scenario: Reading numbers follow the language
     Given I am signed in with an existing account
     And I have a customer "Acme Ltd" with status "Active" and tags "retail"

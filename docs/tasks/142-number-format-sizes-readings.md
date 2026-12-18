@@ -78,5 +78,6 @@ None blocking.
 - 2026-12-18 – Drafted from task 100's parking lot; started in lane 3 (branch `feat/number-format-sizes-readings`).
 - 2026-12-18 – Planner: criteria mapped; one `@wip` scenario added to `language.feature` (new step: a value reads left to right); READY.
 - 2026-12-18 – Tech-lead: approach and test plan. `formatNumber` options (`fractionDigits`, `grouping`); Latin byte units; `<bdi dir="ltr">` on sizes; reading keeps `dir="auto"`; reviewer only.
+- 2026-12-18 – Spec-writer: `@wip` removed; step "the value … reads left to right" (computed `direction: ltr`). Red: the scenario fails at "12,345 V" not found (page shows "12345 V"). Red unit tests: `format.test.ts` options (4 fail, typecheck), `reading-values.test.ts` grouping and he negative (2 fail), `format-size.test.ts` with locale (red at typecheck only; runtime ignores the extra argument). Component tests left to the implementer.
 
 ## Parking lot

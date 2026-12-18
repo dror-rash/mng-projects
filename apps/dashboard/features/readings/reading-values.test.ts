@@ -117,6 +117,27 @@ describe("readingValueShown", () => {
     expect(readingValueShown({ ...voltage, unit: null }, 4.5, "en")).toEqual({ text: "4.5" });
   });
 
+  it("groups a number by the language, then the unit as typed (task 142)", () => {
+    for (const locale of ["en", "he"] as const) {
+      expect(readingValueShown(voltage, 12345, locale)).toEqual({ text: "12,345 V" });
+      expect(readingValueShown(voltage, 230, locale)).toEqual({ text: "230 V" });
+      expect(readingValueShown({ ...voltage, unit: "kWh" }, 12345.5, locale)).toEqual({ text: "12,345.5 kWh" });
+      expect(readingValueShown({ ...voltage, unit: "וולט" }, 230, locale)).toEqual({ text: "230 וולט" });
+    }
+  });
+
+  it("never rounds a number: every digit stored is shown", () => {
+    for (const locale of ["en", "he"] as const) {
+      expect(readingValueShown({ ...voltage, unit: null }, 0.12345678, locale)).toEqual({ text: "0.12345678" });
+      expect(readingValueShown({ ...voltage, unit: null }, 4.5, locale)).toEqual({ text: "4.5" });
+    }
+  });
+
+  it("writes a negative number the way the language does", () => {
+    expect(readingValueShown(voltage, -5, "en")).toEqual({ text: "-5 V" });
+    expect(readingValueShown(voltage, -5, "he")).toEqual({ text: "\u200E-5 V" });
+  });
+
   it("shows Yes/no by its message key, and choices, text and dates as text", () => {
     expect(readingValueShown(trips, true, "en")).toEqual({ key: "yes" });
     expect(readingValueShown(trips, false, "en")).toEqual({ key: "no" });
