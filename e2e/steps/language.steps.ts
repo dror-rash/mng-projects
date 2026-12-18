@@ -182,3 +182,9 @@ Then("the value {string} reads left to right", async ({ page }, text: string) =>
   await expect(value).toBeVisible();
   await expect(value).toHaveCSS("direction", "ltr");
 });
+
+// Task 133. A typed name in a title is isolated (U+2066–U+2069) so it keeps its own direction; those marks are not
+// part of what people read, so they are left out of the comparison.
+Then("the browser tab title is {string}", async ({ page }, title: string) => {
+  await expect.poll(async () => (await page.title()).replace(/[\u2066-\u2069]/g, "")).toBe(title);
+});

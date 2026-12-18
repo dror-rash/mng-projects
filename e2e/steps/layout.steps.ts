@@ -16,9 +16,9 @@ function inFrame(page: Page, locator: Locator) {
   return locator.and(outsideMain(page)).filter({ visible: true });
 }
 
-/** The dashboard nav that is on screen: the side menu's, or the open drawer's on a phone. */
+/** The dashboard nav that is on screen: the side menu's, or the open drawer's on a phone. Its name is translated (task 133). */
 export function dashboardNav(page: Page) {
-  return page.getByRole("navigation", { name: "Dashboard" }).filter({ visible: true });
+  return page.getByRole("navigation", { name: /^(Dashboard|לוח הבקרה)$/ }).filter({ visible: true });
 }
 
 Given("my screen is {int} pixels wide", async ({ page }, width: number) => {

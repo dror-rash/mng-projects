@@ -3,10 +3,9 @@ import { sql } from "@repo/db";
 import { getMaintenanceDb } from "@repo/db/maintenance";
 
 import { Given, type ScenarioState, Then, userId, When } from "./fixtures";
-import { ids, idOf, pageOf, shownText } from "./partner-access.steps";
+import { ids, idOf, pageOf } from "./partner-access.steps";
 import { myRecordId } from "./sites.steps";
 import { myDecoy } from "./workers.steps";
-import { pressAndWait } from "./workspaces.steps";
 
 // Project stages (task 101, ADR-0012).
 
@@ -305,7 +304,9 @@ async function toggle(page: Page, state: ScenarioState, label: string, from: "tr
   await button.click();
   // The new state, or the refusal when the project went away meanwhile (a later step checks which).
   const flipped = button.and(page.locator(`[aria-pressed="${from === "true" ? "false" : "true"}"]`));
-  await expect(flipped.or(shownText(page, "Something went wrong"))).toBeVisible();
+  // The error page's heading, in English or Hebrew (task 133).
+  const errorPage = page.getByRole("heading", { name: /^(Something went wrong|משהו השתבש)$/, level: 1 });
+  await expect(flipped.or(errorPage)).toBeVisible();
   // The same press with a made-up project id, for "the same as with a made-up id".
   state.replay = (id) => postFromDecoy(page, state, label, id, from === "false");
 }
@@ -426,8 +427,12 @@ When("the project {string} is deleted in another tab", async ({ context, page },
   const tab = await context.newPage();
   await tab.goto(page.url());
   await expect(tab.getByRole("heading", { name: project, level: 1 })).toBeVisible();
-  await tab.getByRole("link", { name: "Delete project", exact: true }).click();
-  await pressAndWait(tab, "Yes, delete project");
+  // In English or Hebrew (task 133): the tab has the page's language.
+  await tab.getByRole("link", { name: /^(Delete project|מחיקת הפרויקט)$/ }).click();
+  await Promise.all([
+    tab.waitForResponse((r) => r.request().method() === "POST"),
+    tab.getByRole("button", { name: /^(Yes, delete project|כן, למחוק את הפרויקט)$/ }).click(),
+  ]);
   await expect(tab.getByRole("heading", { name: project, level: 1 })).toHaveCount(0);
   await tab.close();
 });

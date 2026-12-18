@@ -1,10 +1,10 @@
 # Task 133: Hebrew is complete – no screen text left in English
 
-- **Status:** todo
+- **Status:** in-progress
 - **Type:** feature
 - **Milestone:** M14 Hebrew and English
 - **Epic:** none
-- **Security review:** no (text and a lint rule only; tech-lead confirms)
+- **Security review:** no (text and a lint rule only; no path from `docs/SECURITY.md`'s list, no new dependency)
 - **Zone / package:** `apps/shell`, `apps/dashboard`, `packages/ui`, `packages/auth`, `e2e`, lint config in `packages/config`
 - **Feature file:** `docs/features/language.feature` (`@task:133`)
 - **Depends on:** tasks 095–100
@@ -51,6 +51,24 @@ both languages (don't reveal whether an email has an account; see SEC-09).
 Add the lint rule as a warning first, so it lists what's left after 097–100 merge. Translate that list, then switch the
 rule to an error. Catalogue parity (`catalogueDifferences`) already keeps `en` and `he` in step.
 
+Tech lead (2026-12-18):
+- The rule is our own, `repo/no-literal-text` in `packages/config/eslint.mjs` next to `repo/logical-css` (no new
+  dependency). It refuses text with a letter in any script (Hebrew typed into a component is as wrong as English) in
+  JSX text, string children, the four attributes and `export const metadata`'s `title` / `description`. The
+  allowlist is `LITERAL_TEXT_ALLOWED` (Waypoint, its "W" mark, byte units); tests, stories and `.storybook` are not
+  checked. It is a config block, `literalText`, that shell, dashboard, `packages/ui` and `packages/auth` add, so
+  `apps/example-zone` stays out.
+- Titles: each zone's root layout has `generateMetadata` with a translated default and a `"%s · Waypoint"` template;
+  the overview, All projects, the customers page and a project page set their own title (the project's name isolated,
+  task 096). Other pages keep the zone's default title for now (parking lot).
+- The dashboard gets its own `app/not-found.tsx` (Next's built-in 404 is English only), worded like the shell's, so
+  every `notFound()` without a nearer page and every unknown `/dashboard/…` address is translated.
+- `error.tsx` is a client component outside any page's `ClientMessages`: the root layout gives it the `errorPage`
+  namespace.
+- `packages/ui` components take their text as props (ADR-0011): `ThemeToggle` gets translated labels (`ui.theme`).
+- Server answers that reached the page in English become catalogue keys: `projectRestoreBlock` (Deleted) and the
+  stage bar's "Choose a stage".
+
 ## Test plan
 - Acceptance: `language.feature` `@task:133` (tab titles, not-found, error page in Hebrew).
 - Unit/component: the lint rule's allowlist; parity tests unchanged.
@@ -58,7 +76,16 @@ rule to an error. Catalogue parity (`catalogueDifferences`) already keeps `en` a
 
 ## Progress log
 - 2026-12-13 – Drafted at the owner's request to make Hebrew the next priority.
+- 2026-12-18 – Started (orchestrator, cloud session). Readiness: depends on 095–100 and 142, all merged. Scope defaults
+  **assumed, owner to confirm**: `apps/example-zone` out of scope; no Hebrew demo data (parking lot); wording is
+  natural, professional Israeli Hebrew for contractors and engineers, error text generic (SEC-09).
+- 2026-12-18 – Spec: five `@task:133` scenarios in `language.feature` (tab titles in Hebrew and English, the
+  dashboard's not-found page and the error page in Hebrew, the menu's theme switch in Hebrew), red for the right
+  reasons (title "Waypoint Dashboard", Next's English 404, "Something went wrong", "Light").
 
 ## Parking lot
+- Hebrew demo data (the demo seed's customer, site and project names): **assumed not wanted, owner to confirm**.
+- Titles for the remaining pages (task page, customer and site pages, forms, settings…): they show the zone's
+  translated default title for now.
 - Splitting `messages/<locale>.json` into one file per feature, so the translation lanes don't conflict on one JSON
   file (planner decides before 097–100 start in parallel).
