@@ -25,4 +25,9 @@ describe("the auth options", () => {
       maxPasswordLength: MAX_PASSWORD_LENGTH,
     });
   });
+
+  // The unit tests' cheap hasher (`test-password.ts`, task 143) must never reach production.
+  it("keeps Better Auth's own password hashing (scrypt)", () => {
+    expect(options.emailAndPassword).not.toHaveProperty("password");
+  });
 });
