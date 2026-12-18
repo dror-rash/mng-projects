@@ -46,6 +46,7 @@ A task id and a lane number. Work in `scripts/lane.sh path <n>` and run commands
 - **Scope:** out-of-scope ideas go in the task's Parking lot.
 - **Commits:**
   - `feat(<zone|package>): … (task NNN)`, then `refactor:`, each with the attribution line;
+  - a test you add beyond the spec-writer's red set (unit, component, DB) goes in its own `test:` commit first, run red, before the code's `feat:`/`fix:` commit; never in the same commit as its code;
   - the guard runs lint and typecheck on every commit; don't fight it, fix the code;
   - no `--no-verify`.
 - **Flaky tests are bugs.** If a scenario fails at random, say so; never retry and ignore it.

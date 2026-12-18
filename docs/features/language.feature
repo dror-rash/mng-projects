@@ -213,3 +213,20 @@ Feature: Hebrew and English
     Then I see the heading "Panel check"
     And I see the heading "שדות"
     And the fields listed are "Voltage"
+
+  # Units stay as the admin typed them (ADR-0011); only the number follows the language.
+  @task:142
+  Scenario: Reading numbers follow the language
+    Given I am signed in with an existing account
+    And I have a customer "Acme Ltd" with status "Active" and tags "retail"
+    And "Acme Ltd" has a site "Haifa warehouse"
+    And I have a project named "Panel upgrade" at the site "Haifa warehouse"
+    And "Panel upgrade" has a visit 2 days ago with the notes "Panel delivered"
+    And I have a published reading form "Panel check" with the fields:
+      | label   | type   | unit | required | options |
+      | Voltage | Number | V    | yes      |         |
+    And I filled in the reading "Panel check" on the visit "Panel delivered" with "Voltage" as "12345"
+    And my language cookie is set to "he"
+    When I reload the page
+    Then I see the text "12,345 V"
+    And the value "12,345 V" reads left to right

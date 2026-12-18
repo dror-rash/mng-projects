@@ -263,4 +263,10 @@ Owner decisions (2026-11-11):
 - 2026-12-17 – Task 098 done (PR #180): overview, projects and tasks in Hebrew.
 - 2026-12-17 – Task 100 in review (lane 1): visits, photos and files, reports, reading forms and readings in Hebrew and English; upload refusals and form errors as catalogue keys; typed labels and file names stay as typed and isolated.
 - 2026-12-17 – Task 100 done (PR #183): visits, files, reports, reading forms and readings in Hebrew. With 097–099, every page now follows the chosen language.
-- 2026-12-18 – Task 146 in review (lane 2): CI's Postgres and the Dockerfile's Node now come from ECR Public's mirror of the Docker official images (same digests); fake-gcs-server and BuildKit stay on Docker Hub, pinned by digest, as documented exceptions (SEC-66); `test-workflows.sh` fails on any other Docker Hub image.
+- 2026-12-18 – Task 143 in review (lane 4): the auth unit tests no longer run Better Auth's scrypt (a cheap test-only hasher), so the sign-in lockout test no longer times out in CI `verify`; production hashing unchanged.
+- 2026-12-18 – Task 143 done (PR #186): the auth unit tests run in about 2 s instead of 9; CI `verify` no longer times out on the lockout test.
+- 2026-12-18 – Task 144 in review (lane 1): SEC-43 closed (vitest 4 dropped tinypool; the two audit ignores removed), next-intl's family overrides dropped (SEC-50; use-intl 4.16.2, @eloqnt/icu-minify 4.16.1), Dependabot ignores @next/env majors (SEC-65 notes the trade-off).
+- 2026-12-18 – Task 142 in review (lane 3): file sizes and number readings through `formatNumber` (grouped by language, readings never rounded); byte units stay Latin; sizes read left to right on Hebrew pages.
+- 2026-12-18 – Task 142 done (PR #190): file sizes and readings follow the page language ("12,345 V"; sizes read left to right in Hebrew).
+- 2026-12-18 – Task 144 done (PR #188): SEC-43 and SEC-50 closed, Dependabot ignores `@next/env` majors (SEC-65); #162 closed.
+- 2026-12-18 – Task 146 in review (lane 2): CI's Postgres and the Dockerfile's Node now come from ECR Public's mirror of the Docker official images (same digests); fake-gcs-server and BuildKit stay on Docker Hub, pinned by digest, as documented exceptions (SEC-68); `test-workflows.sh` fails on any other Docker Hub image.

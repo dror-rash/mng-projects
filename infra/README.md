@@ -385,7 +385,7 @@ The exceptions are refreshed the same way, from Docker Hub:
   (the tag setup-buildx-action would pull), and replace the version and digest in `deploy.yml`'s
   `docker/setup-buildx-action` step.
 
-No Dependabot ecosystem watches these images, so every digest here is refreshed by hand (register SEC-65).
+No Dependabot ecosystem watches these images, so every digest here is refreshed by hand (register SEC-67).
 
 Exceptions, only where the publisher pushes to Docker Hub and nowhere else (a third-party copy doesn't count), each
 pinned by digest:
@@ -395,7 +395,7 @@ pinned by digest:
   only; there is no public `ghcr.io/moby/buildkit` or `public.ecr.aws/moby/buildkit`.
 
 A Docker Hub incident can still stop CI (fake-gcs-server) or the deploy's build setup (BuildKit); the remedies (an
-Artifact Registry remote repository, a Docker Hub login) are out of scope for the POC (register SEC-66).
+Artifact Registry remote repository, a Docker Hub login) are out of scope for the POC (register SEC-68).
 
 `test-workflows.sh` fails when:
 - an image reference in the workflows, `docker-compose.yml` or the `Dockerfile` resolves to Docker Hub (a bare
@@ -431,7 +431,7 @@ quoted keys written with escapes (`"im\x61ge":`), a `docker \` command continued
 buildx `--build-context name=docker-image://…`), or the images that third-party container actions
 (`uses: owner/action`) pull themselves. It also only blocks Docker Hub:
 an image from another registry passes without a digest in the workflows (only Node, Postgres, BuildKit and the
-exceptions are held to a digest by their own checks). Register SEC-67 tracks the stricter check (every external
+exceptions are held to a digest by their own checks). Register SEC-69 tracks the stricter check (every external
 image pinned by digest from an approved registry). Review image changes with these gaps in mind.
 
 Add an exception there only with its reason, and here.

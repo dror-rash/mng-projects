@@ -287,6 +287,18 @@ dependabot_cooldown_everywhere() {
   [ "$n" -gt 0 ] && [ "$c" -eq "$n" ] && [ "$(grep -cE '^      default-days: 3$' "$DEPENDABOT")" -eq "$n" ]
 }
 check "every Dependabot ecosystem has a 3-day cooldown" dependabot_cooldown_everywhere
+# @next/env moves with next: Dependabot never proposes a major of it on its own (task 144, PR #162).
+dependabot_ignores_next_env_majors() {
+  awk '
+    /^  - package-ecosystem:/ { npm = ($0 == "  - package-ecosystem: npm"); ign = 0; ent = 0 }
+    !npm { next }
+    /^    [a-z-]+:/ { ign = ($0 == "    ignore:"); ent = 0 }
+    ign && /^      - / { ent = ($0 ~ /^      - dependency-name: "@next\/env"$/) }
+    ign && ent && /^        update-types: \[.*"version-update:semver-major".*\]$/ { ok = 1 }
+    END { exit !ok }
+  ' "$DEPENDABOT"
+}
+check "Dependabot ignores semver-major updates of @next/env" dependabot_ignores_next_env_majors
 # The e2e gate (task 138), the check the merge rule reads: it runs whatever happened to the jobs it needs
 # (if: always()), hands every one's result to ci-e2e-gate.sh, and that fails unless each succeeded; skipped passes
 # only on a docs-only PR. Text checks on the job, then the script's verdicts.
@@ -811,6 +823,10 @@ if [ -z "${TEST_WORKFLOWS_PROBE:-}" ]; then
     "perl -0pi -e 's/\n *persist-credentials: false//' $CIW"
   check "probe: an ecosystem without a cooldown is caught" probe "every Dependabot ecosystem has a 3-day cooldown" \
     "perl -0pi -e 's/\n    cooldown:\n      default-days: 3//' .github/dependabot.yml"
+  check "probe: Dependabot without the @next/env ignore is caught" probe "Dependabot ignores semver-major updates of @next/env" \
+    "perl -pi -e 's/^      - dependency-name: \"\\@next\\/env\"\$/      - dependency-name: \"next\"/' .github/dependabot.yml"
+  check "probe: ignoring only @next/env minors is caught" probe "Dependabot ignores semver-major updates of @next/env" \
+    "perl -pi -e 's/version-update:semver-major/version-update:semver-minor/' .github/dependabot.yml"
   check "probe: a workflow overriding gitleaks' URL is caught" probe "the workflows never override gitleaks" \
     "printf '      - run: GITLEAKS_URL=https://x bash infra/scripts/get-gitleaks.sh\n' >> $CIW"
   check "probe: deployer-main without the workflow_ref check is caught" probe "WIF: ci.yml on a push to main gets no deployer" \

@@ -174,3 +174,11 @@ Then("the note {string} reads right to left", async ({ page }, body: string) => 
   await expect(note).toBeVisible();
   await expect(note).toHaveCSS("direction", "rtl");
 });
+
+// A number with its unit ("12,345 V") reads number-then-unit on a right-to-left page: the element holding
+// exactly that text resolves to left to right, however the page sets it (`dir="auto"`, `dir="ltr"`, `<bdi>`).
+Then("the value {string} reads left to right", async ({ page }, text: string) => {
+  const value = page.getByText(text, { exact: true });
+  await expect(value).toBeVisible();
+  await expect(value).toHaveCSS("direction", "ltr");
+});
