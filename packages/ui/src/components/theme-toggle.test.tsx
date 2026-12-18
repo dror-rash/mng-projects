@@ -2,7 +2,12 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import en from "../../messages/en.json";
+import he from "../../messages/he.json";
 import { ThemeToggle } from "./theme-toggle";
+
+// The labels come from the page's catalogue (task 133); `ui.themeToggle` in the zones.
+const labels = en.themeToggle;
 
 function prefersDark(matches: boolean) {
   vi.stubGlobal(
@@ -32,7 +37,7 @@ describe("ThemeToggle", () => {
   });
 
   it("marks the current theme as pressed", () => {
-    render(<ThemeToggle theme="dark" />);
+    render(<ThemeToggle theme="dark" labels={labels} />);
 
     expect(screen.getByRole("button", { name: "Dark" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Light" })).toHaveAttribute("aria-pressed", "false");
@@ -40,7 +45,7 @@ describe("ThemeToggle", () => {
   });
 
   it("stores dark in a site-wide cookie and darkens the page when Dark is chosen", async () => {
-    render(<ThemeToggle theme="light" />);
+    render(<ThemeToggle theme="light" labels={labels} />);
 
     await userEvent.click(screen.getByRole("button", { name: "Dark" }));
 
@@ -51,7 +56,7 @@ describe("ThemeToggle", () => {
 
   it("removes the dark class when Light is chosen", async () => {
     document.documentElement.classList.add("dark");
-    render(<ThemeToggle theme="dark" />);
+    render(<ThemeToggle theme="dark" labels={labels} />);
 
     await userEvent.click(screen.getByRole("button", { name: "Light" }));
 
@@ -61,11 +66,20 @@ describe("ThemeToggle", () => {
 
   it("follows the OS setting when System is chosen", async () => {
     prefersDark(true);
-    render(<ThemeToggle theme="light" />);
+    render(<ThemeToggle theme="light" labels={labels} />);
 
     await userEvent.click(screen.getByRole("button", { name: "System" }));
 
     expect(document.cookie).toContain("theme=system");
     expect(document.documentElement).toHaveClass("dark");
+  });
+
+  it("shows the labels it is given, in Hebrew too", () => {
+    render(<ThemeToggle theme="light" labels={he.themeToggle} />);
+
+    expect(screen.getByRole("group", { name: "ערכת צבעים" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "בהיר" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "כהה" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "לפי המערכת" })).toBeInTheDocument();
   });
 });

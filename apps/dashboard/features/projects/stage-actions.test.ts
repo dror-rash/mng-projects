@@ -14,10 +14,16 @@ vi.mock("@/features/auth/require-session", () => ({
 const access = vi.hoisted(() => vi.fn());
 vi.mock("@/features/projects/require-project-access", () => ({ requireProjectAccess: access }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+// The request's language, "en" unless a test sets it (task 133).
+const language = vi.hoisted(() => ({ current: "en" as "en" | "he" }));
 vi.mock("next-intl/server", async () => {
   const { createTranslator } = await import("next-intl");
   const en = (await import("../../messages/en.json")).default;
-  return { getTranslations: async (namespace: "stageChecklist") => createTranslator({ locale: "en", messages: en, namespace }) };
+  const he = (await import("../../messages/he.json")).default;
+  return {
+    getTranslations: async (namespace: "stageChecklist" | "projectForm") =>
+      createTranslator({ locale: language.current, messages: language.current === "he" ? he : en, namespace }),
+  };
 });
 const redirected = vi.hoisted(() => vi.fn());
 vi.mock("@/features/navigation/redirect-from-action", () => ({ redirectFromAction: redirected }));
@@ -109,6 +115,16 @@ describe("changeStageAction", () => {
     expect(db.updates).toEqual([]);
     expect(db.inserts).toEqual([]);
     expect(redirected).not.toHaveBeenCalled();
+  });
+
+  it("refuses a made-up stage in the page's language (task 133)", async () => {
+    language.current = "he";
+    try {
+      const state = await post({ projectId: "project-1", stage: "Made up" });
+      expect(state).toMatchObject({ error: "יש לבחור שלב", field: "stage" });
+    } finally {
+      language.current = "en";
+    }
   });
 
   it("refuses a project I can't change like a missing one, whatever the stage", async () => {
