@@ -68,7 +68,7 @@
     "jsdom": "^31.3.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "storybook": "^10.6.8",
+    "storybook": "^11.0.5",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.0",
     "vitest": "^4.1.12"
