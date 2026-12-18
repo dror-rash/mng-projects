@@ -295,7 +295,8 @@ Feature: Hebrew and English
     And the project has a task "Replace breaker"
     When I am on the "Acme Ltd" customer page
     Then the browser tab title is "לקוח: Acme Ltd · Waypoint"
-    When I open the "Replace breaker" task
+    When I am on the "Panel upgrade" project page
+    And I open the "Replace breaker" task
     Then the browser tab title is "משימה: Replace breaker · Waypoint"
     When I open "/dashboard/my-tasks"
     Then the browser tab title is "המשימות שלי · Waypoint"
