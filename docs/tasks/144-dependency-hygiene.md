@@ -1,6 +1,6 @@
 # Task 144: Dependency hygiene: close SEC-43, next-intl overrides (SEC-50), Dependabot ignores @next/env majors
 
-- **Status:** in-review
+- **Status:** done
 - **Type:** chore
 - **Milestone:** none (security upkeep)
 - **Epic:** none
@@ -36,8 +36,8 @@
 - [x] `.github/dependabot.yml` ignores `@next/env` semver-major updates; `infra/scripts/test-workflows.sh` passes.
 - [x] `pnpm install --frozen-lockfile` succeeds; lint, typecheck, unit tests and `pnpm build` pass; `docs/features/language.feature` passes locally in small batches (the full suite is CI `e2e`).
 - [x] The register's counts match its rows; a change-log line is added.
-- [ ] CI `verify`, `e2e` and `security` pass.
-- [ ] Dependabot PR #162 is closed with a comment pointing at the new rule (after merge; done by the orchestrator).
+- [x] CI `verify`, `e2e` and `security` pass.
+- [x] Dependabot PR #162 is closed with a comment pointing at the new rule (after merge; done by the orchestrator).
 
 ## Security notes
 No data or roles touched. The diff touches dependencies and `.github/` (security-sensitive paths in `docs/SECURITY.md`), so the `security-reviewer` runs. Register: closes SEC-43, closes or updates SEC-50, updates SEC-60.
@@ -49,5 +49,6 @@ No data or roles touched. The diff touches dependencies and `.github/` (security
 - 2026-12-18 – Planner: READY after text corrections (applied). Started in lane 1.
 - 2026-12-18 – Implementer: `test-workflows.sh` check (+2 probes) that Dependabot ignores `@next/env` majors, red first (182 passed, 4 failed), then the `ignore:` rule (186 passed). `pnpm why -r tinypool` empty, every importer on vitest 4.1.12; `ignoreGhsas`/`auditConfig` removed; `pnpm audit --prod --audit-level=high` exits 0 (2 moderate: esbuild via drizzle-kit, semver 6.3.1 via next's styled-jsx, noted in SEC-60). The three next-intl overrides dropped rather than pinned: the only newly resolved version is `use-intl` 4.16.2 (published 2026-12-10, outside SEC-54's wait); `@eloqnt/icu-minify` stays 4.16.1, `icu-minify` leaves the tree. Lockfile regenerated with pnpm 10.34.9 (72 `libc:` lines, as on `main`); pnpm 10.18's `--frozen-lockfile` passes. Lint, typecheck, unit (1268 tests), build, and `language.feature` (20 scenarios in 4 batches) pass locally. Register: SEC-43 and SEC-50 `fixed (PR #188)`, SEC-60 updated, counts recomputed.
 - 2026-12-18 – Reviews: reviewer no blockers (should-fix: PR number in SEC-43/SEC-50; nits applied: Dependabot comment, SEC-60 notes Storybook-pulled `@vitest/*` 3.2.4); security no Critical/High/Medium/Low, 2 Info (SUP-1 → SEC-65, SUP-2 `ci.yml` comment fixed). Checks after merging `main`: frozen install, `pnpm audit --prod --audit-level=high` 0, lint, typecheck, unit 1269, test-workflows 186/0. In review.
+- 2026-12-18 – Done: PR #188 merged (CI verify, e2e, security, db, deploy green). Dependabot closed #162 itself once the ignore rule landed; a comment there points at the rule.
 
 ## Parking lot
