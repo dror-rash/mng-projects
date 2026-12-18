@@ -1,6 +1,6 @@
 # Task 142: Locale number format for file sizes and readings
 
-- **Status:** in-review
+- **Status:** done
 - **Type:** feature
 - **Milestone:** M14 Hebrew and English
 - **Epic:** none
@@ -82,6 +82,7 @@ None blocking.
 - 2026-12-18 – Implementer: green. `formatNumber` options (`fractionDigits`, `grouping`; cache keyed on locale plus options; `NumberFormatOptions` exported); `formatSize(bytes, locale)` with Latin units, no grouping; both callers wrap the size in `<bdi dir="ltr">`; `readingValueShown` formats numbers with `fractionDigits: "all"` (reading page keeps `<dd dir="auto">`). Component tests `attachments-section.test.tsx`, `reports-section.test.tsx` (Hebrew, the size in an element with `dir="ltr"`) committed red first (`test: task 142 red, sizes read left to right`), run against the old markup: 2 failed, AttachmentsSection `expect(element).toHaveAttribute("dir", "ltr")` (the size sat in the caption `<div>`), ReportsSection `Unable to find an element with the text: 84 KB` (the size shared its `<div>` with the uploader and date). ARCHITECTURE.md: one line on the options (`fractionDigits` narrowed to `0 | 1 | 2 | 3 | "all"` after review). No story changes (no prop changes).
 - 2026-12-18 – Review (reviewer, security-reviewer for the `.claude/` rule line): no blockers. Fix round 1: the two component tests moved to their own red `test:` commit (a03d383) before the `feat:` commit (4db61d2); the `tagName` checks dropped; `fractionDigits` narrowed to `0 | 1 | 2 | 3 | "all"`. Tech-lead turned the repeated lesson (095, 142) into a rule in `.claude/agents/implementer.md`. Security: one Info, pre-existing (bidi controls in admin-typed units) → SEC-66.
 - 2026-12-18 – QA PASS (lane 3): units 1,282 (shim), lint and typecheck 11/11, `@task:142` 1/1, readings (`@task:061`, 12/12 after re-running 3 setup timeouts under load) and attachments/reports (23/23). Merged origin/main (tasks 143, 144). Full e2e on CI (owner decision). In review.
+- 2026-12-18 – Done: PR #190 merged with CI green (verify, e2e on all 4 shards, db, security).
 
 ## Parking lot
 - SEC-66: strip bidi controls from admin-typed units, labels and options (`cleanText`).
