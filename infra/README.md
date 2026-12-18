@@ -355,10 +355,41 @@ CI runs the tests of all these scripts against the migrated database, and `test-
 `bash infra/scripts/test-workflows.sh` checks the deploy's demo-seed step stays `main`-only, non-blocking and masked,
 and the build hygiene of task 078: the image builds use `BUILD_CONTEXT`, the Git URL of `github.sha` (tracked
 files of the checked-out commit only), no other image build runs, and the cache keeps final layers only (`mode=min`); every `uses:` is a commit SHA with its version in a comment; both
-`node:22-alpine` stages are pinned by digest (refresh: `docker buildx imagetools inspect node:22-alpine`); the
+`node:22-alpine` stages are pinned by digest (see "Container images" below for the refresh); the
 Dockerfile runs the lockfile's `turbo`; and `infra/scripts/get-cloud-sql-proxy.sh` holds the proxy's version and
-sha256 together (upgrade both from the release notes) and fails on a mismatch. Probes run each check on a copy with
-one change and expect it to fail.
+sha256 together (upgrade both from the release notes) and fails on a mismatch. It also checks where the images come
+from (task 146, below). Probes run each check on a copy with one change and expect it to fail.
+
+### Container images (task 146)
+Docker Hub's anonymous pull limit (`429`) and its outages (`authentication required`) failed whole CI runs, so CI,
+the deploy's image build and `docker-compose.yml` pull from other registries wherever the publisher allows it:
+
+| Image | Used by | Registry | Pinned |
+|---|---|---|---|
+| `postgres:16.15` | `ci.yml` (Playwright shards, `db` job), `docker-compose.yml` | `public.ecr.aws/docker/library/` (ECR Public's mirror of the Docker official images) | tag and index digest |
+| `node:22-alpine` | `Dockerfile` (both `FROM` lines) | `public.ecr.aws/docker/library/` | index digest |
+| `fsouza/fake-gcs-server:1.52.2` | `ci.yml` (`docker run`), `docker-compose.yml` | Docker Hub (exception) | tag |
+| `moby/buildkit` | `deploy.yml`'s `docker/setup-buildx-action` (docker-container driver, implicit) | Docker Hub (exception) | the action's default (`buildx-stable-1`) |
+
+The mirror serves the same manifests as Docker Hub: the index digests are identical on both registries, so a
+digest pin means the same bytes whichever registry serves them. Refresh a digest with
+`docker buildx imagetools inspect public.ecr.aws/docker/library/<image>:<tag>` (the `Digest:` line) and replace it
+everywhere the image appears (Node: both `FROM` lines; Postgres: both jobs in `ci.yml` and `docker-compose.yml`,
+which must stay identical). Postgres stays on 16.15 (`rls-pins.mjs` pins deparsed definitions computed on it).
+
+Exceptions, only where the publisher pushes to Docker Hub and nowhere else (a third-party copy doesn't count):
+- `fsouza/fake-gcs-server`: its release workflow (`.github/workflows/docker-push.yml` in fsouza/fake-gcs-server)
+  logs in to Docker Hub only; there is no `ghcr.io/fsouza/fake-gcs-server` or `public.ecr.aws/fsouza/…`.
+- `moby/buildkit`: its release workflow (`.github/workflows/buildkit.yml` in moby/buildkit) pushes to `docker.io`
+  only; there is no public `ghcr.io/moby/buildkit` or `public.ecr.aws/moby/buildkit`. A Docker Hub incident can
+  still stop the deploy's build setup; the alternatives (our own Artifact Registry mirror, a Docker Hub login) are
+  out of scope for the POC.
+
+`test-workflows.sh` fails when an image reference (`image:`, `driver-opts: image=`, `docker run`/`create`/`pull`,
+`FROM`, `--from=`) in the workflows, `docker-compose.yml` or the `Dockerfile` resolves to Docker Hub (a bare
+`name:tag`, `name/name:tag`, `docker.io/…`, `index.docker.io/…`, `library/…`) and isn't on its
+`DOCKER_HUB_EXCEPTIONS` list, or when `ci.yml` and `docker-compose.yml` reference different Postgres or
+fake-gcs-server images. Add an exception there only with its reason, and here.
 
 CI's `security` job (task 082) runs `pnpm audit --prod --audit-level=high` (accepted advisories in the root
 `package.json`'s `pnpm.auditConfig.ignoreGhsas`, each with a register line) and gitleaks
