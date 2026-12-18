@@ -21,7 +21,7 @@
     "@repo/log": "workspace:*",
     "@repo/storage": "workspace:*",
     "@repo/ui": "workspace:*",
-    "next": "^15.5.29",
+    "next": "^16.5.1",
     "next-intl": "4.17.2",
     "pg": "^8.23.1",
     "pg-connection-string": "^2.14.1",
