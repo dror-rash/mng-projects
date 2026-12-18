@@ -1,9 +1,11 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { ClientMessages } from "@/features/language/client-messages";
 import { AppFrame } from "@/features/layout/app-frame";
+import { pageTitle } from "@/features/layout/page-title";
 import { recordWorkspace } from "@/features/layout/record-workspace";
 import { firstParam } from "@/features/navigation/search-params";
 import { getOrganizationForUser } from "@/features/organizations/queries";
@@ -13,6 +15,10 @@ import { requireWorkspace } from "@/features/workspaces/require-workspace";
 export const dynamic = "force-dynamic";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageTitle("newSite");
+}
 
 /** A new site for the customer in `?customer=` (task 054). Admins only; anyone else gets "Customer not found". */
 export default async function NewSitePage({ searchParams }: { searchParams: SearchParams }) {

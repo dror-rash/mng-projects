@@ -1,5 +1,6 @@
 import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -8,6 +9,7 @@ import { canChange } from "@/features/access/scope";
 import { ClientMessages } from "@/features/language/client-messages";
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
+import { recordTitle } from "@/features/layout/page-title";
 import { recordWorkspace } from "@/features/layout/record-workspace";
 import { ContactForm } from "@/features/organizations/contacts/contact-form";
 import { listSiteProjects } from "@/features/projects/queries";
@@ -34,6 +36,11 @@ function Detail({ label, children }: { label: string; children: React.ReactNode 
 }
 
 const missing = <span className="text-muted-foreground">—</span>;
+
+export async function generateMetadata({ params }: { params: Promise<{ siteId: string }> }): Promise<Metadata> {
+  const { siteId } = await params;
+  return recordTitle("site", async (userId) => (await getSiteForUser(userId, siteId))?.name);
+}
 
 /**
  * A site (task 054): where it is, how to get in and who to meet. Admins change it; auditors, and partners

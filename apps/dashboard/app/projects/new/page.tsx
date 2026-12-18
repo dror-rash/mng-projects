@@ -1,9 +1,11 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { canChange, canSeeCustomers } from "@/features/access/scope";
 import { AppFrame } from "@/features/layout/app-frame";
+import { pageTitle } from "@/features/layout/page-title";
 import { firstParam, withParams } from "@/features/navigation/search-params";
 import { ClientMessages } from "@/features/language/client-messages";
 import { listCustomerNames } from "@/features/organizations/customer-names";
@@ -19,6 +21,10 @@ import { requireWorkspace } from "@/features/workspaces/require-workspace";
 export const dynamic = "force-dynamic";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageTitle("newProject");
+}
 
 export default async function NewProjectPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;

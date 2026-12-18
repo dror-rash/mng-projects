@@ -1,15 +1,26 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { ClientMessages } from "@/features/language/client-messages";
 import { AppFrame } from "@/features/layout/app-frame";
+import { recordTitle } from "@/features/layout/page-title";
 import { recordWorkspace } from "@/features/layout/record-workspace";
 import { ContactForm } from "@/features/organizations/contacts/contact-form";
 import { getSiteContact, getSiteForUser } from "@/features/sites/queries";
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ siteId: string; contactId: string }> }): Promise<Metadata> {
+  const { siteId, contactId } = await params;
+  // As the page: only whoever can change the site sees the contact's form.
+  return recordTitle("editContact", async (userId) => {
+    const site = await getSiteForUser(userId, siteId);
+    return site?.canChange ? (await getSiteContact(userId, site.id, contactId))?.name : null;
+  });
+}
 
 export default async function EditSiteContactPage({ params }: { params: Promise<{ siteId: string; contactId: string }> }) {
   const { siteId, contactId } = await params;

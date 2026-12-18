@@ -1,5 +1,6 @@
 import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -7,6 +8,7 @@ import { getTranslations } from "next-intl/server";
 import { ClientMessages } from "@/features/language/client-messages";
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
+import { recordTitle } from "@/features/layout/page-title";
 import { recordWorkspace } from "@/features/layout/record-workspace";
 import { listCustomerNames } from "@/features/organizations/customer-names";
 import { getOrganizationForUser } from "@/features/organizations/queries";
@@ -22,6 +24,14 @@ import { listAssigneeOptions } from "@/features/workspaces/members";
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ projectId: string; taskId: string }> }): Promise<Metadata> {
+  const { projectId, taskId } = await params;
+  return recordTitle("task", async (userId) => {
+    const project = await getProjectForUser(userId, projectId);
+    return project ? (await getProjectTask(userId, project.id, taskId))?.title : null;
+  });
+}
 
 export default async function TaskPage({ params }: { params: Promise<{ projectId: string; taskId: string }> }) {
   const { projectId, taskId } = await params;

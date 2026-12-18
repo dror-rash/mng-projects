@@ -1,12 +1,14 @@
 import { formatDay } from "@repo/i18n";
 import { Badge } from "@repo/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { roleChoiceMessage, roleChoiceText } from "@/features/access/roles";
 import { ClientMessages } from "@/features/language/client-messages";
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
+import { pageTitle } from "@/features/layout/page-title";
 import { listPartners } from "@/features/partners/queries";
 import { InviteForm } from "@/features/workspaces/invite-form";
 import { inviteState } from "@/features/workspaces/invite-token";
@@ -16,6 +18,10 @@ import { listMembers, listOpenInvites } from "@/features/workspaces/members";
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageTitle("members");
+}
 
 export default async function WorkspacePage() {
   const { session, workspace } = await requireWorkspace("/workspace");

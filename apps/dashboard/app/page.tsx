@@ -9,6 +9,7 @@ import { getTranslations } from "next-intl/server";
 import { canSeeCustomers } from "@/features/access/scope";
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
+import { pageTitle } from "@/features/layout/page-title";
 import { listChecklistTicksForProjects } from "@/features/projects/checklist-queries";
 import { needsActionSection } from "@/features/projects/needs-action-data";
 import { NeedsActionSection } from "@/features/projects/needs-action-section";
@@ -26,9 +27,7 @@ import { requireWorkspace } from "@/features/workspaces/require-workspace";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  // The root layout's title template doesn't reach a page in the layout's own segment (Next): apply it here.
-  const [t, meta] = await Promise.all([getTranslations("overview"), getTranslations("meta")]);
-  return { title: { absolute: meta("template").replace("%s", t("overview")) } };
+  return pageTitle("overview", { inLayoutSegment: true });
 }
 
 const RECENT_PROJECTS = 5;

@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, getDb, isNull, schema, sql, withAccess } from "@repo/db";
+import { cache } from "react";
 
 // Site visits (task 058). Row-level security shows a project's visits to whoever sees the project; these
 // filter deleted ones. Callers check the project first.
@@ -34,7 +35,7 @@ export async function listProjectVisits(userId: string, projectId: string) {
  * The visit, only if it is one of the project's (not deleted) and `userId` sees it, with its author's
  * name, whether they may change it (`can_change_visit`: its author or an admin) and who was there.
  */
-export async function getProjectVisit(userId: string, projectId: string, visitId: string) {
+export const getProjectVisit = cache(async function getProjectVisit(userId: string, projectId: string, visitId: string) {
   return withAccess(userId, async () => {
     const db = getDb();
     const [visit] = await db
@@ -58,4 +59,4 @@ export async function getProjectVisit(userId: string, projectId: string, visitId
       .orderBy(asc(schema.user.name));
     return { ...visit, members };
   });
-}
+});

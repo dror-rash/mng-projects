@@ -1,10 +1,12 @@
 import { Badge } from "@repo/ui/badge";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { ClientMessages } from "@/features/language/client-messages";
 import { AppFrame } from "@/features/layout/app-frame";
+import { recordTitle } from "@/features/layout/page-title";
 import { recordWorkspace } from "@/features/layout/record-workspace";
 import { addFieldAction, archiveFormAction, publishFormAction, removeFieldAction } from "@/features/reading-forms/actions";
 import { AddFieldForm } from "@/features/reading-forms/add-field-form";
@@ -15,6 +17,11 @@ import { getReadingFormForUser } from "@/features/reading-forms/queries";
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ formId: string }> }): Promise<Metadata> {
+  const { formId } = await params;
+  return recordTitle("readingForm", async (userId) => (await getReadingFormForUser(userId, formId))?.name);
+}
 
 /**
  * A reading form (task 060): its status, description and fields. Admins build a draft (add and remove

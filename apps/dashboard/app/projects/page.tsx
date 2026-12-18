@@ -9,6 +9,7 @@ import { canChange, canSeeCustomers } from "@/features/access/scope";
 import { ClientMessages } from "@/features/language/client-messages";
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
+import { pageTitle } from "@/features/layout/page-title";
 import { firstParam, withParams } from "@/features/navigation/search-params";
 import { listCustomerNames } from "@/features/organizations/customer-names";
 import { listChecklistTicksForProjects } from "@/features/projects/checklist-queries";
@@ -30,14 +31,13 @@ import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("projects");
-  return { title: t("heading") };
-}
-
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 const FILTER_KEYS = ["customer", "status", "stage", "overdue", "q", "view", "sort", "dir"] as const;
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageTitle("projects");
+}
 
 export default async function AllProjectsPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;

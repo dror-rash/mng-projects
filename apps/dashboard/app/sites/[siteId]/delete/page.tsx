@@ -1,14 +1,21 @@
 import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@repo/ui/card";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
+import { recordTitle } from "@/features/layout/page-title";
 import { deleteSiteAction } from "@/features/sites/actions";
 import { getSiteForUser, listProjectsAtSite } from "@/features/sites/queries";
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ siteId: string }> }): Promise<Metadata> {
+  const { siteId } = await params;
+  return recordTitle("deleteSite", async (userId) => (await getSiteForUser(userId, siteId))?.name);
+}
 
 export default async function DeleteSitePage({ params }: { params: Promise<{ siteId: string }> }) {
   const { siteId } = await params;

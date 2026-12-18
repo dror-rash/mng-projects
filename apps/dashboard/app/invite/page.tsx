@@ -1,17 +1,23 @@
 import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@repo/ui/card";
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { requireSession } from "@/features/auth/require-session";
 import { ClientMessages } from "@/features/language/client-messages";
+import { pageTitle } from "@/features/layout/page-title";
 import { inviteState, readInviteToken } from "@/features/workspaces/invite-token";
 import { JoinForm } from "@/features/workspaces/join-form";
 import { findInvite } from "@/features/workspaces/members";
 import { listMemberships } from "@/features/workspaces/queries";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageTitle("invite");
+}
 
 /** An invite link (/invite/<token>) stashes its token in a cookie and comes here, so no URL carries it. */
 export default async function InvitePage() {

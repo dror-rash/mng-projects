@@ -1,6 +1,7 @@
 import { Badge } from "@repo/ui/badge";
 import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -8,6 +9,7 @@ import { getTranslations } from "next-intl/server";
 import { ClientMessages } from "@/features/language/client-messages";
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
+import { recordTitle } from "@/features/layout/page-title";
 import { recordWorkspace } from "@/features/layout/record-workspace";
 import { ContactsSection } from "@/features/organizations/contacts/contacts-section";
 import { listContacts } from "@/features/organizations/contacts/queries";
@@ -37,6 +39,11 @@ function Detail({ label, children }: { label: string; children: React.ReactNode 
 }
 
 const missing = <span className="text-muted-foreground">—</span>;
+
+export async function generateMetadata({ params }: { params: Promise<{ customerId: string }> }): Promise<Metadata> {
+  const { customerId } = await params;
+  return recordTitle("customer", async (userId) => (await getOrganizationForUser(userId, customerId, "customer"))?.name);
+}
 
 export default async function CustomerPage({ params }: { params: Promise<{ customerId: string }> }) {
   const { customerId } = await params;

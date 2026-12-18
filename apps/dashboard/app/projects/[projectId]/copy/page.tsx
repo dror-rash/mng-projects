@@ -1,9 +1,11 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { workspaceAccess } from "@/features/access/require-change";
 import { ClientMessages } from "@/features/language/client-messages";
+import { recordTitle } from "@/features/layout/page-title";
 import { listCustomerNames } from "@/features/organizations/customer-names";
 import { listPartners } from "@/features/partners/queries";
 import { ProjectForm } from "@/features/projects/project-form";
@@ -13,6 +15,11 @@ import { listSiteChoices } from "@/features/sites/site-choices";
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ projectId: string }> }): Promise<Metadata> {
+  const { projectId } = await params;
+  return recordTitle("copyProject", async (userId) => (await getProjectForUser(userId, projectId))?.name);
+}
 
 /**
  * Copy a project into a new one (rule 4a), for those who can change it: a partner's users into their own

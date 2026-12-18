@@ -1,4 +1,5 @@
 import { alias, and, asc, customerLabelOf, eq, getDb, getTableColumns, isNull, schema, withAccess } from "@repo/db";
+import { cache } from "react";
 
 import { canChangeSite, canSeeCustomer, canSeeSite } from "@/features/access/predicates";
 
@@ -18,7 +19,7 @@ function visibleSites(userId: string) {
  * read `organization`, so the customer joins are left joins and the label comes from `customer_name`; a
  * partner sees no site of a deleted customer anyway (their projects go with it).
  */
-export async function getSiteForUser(userId: string, siteId: string) {
+export const getSiteForUser = cache(async function getSiteForUser(userId: string, siteId: string) {
   const [site] = await withAccess(userId, () =>
     getDb()
       .select({
@@ -39,7 +40,7 @@ export async function getSiteForUser(userId: string, siteId: string) {
       ),
   );
   return site ?? null;
-}
+});
 
 /** The customer's own sites (not its sub-companies', task 072), by name. For the Sites section of a customer page. */
 export async function listCustomerSites(userId: string, organizationId: string) {
@@ -77,7 +78,7 @@ export async function listSiteContacts(userId: string, siteId: string) {
 }
 
 /** The contact, only if it belongs to `siteId` and isn't deleted. Callers check the site first. */
-export async function getSiteContact(userId: string, siteId: string, contactId: string) {
+export const getSiteContact = cache(async function getSiteContact(userId: string, siteId: string, contactId: string) {
   const [contact] = await withAccess(userId, () =>
     getDb()
       .select()
@@ -85,7 +86,7 @@ export async function getSiteContact(userId: string, siteId: string, contactId: 
       .where(and(eq(schema.siteContact.id, contactId), eq(schema.siteContact.siteId, siteId), isNull(schema.siteContact.deletedAt))),
   );
   return contact ?? null;
-}
+});
 
 /**
  * The names of the projects (not deleted; canceled ones too, which keep their site) at the site, by name:

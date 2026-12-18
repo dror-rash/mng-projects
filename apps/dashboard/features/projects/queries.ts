@@ -1,4 +1,5 @@
 import { and, customerLabelOf, desc, eq, getDb, getTableColumns, isNull, schema, withAccess } from "@repo/db";
+import { cache } from "react";
 
 import { canChangeProject, canSeeProject, canWorkOnProject } from "@/features/access/predicates";
 import { inCompanyGroup } from "@/features/organizations/queries";
@@ -20,7 +21,7 @@ function selectWithCustomer() {
  * The project with its customer's name, whether `userId` may change it and whether they may work on its
  * tasks (task 056), only if they can see it (ADR-0006). Not deleted ones.
  */
-export async function getProjectForUser(userId: string, projectId: string) {
+export const getProjectForUser = cache(async function getProjectForUser(userId: string, projectId: string) {
   const [project] = await withAccess(userId, () =>
     getDb()
       .select({
@@ -33,7 +34,7 @@ export async function getProjectForUser(userId: string, projectId: string) {
       .where(and(eq(schema.project.id, projectId), isNull(schema.project.deletedAt), canSeeProject(userId, schema.project.id))),
   );
   return project ?? null;
-}
+});
 
 /** SQL condition: the projects `userId` can see in a workspace (not deleted). For queries that join `project`. */
 export function visibleProjects(userId: string, workspaceId: string) {

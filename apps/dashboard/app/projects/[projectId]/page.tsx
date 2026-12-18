@@ -4,11 +4,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { cache } from "react";
 
-import { currentSession } from "@/features/auth/require-session";
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
+import { recordTitle } from "@/features/layout/page-title";
 import { recordWorkspace } from "@/features/layout/record-workspace";
 import { firstParam } from "@/features/navigation/search-params";
 import { getOrganizationForUser } from "@/features/organizations/queries";
@@ -36,17 +35,10 @@ import { WorkTab } from "./_tabs/work-tab";
 
 export const dynamic = "force-dynamic";
 
-/** The project as I may see it, read once per request for the title and the page. */
-const projectFor = cache(getProjectForUser);
-
 /** "Project: <name>" in the tab (task 133); without the project, the zone's default title (the page answers). */
 export async function generateMetadata({ params }: { params: Promise<{ projectId: string }> }): Promise<Metadata> {
   const { projectId } = await params;
-  const session = await currentSession();
-  const project = session ? await projectFor(session.user.id, projectId) : null;
-  if (!project) return {};
-  const t = await getTranslations("meta");
-  return { title: t("project", { name: project.name }) };
+  return recordTitle("project", async (userId) => (await getProjectForUser(userId, projectId))?.name);
 }
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -56,7 +48,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   // The tab in the address (task 122), kept through sign-in; any other value opens the stage's tab.
   const tabParam = parseProjectTab(firstParam((await searchParams).tab));
   const { session, workspace } = await requireWorkspace(projectTabPath(projectId, tabParam));
-  const project = await projectFor(session.user.id, projectId);
+  const project = await getProjectForUser(session.user.id, projectId);
   if (!project) {
     notFound();
   }

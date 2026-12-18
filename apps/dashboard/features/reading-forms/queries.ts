@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, getDb, schema, sql, withAccess } from "@repo/db";
+import { cache } from "react";
 
 import { canChangeFormTemplate, canSeeFormTemplate, hasWorkspaceRole } from "@/features/access/predicates";
 
@@ -42,7 +43,7 @@ export async function listReadingForms(userId: string, workspaceId: string) {
  * The form with its latest version's fields in order, and whether `userId` may change it (admins); null when
  * it doesn't exist or they can't open its page.
  */
-export async function getReadingFormForUser(userId: string, formId: string) {
+export const getReadingFormForUser = cache(async function getReadingFormForUser(userId: string, formId: string) {
   return withAccess(userId, async () => {
     const db = getDb();
     const [form] = await db
@@ -74,4 +75,4 @@ export async function getReadingFormForUser(userId: string, formId: string) {
       : [];
     return { ...form, status: formStatusOf(form.status), fields };
   });
-}
+});

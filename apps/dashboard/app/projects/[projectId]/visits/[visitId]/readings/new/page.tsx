@@ -1,11 +1,13 @@
 import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { ClientMessages } from "@/features/language/client-messages";
 import { pageLocale } from "@/features/language/page-locale";
+import { pageTitle } from "@/features/layout/page-title";
 import { getProjectForUser } from "@/features/projects/queries";
 import { createReadingAction } from "@/features/readings/actions";
 import { getOpenForm, listOpenForms } from "@/features/readings/queries";
@@ -18,6 +20,10 @@ export const dynamic = "force-dynamic";
 
 type Params = Promise<{ projectId: string; visitId: string }>;
 type SearchParams = Promise<{ form?: string | string[] }>;
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageTitle("newReading");
+}
 
 /**
  * Add a reading on a visit (task 061), for whoever can work on the project; anyone else gets "Visit not found".
