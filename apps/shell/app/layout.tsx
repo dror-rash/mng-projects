@@ -3,7 +3,7 @@ import { cn } from "@repo/ui/lib/utils";
 import { parseTheme, systemThemeScript, THEME_COOKIE, themeClass } from "@repo/ui/theme";
 import type { Metadata } from "next";
 import { Heebo } from "next/font/google";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 
@@ -14,7 +14,11 @@ import "./globals.css";
 // Not preloaded, so English pages never download it; Hebrew pages load it from the CSS (display: swap).
 const heebo = Heebo({ subsets: ["hebrew", "latin"], variable: "--font-hebrew", display: "swap", preload: false });
 
-export const metadata: Metadata = { title: "Template shell" };
+/** The tab's title in the page's language (task 133): a page's own title, then " · Waypoint". */
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return { title: { template: t("template"), default: t("default") } };
+}
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);

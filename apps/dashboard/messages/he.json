@@ -1,4 +1,45 @@
 {
+  "meta": {
+    "template": "%s · Waypoint",
+    "default": "לוח הבקרה · Waypoint",
+    "titles": {
+      "overview": "סקירה",
+      "projects": "כל הפרויקטים",
+      "newProject": "פרויקט חדש",
+      "myTasks": "המשימות שלי",
+      "customers": "לקוחות",
+      "newCustomer": "לקוח חדש",
+      "newSite": "אתר חדש",
+      "newVisit": "תיעוד ביקור",
+      "visit": "ביקור ב־{date}",
+      "editVisit": "עריכת ביקור",
+      "newReading": "הוספת קריאה",
+      "readingForms": "טופסי קריאות",
+      "newReadingForm": "טופס קריאות חדש",
+      "partners": "שותפים",
+      "newPartner": "שותף חדש",
+      "members": "חברים",
+      "workspaceSettings": "הגדרות סביבת העבודה",
+      "workspaces": "סביבות עבודה",
+      "deleted": "פריטים שנמחקו",
+      "invite": "הצטרפות לסביבת עבודה",
+      "project": "פרויקט: ⁨{name}⁩",
+      "editProject": "עריכת פרויקט: ⁨{name}⁩",
+      "copyProject": "העתקת פרויקט: ⁨{name}⁩",
+      "deleteProject": "מחיקת פרויקט: ⁨{name}⁩",
+      "task": "משימה: ⁨{name}⁩",
+      "reading": "קריאה: ⁨{name}⁩",
+      "customer": "לקוח: ⁨{name}⁩",
+      "editCustomer": "עריכת לקוח: ⁨{name}⁩",
+      "deleteCustomer": "מחיקת לקוח: ⁨{name}⁩",
+      "editContact": "עריכת איש קשר: ⁨{name}⁩",
+      "site": "אתר: ⁨{name}⁩",
+      "editSite": "עריכת אתר: ⁨{name}⁩",
+      "deleteSite": "מחיקת אתר: ⁨{name}⁩",
+      "readingForm": "טופס קריאות: ⁨{name}⁩",
+      "partner": "שותף: ⁨{name}⁩"
+    }
+  },
   "nav": {
     "overview": "סקירה",
     "allProjects": "כל הפרויקטים",
@@ -8,7 +49,8 @@
     "label": "תפריט",
     "open": "פתיחת התפריט",
     "close": "סגירת התפריט",
-    "logOut": "התנתקות"
+    "logOut": "התנתקות",
+    "nav": "לוח הבקרה"
   },
   "projectStage": {
     "inquiry": "פנייה",
@@ -575,7 +617,8 @@
       "notAParentChoice": "יש לבחור חברה מהרשימה",
       "hasSubCompanies": "ל־{name} יש חברות בנות, ולכן היא לא יכולה להיות חלק מחברה אחרת.",
       "parentProjectsAtSites": "פרויקטים של {parent} נמצאים באתרים שלה: {projects}"
-    }
+    },
+    "websitePlaceholder": "example.com"
   },
   "customerPage": {
     "breadcrumb": "נתיב ניווט",
@@ -897,7 +940,8 @@
       "restoreParentFirst": "קודם צריך לשחזר את חברת האם",
       "restoreCustomerFirst": "קודם צריך לשחזר את הלקוח שלו",
       "restoreSiteFirst": "קודם צריך לשחזר את האתר שלו",
-      "restoreVisitFirst": "קודם צריך לשחזר את הביקור שלו"
+      "restoreVisitFirst": "קודם צריך לשחזר את הביקור שלו",
+      "restoreSiteCustomerFirst": "קודם צריך לשחזר את הלקוח של האתר שלו"
     }
   },
   "deletedKind": {
@@ -912,5 +956,14 @@
     "visit": "ביקור",
     "attachment": "תמונה או קובץ",
     "report": "דוח"
+  },
+  "errorPage": {
+    "heading": "משהו השתבש",
+    "body": "אפשר לנסות שוב. אם זה חוזר על עצמו, כדאי לרענן את הדף.",
+    "retry": "לנסות שוב"
+  },
+  "notFound": {
+    "title": "404",
+    "message": "הדף לא נמצא."
   }
 }

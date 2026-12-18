@@ -1,11 +1,13 @@
 import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { ClientMessages } from "@/features/language/client-messages";
 import { AppFrame } from "@/features/layout/app-frame";
+import { recordTitle } from "@/features/layout/page-title";
 import { recordWorkspace } from "@/features/layout/record-workspace";
 import { deletePartnerAction } from "@/features/partners/actions";
 import { AssignCustomerForm, UnassignCustomerForm } from "@/features/partners/assign-customer-form";
@@ -13,6 +15,11 @@ import { getPartnerForUser } from "@/features/partners/queries";
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ partnerId: string }> }): Promise<Metadata> {
+  const { partnerId } = await params;
+  return recordTitle("partner", async (userId) => (await getPartnerForUser(userId, partnerId))?.name);
+}
 
 /** A partner company: its customers (admins assign them) and its users. Admins and auditors only. */
 export default async function PartnerPage({ params }: { params: Promise<{ partnerId: string }> }) {

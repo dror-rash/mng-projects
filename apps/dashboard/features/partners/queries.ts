@@ -1,4 +1,5 @@
 import { alias, and, asc, eq, getDb, isNull, notExists, schema, sql, withAccess } from "@repo/db";
+import { cache } from "react";
 
 import { canSeeCustomer, hasWorkspaceRole } from "@/features/access/predicates";
 
@@ -34,7 +35,7 @@ export async function listPartners(userId: string, workspaceId: string) {
  * The partner (not deleted) with its customers and users, only if `userId` is an admin or auditor of its
  * workspace; `canChange` for admins, who also get the customers they can still assign.
  */
-export async function getPartnerForUser(userId: string, partnerId: string) {
+export const getPartnerForUser = cache(async function getPartnerForUser(userId: string, partnerId: string) {
   return withAccess(userId, async () => {
     const db = getDb();
     const [partner] = await db
@@ -102,4 +103,4 @@ export async function getPartnerForUser(userId: string, partnerId: string) {
       : [];
     return { ...partner, customers, users, assignable };
   });
-}
+});

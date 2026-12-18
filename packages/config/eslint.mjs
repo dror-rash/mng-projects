@@ -103,6 +103,94 @@ const logicalCss = {
   },
 };
 
+/** A letter in any script: text a person reads. Punctuation, digits and spaces alone are not screen text. */
+const LETTER = /\p{L}/u;
+
+/** Text that is the same in every language: the brand, its one-letter mark, and byte units (Latin by ADR-0011). */
+export const LITERAL_TEXT_ALLOWED = new Set(["Waypoint", "W", "B", "KB", "MB", "GB"]);
+
+/** Attributes a person reads or a screen reader speaks. */
+const TEXT_ATTRIBUTES = new Set(["aria-label", "title", "placeholder", "alt"]);
+
+const isScreenText = (text) => {
+  const trimmed = text.trim();
+  return LETTER.test(trimmed) && !LITERAL_TEXT_ALLOWED.has(trimmed);
+};
+
+/** The string of a literal or a template literal without expressions, else undefined. */
+function staticString(node) {
+  if (!node) return undefined;
+  if (node.type === "Literal" && typeof node.value === "string") return node.value;
+  if (node.type === "TemplateLiteral" && node.expressions.length === 0) return node.quasis[0]?.value.cooked ?? "";
+  return undefined;
+}
+
+/** True when a property sits in the object of `export const metadata = { … }` (Next's page metadata). */
+function inMetadata(node, sourceCode) {
+  return sourceCode.getAncestors(node).some((ancestor) =>
+    ancestor.type === "VariableDeclarator" && ancestor.id.type === "Identifier" && ancestor.id.name === "metadata");
+}
+
+/**
+ * `repo/no-literal-text` (task 133, ADR-0011): screen text comes from the catalogues (`messages/{en,he}.json`),
+ * so every screen shows in Hebrew and English. It refuses text with a letter in it (any script) in JSX, as a
+ * string child (`{"Save"}`), in the `aria-label`, `title`, `placeholder` and `alt` attributes, and as the `title`
+ * or `description` of `export const metadata`. `LITERAL_TEXT_ALLOWED` holds the few words that are the same in
+ * both languages. It does not see text passed through other props or variables; reviewers check those. Tests and
+ * stories are not checked (`literalText`'s `ignores`).
+ */
+const noLiteralText = {
+  meta: {
+    type: "problem",
+    docs: { description: "Screen text comes from the en and he catalogues, never typed into the component" },
+    messages: {
+      literal: '"{{text}}" is screen text typed into the code; put it in the en and he catalogues (messages/*.json) and show it with t() (ADR-0011, task 133).',
+    },
+    schema: [],
+  },
+  create(context) {
+    const report = (node, text) => {
+      if (!isScreenText(text)) return;
+      const shown = text.trim().replace(/\s+/g, " ");
+      context.report({ node, messageId: "literal", data: { text: shown.length > 40 ? `${shown.slice(0, 40)}…` : shown } });
+    };
+    return {
+      JSXText: (node) => report(node, node.value),
+      JSXExpressionContainer(node) {
+        const text = staticString(node.expression);
+        if (text === undefined) return;
+        const parent = node.parent;
+        const isChild = parent?.type === "JSXElement" || parent?.type === "JSXFragment";
+        const isTextAttribute = parent?.type === "JSXAttribute" && TEXT_ATTRIBUTES.has(String(parent.name.name));
+        if (isChild || isTextAttribute) report(node, text);
+      },
+      JSXAttribute(node) {
+        if (!TEXT_ATTRIBUTES.has(String(node.name.name)) || node.value?.type !== "Literal") return;
+        report(node.value, String(node.value.value));
+      },
+      Property(node) {
+        if (node.computed || node.key.type !== "Identifier" || !["title", "description"].includes(node.key.name)) return;
+        const text = staticString(node.value);
+        if (text !== undefined && inMetadata(node, context.sourceCode)) report(node.value, text);
+      },
+    };
+  },
+};
+
+/** The repo's own rules, one plugin object so every config block refers to the same one. */
+const repoPlugin = { rules: { "logical-css": logicalCss, "no-literal-text": noLiteralText } };
+
+/**
+ * No hard-coded screen text (task 133). The zones and packages that show screens add it to their config:
+ * `export default [...config, literalText]` (shell, dashboard, `packages/ui`, `packages/auth`). An error: `pnpm lint` fails.
+ */
+export const literalText = {
+  files: ["**/*.{jsx,tsx}"],
+  ignores: ["**/*.test.{ts,tsx}", "**/*.stories.{ts,tsx}", "**/.storybook/**"],
+  plugins: { repo: repoPlugin },
+  rules: { "repo/no-literal-text": "error" },
+};
+
 /** Shared flat config. Apps/packages: `export { default } from "@repo/config/eslint.mjs"` */
 export default tseslint.config(
   { ignores: [
@@ -132,7 +220,7 @@ export default tseslint.config(
   {
     // Logical CSS only (task 135): `ms-2`, not `ml-2`, so every layout mirrors in Hebrew.
     files: ["**/*.{js,jsx,mjs,ts,tsx}"],
-    plugins: { repo: { rules: { "logical-css": logicalCss } } },
+    plugins: { repo: repoPlugin },
     rules: { "repo/logical-css": "error" },
   },
 );

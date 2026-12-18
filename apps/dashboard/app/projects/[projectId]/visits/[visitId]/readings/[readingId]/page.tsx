@@ -1,10 +1,12 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
+import { recordTitle } from "@/features/layout/page-title";
 import { recordWorkspace } from "@/features/layout/record-workspace";
 import { projectTabPath } from "@/features/projects/project-tabs";
 import { getProjectForUser } from "@/features/projects/queries";
@@ -14,6 +16,14 @@ import { formatDueDate } from "@/features/tasks/due-dates";
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ projectId: string; visitId: string; readingId: string }> }): Promise<Metadata> {
+  const { projectId, visitId, readingId } = await params;
+  return recordTitle("reading", async (userId) => {
+    const project = await getProjectForUser(userId, projectId);
+    return project ? (await getReading(userId, project.id, visitId, readingId))?.formName : null;
+  });
+}
 
 /**
  * A reading (task 061): the form's name, the visit's day, who filled it in, and each field of the version it was

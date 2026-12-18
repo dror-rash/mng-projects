@@ -1,11 +1,13 @@
 import { Badge } from "@repo/ui/badge";
 import { Button } from "@repo/ui/button";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
+import { recordTitle } from "@/features/layout/page-title";
 import { recordWorkspace } from "@/features/layout/record-workspace";
 import { firstParam } from "@/features/navigation/search-params";
 import { getOrganizationForUser } from "@/features/organizations/queries";
@@ -32,6 +34,12 @@ import { ReportsTab } from "./_tabs/reports-tab";
 import { WorkTab } from "./_tabs/work-tab";
 
 export const dynamic = "force-dynamic";
+
+/** "Project: <name>" in the tab (task 133); without the project, the zone's default title (the page answers). */
+export async function generateMetadata({ params }: { params: Promise<{ projectId: string }> }): Promise<Metadata> {
+  const { projectId } = await params;
+  return recordTitle("project", async (userId) => (await getProjectForUser(userId, projectId))?.name);
+}
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 

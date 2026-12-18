@@ -1,6 +1,8 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import * as React from "react";
 
+import en from "../../messages/en.json";
+import he from "../../messages/he.json";
 import { Badge } from "./badge";
 import { Button } from "./button";
 import { FieldError } from "./field-error";
@@ -29,7 +31,7 @@ function onTheme(dark: boolean): Decorator {
 const meta = {
   title: "Components/ThemeToggle",
   component: ThemeToggle,
-  args: { theme: "system" },
+  args: { theme: "system", labels: en.themeToggle },
 } satisfies Meta<typeof ThemeToggle>;
 
 export default meta;
@@ -38,6 +40,9 @@ type Story = StoryObj<typeof meta>;
 export const Light: Story = { args: { theme: "light" }, decorators: [onTheme(false)] };
 export const Dark: Story = { args: { theme: "dark" }, decorators: [onTheme(true)] };
 export const System: Story = { args: { theme: "system" } };
+
+/** The labels in Hebrew, right to left (task 133). */
+export const Hebrew: Story = { args: { theme: "light", labels: he.themeToggle }, globals: { direction: "rtl", language: "he" } };
 
 /** The shared tokens on a theme's surface: text, buttons, errors, badges and the chart tokens. */
 function Tokens(args: React.ComponentProps<typeof ThemeToggle>) {

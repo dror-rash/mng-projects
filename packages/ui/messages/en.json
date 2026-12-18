@@ -1,5 +1,11 @@
 {
   "languageSwitch": {
     "label": "Language"
+  },
+  "themeToggle": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
   }
 }

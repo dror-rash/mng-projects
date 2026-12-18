@@ -1,5 +1,11 @@
 {
   "languageSwitch": {
     "label": "שפה / Language"
+  },
+  "themeToggle": {
+    "label": "ערכת צבעים",
+    "light": "בהיר",
+    "dark": "כהה",
+    "system": "לפי המערכת"
   }
 }

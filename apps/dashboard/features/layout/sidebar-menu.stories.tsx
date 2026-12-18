@@ -49,7 +49,15 @@ const meta = {
     items: items("admin"),
     theme: "light",
     locale: "en",
-    labels: { menu: "Menu", language: "Language", openMenu: "Open menu", closeMenu: "Close menu", logOut: "Log out" },
+    labels: {
+      menu: "Menu",
+      nav: "Dashboard",
+      language: "Language",
+      openMenu: "Open menu",
+      closeMenu: "Close menu",
+      logOut: "Log out",
+      theme: { label: "Theme", light: "Light", dark: "Dark", system: "System" },
+    },
     switcherLabels: { label: "Acme Solar: switch workspace", otherWorkspace: "in another workspace", role: "Admin" },
   },
   decorators: [onPage()],
@@ -83,8 +91,21 @@ export const WithoutName: Story = { args: { name: null } };
 
 export const Dark: Story = { args: { theme: "dark" }, parameters: page({ dark: true }) };
 
+/** The whole menu in Hebrew, its controls included (task 133). */
 export const RightToLeft: Story = {
-  args: { locale: "he", items: items("admin").map((item) => ({ ...item, label: { overview: "סקירה", allProjects: "כל הפרויקטים", customers: "לקוחות" }[item.labelKey] })) },
+  args: {
+    locale: "he",
+    items: items("admin").map((item) => ({ ...item, label: { overview: "סקירה", allProjects: "כל הפרויקטים", customers: "לקוחות" }[item.labelKey] })),
+    labels: {
+      menu: "תפריט",
+      nav: "לוח הבקרה",
+      language: "שפה / Language",
+      openMenu: "פתיחת התפריט",
+      closeMenu: "סגירת התפריט",
+      logOut: "התנתקות",
+      theme: { label: "ערכת צבעים", light: "בהיר", dark: "כהה", system: "לפי המערכת" },
+    },
+  },
   globals: { direction: "rtl", language: "he" },
 };
 

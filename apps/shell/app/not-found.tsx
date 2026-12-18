@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("notFound");
-  return { title: `${t("title")}: ${t("message")}` };
+  return { title: { absolute: `${t("title")}: ${t("message")}` } };
 }
 
 /** The shell's 404 (task 097): Next's built-in page and words in English, the `notFound` catalogue in Hebrew. */

@@ -1,4 +1,10 @@
 {
+  "meta": {
+    "template": "%s · Waypoint",
+    "default": "Waypoint",
+    "login": "כניסה",
+    "signup": "הרשמה"
+  },
   "login": {
     "heading": "ברוכים השבים",
     "description": "יש להזין את פרטי ההתחברות כדי לגשת לפרויקטים ולסביבות העבודה",

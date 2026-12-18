@@ -16,13 +16,13 @@ const ICONS: Record<NavItem["labelKey"], ReactNode> = {
 
 /**
  * The menu's links (task 119). The only client part of the menu: it reads the address to mark the current
- * page (`currentNavItem`). Labels come translated from the server.
+ * page (`currentNavItem`). Labels and the nav's name come translated from the server.
  */
-export function SidebarNav({ items }: { items: (NavItem & { label: string })[] }) {
+export function SidebarNav({ items, label }: { items: (NavItem & { label: string })[]; label: string }) {
   // Null outside the Next router (Storybook): nothing is current.
   const current = currentNavItem(usePathname() ?? "", items);
   return (
-    <nav aria-label="Dashboard" className="flex flex-col gap-1">
+    <nav aria-label={label} className="flex flex-col gap-1">
       {items.map((item) => (
         <SidebarLink key={item.href} asChild current={item.href === current?.href} icon={ICONS[item.labelKey]}>
           <Link href={item.href}>{item.label}</Link>

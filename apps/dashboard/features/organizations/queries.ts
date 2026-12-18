@@ -1,4 +1,5 @@
 import { alias, and, type AnyColumn, asc, eq, getDb, getTableColumns, isNull, ne, schema, sql, withAccess } from "@repo/db";
+import { cache } from "react";
 
 import { canChangeCustomer, canSeeCustomer, canSeeProject, canSeeSite } from "@/features/access/predicates";
 
@@ -18,7 +19,7 @@ const hasSubCompanies = sql<boolean>`exists (select 1 from organization c where 
  * The organization with whether `userId` may change it, only if it is of `kind`, not deleted, and they can
  * see it (admins and auditors, ADR-0006).
  */
-export async function getOrganizationForUser(userId: string, id: string, kind: OrganizationKind) {
+export const getOrganizationForUser = cache(async function getOrganizationForUser(userId: string, id: string, kind: OrganizationKind) {
   const [organization] = await withAccess(userId, () =>
     getDb()
       .select({
@@ -39,7 +40,7 @@ export async function getOrganizationForUser(userId: string, id: string, kind: O
       ),
   );
   return organization ?? null;
-}
+});
 
 /** The workspace's organizations of `kind` that `userId` can see in full (not deleted). */
 function visibleOrganizations(userId: string, workspaceId: string, kind: OrganizationKind) {

@@ -1,4 +1,45 @@
 {
+  "meta": {
+    "template": "%s · Waypoint",
+    "default": "Dashboard · Waypoint",
+    "titles": {
+      "overview": "Overview",
+      "projects": "All projects",
+      "newProject": "New project",
+      "myTasks": "My tasks",
+      "customers": "Customers",
+      "newCustomer": "New customer",
+      "newSite": "New site",
+      "newVisit": "Record a visit",
+      "visit": "Visit on {date}",
+      "editVisit": "Edit visit",
+      "newReading": "Add a reading",
+      "readingForms": "Reading forms",
+      "newReadingForm": "New reading form",
+      "partners": "Partners",
+      "newPartner": "New partner",
+      "members": "Members",
+      "workspaceSettings": "Workspace settings",
+      "workspaces": "Workspaces",
+      "deleted": "Deleted items",
+      "invite": "Join a workspace",
+      "project": "Project: {name}",
+      "editProject": "Edit project: {name}",
+      "copyProject": "Copy project: {name}",
+      "deleteProject": "Delete project: {name}",
+      "task": "Task: {name}",
+      "reading": "Reading: {name}",
+      "customer": "Customer: {name}",
+      "editCustomer": "Edit customer: {name}",
+      "deleteCustomer": "Delete customer: {name}",
+      "editContact": "Edit contact: {name}",
+      "site": "Site: {name}",
+      "editSite": "Edit site: {name}",
+      "deleteSite": "Delete site: {name}",
+      "readingForm": "Reading form: {name}",
+      "partner": "Partner: {name}"
+    }
+  },
   "nav": {
     "overview": "Overview",
     "allProjects": "All projects",
@@ -8,7 +49,8 @@
     "label": "Menu",
     "open": "Open menu",
     "close": "Close menu",
-    "logOut": "Log out"
+    "logOut": "Log out",
+    "nav": "Dashboard"
   },
   "projectStage": {
     "inquiry": "Inquiry",
@@ -575,7 +617,8 @@
       "notAParentChoice": "Choose a company from the list",
       "hasSubCompanies": "{name} has sub-companies, so it can't be part of another company.",
       "parentProjectsAtSites": "Projects of {parent} are at its sites: {projects}"
-    }
+    },
+    "websitePlaceholder": "example.com"
   },
   "customerPage": {
     "breadcrumb": "Breadcrumb",
@@ -897,7 +940,8 @@
       "restoreParentFirst": "Restore its parent first",
       "restoreCustomerFirst": "Restore its customer first",
       "restoreSiteFirst": "Restore its site first",
-      "restoreVisitFirst": "Restore its visit first"
+      "restoreVisitFirst": "Restore its visit first",
+      "restoreSiteCustomerFirst": "Restore its site's customer first"
     }
   },
   "deletedKind": {
@@ -912,5 +956,14 @@
     "visit": "Visit",
     "attachment": "Photo or file",
     "report": "Report"
+  },
+  "errorPage": {
+    "heading": "Something went wrong",
+    "body": "Please try again. If it keeps happening, reload the page.",
+    "retry": "Try again"
+  },
+  "notFound": {
+    "title": "404",
+    "message": "This page could not be found."
   }
 }

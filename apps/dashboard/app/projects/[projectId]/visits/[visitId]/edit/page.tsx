@@ -1,8 +1,10 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { ClientMessages } from "@/features/language/client-messages";
+import { pageTitle } from "@/features/layout/page-title";
 import { getProjectForUser } from "@/features/projects/queries";
 import { todayUtc } from "@/features/tasks/due-dates";
 import { getProjectVisit } from "@/features/visits/queries";
@@ -11,6 +13,10 @@ import { listAssigneeOptions } from "@/features/workspaces/members";
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageTitle("editVisit");
+}
 
 /** Edit a visit (task 058): its author and admins; anyone else gets "Visit not found". */
 export default async function EditVisitPage({ params }: { params: Promise<{ projectId: string; visitId: string }> }) {

@@ -1,16 +1,22 @@
 import { Button } from "@repo/ui/button";
 import { Card } from "@repo/ui/card";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@repo/ui/table";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { canChangeCustomers, canSeePartners } from "@/features/access/scope";
 import { AppFrame } from "@/features/layout/app-frame";
+import { pageTitle } from "@/features/layout/page-title";
 import { listPartners } from "@/features/partners/queries";
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageTitle("partners");
+}
 
 /** The current workspace's partner companies (admins and auditors; partners get a not-found page). */
 export default async function PartnersPage() {

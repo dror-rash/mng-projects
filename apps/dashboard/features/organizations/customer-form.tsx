@@ -110,7 +110,7 @@ export function CustomerForm({
         </div>
         <div className="space-y-1">
           <label htmlFor="website" className="text-sm font-medium">{t("website")}</label>
-          <Input id="website" name="website" inputMode="url" placeholder="example.com" defaultValue={value("website", customer?.website)} {...fieldProps("website")} />
+          <Input id="website" name="website" inputMode="url" placeholder={t("websitePlaceholder")} defaultValue={value("website", customer?.website)} {...fieldProps("website")} />
           <FieldError id="website-error" message={errorFor("website")} />
         </div>
         <div className="space-y-1">

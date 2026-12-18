@@ -18,7 +18,15 @@ const props: SidebarMenuProps = {
   items: navFor("admin").map((item) => ({ ...item, label: item.labelKey })),
   theme: "light",
   locale: "en",
-  labels: { menu: "Menu", language: "Language", openMenu: "Open menu", closeMenu: "Close menu", logOut: "Log out" },
+  labels: {
+    menu: "Menu",
+    nav: "Dashboard",
+    language: "Language",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    logOut: "Log out",
+    theme: { label: "Theme", light: "Light", dark: "Dark", system: "System" },
+  },
   switcherLabels: { label: "Acme Solar: switch workspace", otherWorkspace: "in another workspace", role: "Admin" },
 };
 
@@ -50,6 +58,12 @@ describe("SidebarMenu", () => {
     render(<SidebarMenu {...props} />);
 
     expect(screen.getByRole("complementary", { name: "Menu" })).toBeInTheDocument();
+  });
+
+  it("names the nav with the label it is given (task 133)", () => {
+    render(<SidebarMenu {...props} labels={{ ...props.labels, nav: "לוח הבקרה" }} />);
+
+    expect(screen.getByRole("navigation", { name: "לוח הבקרה" })).toBeInTheDocument();
   });
 
   // Typed text keeps its own direction (task 096): in Hebrew an English workspace name or email would otherwise

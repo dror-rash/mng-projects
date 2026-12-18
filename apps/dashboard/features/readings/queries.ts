@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, getDb, isNotNull, isNull, schema, type SQL, withAccess } from "@repo/db";
+import { cache } from "react";
 
 import { canSeeFormTemplate, canSeeProject } from "@/features/access/predicates";
 
@@ -113,7 +114,7 @@ export async function listProjectReadings(userId: string, projectId: string) {
  * The reading, only if it is one of the visit's, the visit one of the project's (neither deleted) and `userId`
  * sees it: the form's name, the visit's day, who filled it in, and its version's fields with their values.
  */
-export async function getReading(userId: string, projectId: string, visitId: string, readingId: string) {
+export const getReading = cache(async function getReading(userId: string, projectId: string, visitId: string, readingId: string) {
   return withAccess(userId, async () => {
     const [row] = await getDb()
       .select({
@@ -143,7 +144,7 @@ export async function getReading(userId: string, projectId: string, visitId: str
     if (!row) return null;
     return { ...row, values: row.values as ReadingValues, fields: await fieldsOf(row.versionId) };
   });
-}
+});
 
 /** Whether `readingId` is a reading `userId` filled in on the visit: a form they sent before. */
 export async function isMyReading(userId: string, visitId: string, readingId: string) {

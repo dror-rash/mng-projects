@@ -230,3 +230,75 @@ Feature: Hebrew and English
     When I reload the page
     Then I see the text "12,345 V"
     And the value "12,345 V" reads left to right
+
+  # Task 133: nothing on screen is left in English in Hebrew, the browser tab's title included.
+  @task:133
+  Scenario: Browser tab titles in Hebrew
+    Given I am signed in with an existing account
+    And my language cookie is set to "he"
+    And I have a project named "Panel upgrade"
+    When I open "/dashboard"
+    Then the browser tab title is "סקירה · Waypoint"
+    When I am on the "Panel upgrade" project page
+    Then the browser tab title is "פרויקט: Panel upgrade · Waypoint"
+    When I open "/dashboard/customers"
+    Then the browser tab title is "לקוחות · Waypoint"
+
+  @task:133
+  Scenario: Browser tab titles in English
+    Given I am signed in with an existing account
+    And I have a project named "Panel upgrade"
+    When I open "/dashboard"
+    Then the browser tab title is "Overview · Waypoint"
+    When I am on the "Panel upgrade" project page
+    Then the browser tab title is "Project: Panel upgrade · Waypoint"
+    When I open "/dashboard/customers"
+    Then the browser tab title is "Customers · Waypoint"
+
+  @task:133
+  Scenario: A page that isn't there, in Hebrew
+    Given I am signed in with an existing account
+    And my language cookie is set to "he"
+    When I open "/dashboard/no-such-page"
+    Then the page is right to left
+    And I see the text "הדף לא נמצא."
+    And the browser tab title is "404: הדף לא נמצא."
+
+  @task:133
+  Scenario: The error page in Hebrew
+    Given I am signed in with an existing account
+    And my language cookie is set to "he"
+    And I have a project named "Panel upgrade"
+    And the project "Panel upgrade" is at the stage "Quote"
+    When I am on the "Panel upgrade" project page
+    And the project "Panel upgrade" is deleted in another tab
+    And I tick "תמחיר חומרים וכוח אדם"
+    Then I see the heading "משהו השתבש"
+    And I see the "לנסות שוב" button
+
+  @task:133
+  Scenario: The menu's theme switch in Hebrew
+    Given I am signed in with an existing account
+    And my language cookie is set to "he"
+    When I open "/dashboard"
+    Then I see the "בהיר" button
+    And I see the "כהה" button
+    And I see the "לפי המערכת" button
+
+  # Owner, 2026-12-18: every page has its own tab title, not the zone's default; a record's page names the record.
+  @task:133
+  Scenario: Every page has its own tab title in Hebrew
+    Given I am signed in with an existing account
+    And my language cookie is set to "he"
+    And I have a customer "Acme Ltd" with status "Active" and tags "retail"
+    And I have a project named "Panel upgrade"
+    And the project has a task "Replace breaker"
+    When I am on the "Acme Ltd" customer page
+    Then the browser tab title is "לקוח: Acme Ltd · Waypoint"
+    When I am on the "Panel upgrade" project page
+    And I open the "Replace breaker" task
+    Then the browser tab title is "משימה: Replace breaker · Waypoint"
+    When I open "/dashboard/my-tasks"
+    Then the browser tab title is "המשימות שלי · Waypoint"
+    When I open "/dashboard/workspace/settings"
+    Then the browser tab title is "הגדרות סביבת העבודה · Waypoint"

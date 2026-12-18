@@ -5,7 +5,15 @@ import { ConfirmByName } from "./confirm-by-name";
 const meta = {
   title: "Components/ConfirmByName",
   component: ConfirmByName,
-  args: { name: "Acme Team", action: "Delete workspace" },
+  args: {
+    action: "Delete workspace",
+    label: "Type the name to confirm",
+    hint: (
+      <>
+        Type <strong className="font-semibold text-foreground">Acme Team</strong> to confirm. This can&apos;t be undone.
+      </>
+    ),
+  },
   decorators: [(Story) => <form onSubmit={(e) => e.preventDefault()}><Story /></form>],
 } satisfies Meta<typeof ConfirmByName>;
 
@@ -27,4 +35,13 @@ export const InHebrew: Story = {
     ),
   },
 };
-export const LongName: Story = { args: { name: "Acme Team — Northern Europe sales and customer success, 2026" } };
+export const LongName: Story = {
+  args: {
+    hint: (
+      <>
+        Type <strong className="font-semibold text-foreground">Acme Team — Northern Europe sales and customer success, 2026</strong> to
+        confirm. This can&apos;t be undone.
+      </>
+    ),
+  },
+};

@@ -20,7 +20,6 @@ export function DeleteWorkspaceForm({ workspaceId, name }: { workspaceId: string
     <form action={formAction}>
       <input type="hidden" name="workspaceId" value={workspaceId} />
       <ConfirmByName
-        name={name}
         action={t("delete")}
         label={t("confirmLabel")}
         hint={t.rich("confirmHint", { name, bdi: (chunks) => <strong dir="auto" className="font-semibold text-foreground">{chunks}</strong> })}

@@ -1,6 +1,7 @@
 import { Button } from "@repo/ui/button";
 import { Card } from "@repo/ui/card";
 import { FilterChip } from "@repo/ui/filter-chip";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -8,6 +9,7 @@ import { canChange, canSeeCustomers } from "@/features/access/scope";
 import { ClientMessages } from "@/features/language/client-messages";
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
+import { pageTitle } from "@/features/layout/page-title";
 import { firstParam, withParams } from "@/features/navigation/search-params";
 import { listCustomerNames } from "@/features/organizations/customer-names";
 import { listChecklistTicksForProjects } from "@/features/projects/checklist-queries";
@@ -32,6 +34,10 @@ export const dynamic = "force-dynamic";
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 const FILTER_KEYS = ["customer", "status", "stage", "overdue", "q", "view", "sort", "dir"] as const;
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageTitle("projects");
+}
 
 export default async function AllProjectsPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;

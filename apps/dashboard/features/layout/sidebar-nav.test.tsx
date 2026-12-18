@@ -15,7 +15,7 @@ const items = navFor("admin").map((item) => ({ ...item, label: LABELS[item.label
 
 function renderAt(pathname: string) {
   navigation.pathname = pathname;
-  render(<SidebarNav items={items} />);
+  render(<SidebarNav items={items} label="Dashboard" />);
 }
 
 describe("SidebarNav", () => {

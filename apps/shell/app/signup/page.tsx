@@ -1,7 +1,13 @@
 import { SignupForm } from "@/features/auth/signup-form";
 import { ClientMessages } from "@/features/language/client-messages";
 import { PageLanguageSwitch } from "@/features/language/page-language-switch";
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return { title: t("signup") };
+}
 
 export default async function SignupPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams;

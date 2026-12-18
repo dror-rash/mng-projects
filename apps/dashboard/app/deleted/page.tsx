@@ -1,6 +1,7 @@
 import { formatDateTime } from "@repo/i18n";
 import { Card } from "@repo/ui/card";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@repo/ui/table";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -11,9 +12,14 @@ import { RestoreForm } from "@/features/deleted/restore-form";
 import { ClientMessages } from "@/features/language/client-messages";
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
+import { pageTitle } from "@/features/layout/page-title";
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageTitle("deleted");
+}
 
 /**
  * The current workspace's deleted items (design rule 8): admins and auditors see them, admins restore them;

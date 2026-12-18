@@ -2,12 +2,14 @@ import { formatNumber } from "@repo/i18n";
 import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@repo/ui/card";
 import { StackedBar } from "@repo/ui/stacked-bar";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { canSeeCustomers } from "@/features/access/scope";
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
+import { pageTitle } from "@/features/layout/page-title";
 import { listChecklistTicksForProjects } from "@/features/projects/checklist-queries";
 import { needsActionSection } from "@/features/projects/needs-action-data";
 import { NeedsActionSection } from "@/features/projects/needs-action-section";
@@ -23,6 +25,10 @@ import { countTasksByProjectAndStatus, countWorkspaceOverview } from "@/features
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageTitle("overview", { inLayoutSegment: true });
+}
 
 const RECENT_PROJECTS = 5;
 

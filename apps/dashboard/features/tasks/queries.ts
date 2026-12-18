@@ -1,4 +1,5 @@
 import { alias, and, asc, customerLabelOf, desc, eq, getDb, getTableColumns, gte, isNull, lt, lte, ne, schema, type SQL, sql, withAccess } from "@repo/db";
+import { cache } from "react";
 
 import { canSeeProject } from "@/features/access/predicates";
 import { inCompanyGroup } from "@/features/organizations/queries";
@@ -48,14 +49,14 @@ export async function listProjectTasks(userId: string, projectId: string) {
 }
 
 /** The task with customer and assignee names, only if it belongs to `projectId` (not deleted). */
-export async function getProjectTask(userId: string, projectId: string, taskId: string) {
+export const getProjectTask = cache(async function getProjectTask(userId: string, projectId: string, taskId: string) {
   const [task] = await withAccess(userId, () =>
     selectWithNames().where(
       and(eq(schema.task.id, taskId), eq(schema.task.projectId, projectId), isNull(schema.task.deletedAt)),
     ),
   );
   return task ?? null;
-}
+});
 
 /** Open (not Done) tasks about one customer, across the workspace's projects `userId` can see, newest first. */
 export async function listCustomerOpenTasks(userId: string, workspaceId: string, organizationId: string) {

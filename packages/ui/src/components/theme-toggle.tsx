@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { cn } from "../lib/utils";
-import { type Theme, THEMES, themeCookie, themeLabel } from "../lib/theme";
+import { type Theme, THEMES, themeCookie } from "../lib/theme";
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 
@@ -15,11 +15,13 @@ function applyTheme(theme: Theme) {
 type ThemeToggleProps = {
   /** The theme the server rendered with (from the theme cookie). */
   theme: Theme;
+  /** The group's name and each theme's label, in the page's language (the zone's `ui.themeToggle`, task 133). */
+  labels: { label: string } & Record<Theme, string>;
   className?: string;
 };
 
 /** Light / Dark / System. Stores the choice in a cookie every zone reads, and applies it at once. */
-export function ThemeToggle({ theme: initial, className }: ThemeToggleProps) {
+export function ThemeToggle({ theme: initial, labels, className }: ThemeToggleProps) {
   const [theme, setTheme] = React.useState<Theme>(initial);
 
   // While on "system", follow OS changes without a reload.
@@ -38,7 +40,7 @@ export function ThemeToggle({ theme: initial, className }: ThemeToggleProps) {
   }
 
   return (
-    <div role="group" aria-label="Theme" className={cn("inline-flex rounded-md border p-0.5", className)}>
+    <div role="group" aria-label={labels.label} className={cn("inline-flex rounded-md border p-0.5", className)}>
       {THEMES.map((option) => (
         <button
           key={option}
@@ -50,7 +52,7 @@ export function ThemeToggle({ theme: initial, className }: ThemeToggleProps) {
             theme === option && "bg-secondary text-secondary-foreground",
           )}
         >
-          {themeLabel(option)}
+          {labels[option]}
         </button>
       ))}
     </div>

@@ -31,7 +31,7 @@ export async function changeStageAction(_prev: FormState, formData: FormData): P
     const project = await requireProjectAccess(session.user.id, String(formData.get("projectId") ?? ""));
     const choice = parseStageChoice(formData);
     if (!choice.ok || !choice.value) {
-      return invalid("Choose a stage", formData, "stage");
+      return { refused: "stage" as const };
     }
     const db = getDb();
     const [locked] = await db
@@ -61,6 +61,11 @@ export async function changeStageAction(_prev: FormState, formData: FormData): P
     }
     return { id: project.id };
   });
+  if ("refused" in result) {
+    // In the page's language (task 133): the stage bar sits outside any ClientMessages, like the question below.
+    const t = await getTranslations("projectForm");
+    return invalid(t("errors.chooseStage"), formData, "stage");
+  }
   if ("ask" in result && result.ask) {
     const t = await getTranslations("stageChecklist");
     return { error: t("openItems", { count: result.ask.open }), field: "confirm" };

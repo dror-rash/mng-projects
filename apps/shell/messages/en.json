@@ -1,4 +1,10 @@
 {
+  "meta": {
+    "template": "%s · Waypoint",
+    "default": "Waypoint",
+    "login": "Log in",
+    "signup": "Sign up"
+  },
   "login": {
     "heading": "Welcome back",
     "description": "Enter your credentials to access your projects and workspaces",

@@ -1,10 +1,12 @@
 import { Badge } from "@repo/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
+import { pageTitle } from "@/features/layout/page-title";
 import { dueState, formatDueDate, todayUtc } from "@/features/tasks/due-dates";
 import { byDueThenPriority } from "@/features/tasks/my-tasks";
 import { listMyOpenTasks } from "@/features/tasks/queries";
@@ -13,6 +15,10 @@ import { taskStatusLabelKey } from "@/features/tasks/task-status";
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageTitle("myTasks");
+}
 
 export default async function MyTasksPage() {
   const { session, workspace } = await requireWorkspace("/my-tasks");

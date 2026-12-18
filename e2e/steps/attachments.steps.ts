@@ -33,7 +33,10 @@ export function fileOf(name: string, size?: number) {
 const section = (page: Page) => page.getByRole("region", { name: "Photos and files", exact: true });
 
 /** The upload error under the buttons (Next.js also renders an empty role="alert" announcer). */
-export const uploadError = (page: Page) => page.getByRole("alert").filter({ hasText: /\S/ });
+// Not Next's route announcer (also role="alert"): it reads the page's title out after a refresh, now that pages have
+// their own titles (task 133).
+export const uploadError = (page: Page) =>
+  page.getByRole("alert").filter({ hasText: /\S/ }).and(page.locator(":not(#__next-route-announcer__)"));
 
 /** Picks the file (or a file on disk) with the hidden input behind the button, then waits for the upload to settle. */
 export async function addFile(page: Page, button: string, file: ReturnType<typeof fileOf> | string) {

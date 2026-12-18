@@ -14,11 +14,12 @@ export type { AppSidebarProps };
 /** `SidebarMenu` with the theme, the language and the messages read on the server. */
 export async function AppSidebar(props: AppSidebarProps) {
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
-  const [locale, nav, menu, ui, switcher, roleText] = await Promise.all([
+  const [locale, nav, menu, ui, themeText, switcher, roleText] = await Promise.all([
     getLocale(),
     getTranslations("nav"),
     getTranslations("menu"),
     getTranslations("ui.languageSwitch"),
+    getTranslations("ui.themeToggle"),
     getTranslations("workspaceSwitcher"),
     getTranslations("role"),
   ]);
@@ -31,7 +32,15 @@ export async function AppSidebar(props: AppSidebarProps) {
       theme={theme}
       locale={parseLocale(locale)}
       saveLanguage={chooseLanguageAction}
-      labels={{ menu: menu("label"), language: ui("label"), openMenu: menu("open"), closeMenu: menu("close"), logOut: menu("logOut") }}
+      labels={{
+        menu: menu("label"),
+        nav: menu("nav"),
+        language: ui("label"),
+        openMenu: menu("open"),
+        closeMenu: menu("close"),
+        logOut: menu("logOut"),
+        theme: { label: themeText("label"), light: themeText("light"), dark: themeText("dark"), system: themeText("system") },
+      }}
       switcherLabels={{
         label: switcher("label", { name: props.workspaceName }),
         otherWorkspace: switcher("otherWorkspace"),

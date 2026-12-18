@@ -1,9 +1,11 @@
 import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
+import { currentSession } from "@/features/auth/require-session";
 import { deleteAttachmentAction } from "@/features/attachments/actions";
 import { AttachmentUploader } from "@/features/attachments/attachment-uploader";
 import { AttachmentsSection } from "@/features/attachments/attachments-section";
@@ -11,6 +13,7 @@ import { listVisitAttachments } from "@/features/attachments/queries";
 import { ClientMessages } from "@/features/language/client-messages";
 import { pageLocale } from "@/features/language/page-locale";
 import { AppFrame } from "@/features/layout/app-frame";
+import { pageTitle } from "@/features/layout/page-title";
 import { recordWorkspace } from "@/features/layout/record-workspace";
 import { projectTabPath } from "@/features/projects/project-tabs";
 import { getProjectForUser } from "@/features/projects/queries";
@@ -28,6 +31,18 @@ export const dynamic = "force-dynamic";
  * A visit (task 058): the day, the site, who recorded it, who was there and the notes. Its author and
  * admins edit and delete it. A made-up visit, another project's, or one the user can't see: "Visit not found".
  */
+
+/** "Visit on <day>" in the tab (task 133), the day in the page's language; nothing for a visit I can't see. */
+export async function generateMetadata({ params }: { params: Promise<{ projectId: string; visitId: string }> }): Promise<Metadata> {
+  const { projectId, visitId } = await params;
+  const session = await currentSession();
+  if (!session) return {};
+  const project = await getProjectForUser(session.user.id, projectId);
+  const visit = project ? await getProjectVisit(session.user.id, project.id, visitId) : null;
+  if (!visit) return {};
+  return pageTitle("visit", { values: { date: formatDueDate(visit.visitedOn, await pageLocale()) } });
+}
+
 export default async function VisitPage({ params }: { params: Promise<{ projectId: string; visitId: string }> }) {
   const { projectId, visitId } = await params;
   const { session, workspace } = await requireWorkspace(`/projects/${projectId}/visits/${visitId}`);
