@@ -13,4 +13,4 @@ export {
   parseLocale,
 } from "./locale";
 export type { Messages } from "./catalogue";
-export { formatDateTime, formatDay, formatDayLong, formatDayShort, formatNumber } from "./format";
+export { formatDateTime, formatDay, formatDayLong, formatDayShort, formatNumber, type NumberFormatOptions } from "./format";

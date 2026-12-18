@@ -101,7 +101,7 @@ export function AttachmentsSection({
                       <div className="space-y-0.5">
                         <a href={`/dashboard/attachments/${file.id}`} dir="auto" className="font-medium hover:underline">{file.fileName}</a>
                         <div className="text-xs text-muted-foreground">
-                          {formatSize(file.sizeBytes)}
+                          <bdi dir="ltr">{formatSize(file.sizeBytes, locale)}</bdi>
                           {from(file) && <> · {from(file)}</>}
                         </div>
                       </div>
