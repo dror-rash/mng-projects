@@ -40,7 +40,8 @@ task makes sure nothing falls through the gaps between them, and that new Englis
 - [x] In Hebrew, the browser tab title of the overview, a project page and the customers page is in Hebrew.
 - [x] In Hebrew, the not-found page and the error page are in Hebrew.
 - [x] `pnpm lint` fails on a new English string in a dashboard component, and passes on the whole repo.
-- [ ] The Hebrew screenshots are attached to the PR, and the owner has signed off on the wording (pending: owner).
+- [x] The Hebrew screenshots are attached to the PR, and the owner has signed off on the wording (owner approved 2026-12-18).
+- [x] Every page in shell and dashboard has its own tab title in its language; a record's page names the record (owner, 2026-12-18).
 - [x] Every existing scenario passes unchanged in English.
 
 ## Security notes
@@ -58,9 +59,12 @@ Tech lead (2026-12-18):
   allowlist is `LITERAL_TEXT_ALLOWED` (Waypoint, its "W" mark, byte units); tests, stories and `.storybook` are not
   checked. It is a config block, `literalText`, that shell, dashboard, `packages/ui` and `packages/auth` add, so
   `apps/example-zone` stays out.
-- Titles: each zone's root layout has `generateMetadata` with a translated default and a `"%s · Waypoint"` template;
-  the overview, All projects, the customers page and a project page set their own title (the project's name isolated,
-  task 096). Other pages keep the zone's default title for now (parking lot).
+- Titles: each zone's root layout has `generateMetadata` with a translated default and a `"%s · Waypoint"` template.
+  After the owner's answer (2026-12-18) every page sets its own: `pageTitle` / `recordTitle` in
+  `features/layout/page-title.ts` read the `meta.titles` namespace; a record page reads the record's name with the
+  page's own access-checked query (wrapped in React `cache`, so title and page share one read per request) and
+  shows the zone's default for a record I can't see. `i18n/page-titles.test.ts` in each zone fails on a page
+  without its own title (shell `/` only redirects).
 - The dashboard gets its own `app/not-found.tsx` (Next's built-in 404 is English only), worded like the shell's, so
   every `notFound()` without a nearer page and every unknown `/dashboard/…` address is translated.
 - `error.tsx` is a client component outside any page's `ClientMessages`: the root layout gives it the `errorPage`
@@ -77,7 +81,7 @@ Tech lead (2026-12-18):
 ## Progress log
 - 2026-12-13 – Drafted at the owner's request to make Hebrew the next priority.
 - 2026-12-18 – Started (orchestrator, cloud session). Readiness: depends on 095–100 and 142, all merged. Scope defaults
-  **assumed, owner to confirm**: `apps/example-zone` out of scope; no Hebrew demo data (parking lot); wording is
+  assumed, then confirmed by the owner on 2026-12-18: `apps/example-zone` out of scope; no Hebrew demo data (parking lot); wording is
   natural, professional Israeli Hebrew for contractors and engineers, error text generic (SEC-09).
 - 2026-12-18 – Spec: five `@task:133` scenarios in `language.feature` (tab titles in Hebrew and English, the
   dashboard's not-found page and the error page in Hebrew, the menu's theme switch in Hebrew), red for the right
@@ -89,14 +93,17 @@ Tech lead (2026-12-18):
   were added to each language (dashboard 12, shell 4, `packages/ui` 4), then the rule became an error. A walk of
   40 Hebrew pages over the demo data (screenshots not committed) found no English left but typed data, the
   language switch's "English" and "Language" (on purpose, task 094), byte units and "UTC" after note times.
+- 2026-12-18 – Owner's answers: Hebrew wording approved; `apps/example-zone` stays out (a separate cleanup task
+  removes it); no Hebrew demo data; "UTC" after note times stays Latin; every page gets its own title.
+- 2026-12-18 – Every page titled: all 36 dashboard pages (16 records by name, a visit by its day) and the 2 shell pages; a new
+  `@task:133` scenario ("Every page has its own tab title in Hebrew", `docs(features)` commit) and the route-list tests
+  were red first.
 - 2026-12-18 – Review (orchestrator, own diff): ARCHITECTURE.md updated. No security-sensitive path beyond
   `packages/auth/eslint.config.mjs` (lint config only); the project title reads the project through
   `getProjectForUser` (`canSeeProject`, `withAccess`) and shows nothing for a project I can't see.
 
 ## Parking lot
-- Hebrew demo data (the demo seed's customer, site and project names): **assumed not wanted, owner to confirm**.
-- "UTC" after a note's time (`notes.at`, `deleted.at`) stays Latin in Hebrew: owner to say if it should read "שעון UTC" or go.
-- Titles for the remaining pages (task page, customer and site pages, forms, settings…): they show the zone's
-  translated default title for now.
+- Hebrew demo data: not wanted (owner, 2026-12-18).
+- "UTC" after a note's time (`notes.at`, `deleted.at`) stays Latin in Hebrew (owner, 2026-12-18).
 - Splitting `messages/<locale>.json` into one file per feature, so the translation lanes don't conflict on one JSON
   file (planner decides before 097–100 start in parallel).
