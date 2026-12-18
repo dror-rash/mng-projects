@@ -11,7 +11,7 @@ The one list of known security gaps and their status. The process that feeds it 
 | P0 – fix now | 0 | 0 | 0 | 5 | 0 |
 | P1 – before real customer data on `main` | 2 | 0 | 2 | 10 | 0 |
 | P2 – hardening | 22 | 0 | 2 | 1 | 0 |
-| P3 – info / decide | 20 | 0 | 0 | 1 | 0 |
+| P3 – info / decide | 21 | 0 | 0 | 1 | 0 |
 
 Counted from the rows below (2026-12-18). "Fixed" includes SEC-14 and SEC-17, merged but not live until the owner applies their Terraform, and rows whose code part is fixed with an owner setting left in the row (SEC-11, SEC-15).
 
@@ -108,6 +108,7 @@ No Critical findings. One High (SEC-01). Nothing in the review showed one worksp
 | SEC-63 | Info | A sign-in refused by the lockout (task 090's 429, thrown in a before hook) skips `authEvents`' after hooks, so it writes no `auth.login.failed` line: a lockout flood is invisible in the auth-event logs (it is still rate-limited). Task 097 made the field checks log their own refusals (`logAuthFailure`); the lockout could do the same | Auth | open | task 097 review (AUTH-1) |
 | SEC-64 | Info | `translateError` (`apps/dashboard/features/forms/error-text.ts`) shows any error that isn't a catalogue key as it is, and since task 100 the photo and file uploader relies on it for upload refusals (`startUploadAction` / `finishUploadAction`). The errors come only from server constants and React escapes them, so nothing is injectable today; the risk is a namespace mismatch (a key whose namespace the page didn't pass to `ClientMessages`) showing a raw key to the user | Dashboard / i18n | open (accepted for now: the dev check logs a missing key outside production) | task 100 review (WEB-1) |
 | SEC-65 | Info | Dependabot ignores `@next/env` semver-major updates (task 144, `.github/dependabot.yml`), so it also holds back a security PR whose fix exists only in a new `@next/env` major; and the next major `next` bump must move `@next/env` by hand in `apps/shell`, `apps/dashboard` and `apps/example-zone` | Supply chain | open (bump `@next/env` in the same PR as `next`) | task 144 review (SUP-1) |
+| SEC-66 | Info | Admin-typed single-line text (a reading field's unit, label, options) keeps Unicode bidi controls (U+202A–U+202E, U+2066–U+2069, U+200E/U+200F): `cleanText` strips only C0 controls. A workspace admin could type a unit that visually reorders the number shown before it on a reading (`readingValueShown`, `<dd dir="auto">`), e.g. make "230" look like "032" to other members. Display only: React escapes it, stored values are unchanged, same workspace only. Fix: strip bidi overrides/isolates in `cleanText` for single-line fields, or isolate the unit | Dashboard / i18n | open | task 142 review (WEB-1) |
 
 ## Change log
 - 2026-11-08 – Register created from the first full review (41 gaps: 1 High, 12 Medium, rest Low/Info).
