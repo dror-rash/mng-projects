@@ -182,13 +182,13 @@ const repoPlugin = { rules: { "logical-css": logicalCss, "no-literal-text": noLi
 
 /**
  * No hard-coded screen text (task 133). The zones and packages that show screens add it to their config:
- * `export default [...config, literalText]` (shell, dashboard, `packages/ui`, `packages/auth`).
+ * `export default [...config, literalText]` (shell, dashboard, `packages/ui`, `packages/auth`). An error: `pnpm lint` fails.
  */
 export const literalText = {
   files: ["**/*.{jsx,tsx}"],
   ignores: ["**/*.test.{ts,tsx}", "**/*.stories.{ts,tsx}", "**/.storybook/**"],
   plugins: { repo: repoPlugin },
-  rules: { "repo/no-literal-text": "warn" },
+  rules: { "repo/no-literal-text": "error" },
 };
 
 /** Shared flat config. Apps/packages: `export { default } from "@repo/config/eslint.mjs"` */
