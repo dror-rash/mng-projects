@@ -30,12 +30,12 @@
 - SEC-49 (next-intl's native build dependencies).
 
 ## Acceptance criteria
-- [ ] `pnpm why -r tinypool` finds nothing (or only versions ≥2.1.2), and `pnpm audit --prod --audit-level=high` exits 0 with `ignoreGhsas` no longer listing GHSA-5gmw-xhrv-c9v3 or GHSA-85c8-ppgw-ccpr.
-- [ ] Every installed `vitest` is ≥4.1.12; SEC-43 is `fixed`, SEC-60 updated.
-- [ ] `use-intl`, `@eloqnt/icu-minify` and (if still present) `icu-minify` resolve to versions consistent with next-intl 4.17.2 (one version of each in the lockfile); the decision and its reason are recorded in SEC-50.
-- [ ] `.github/dependabot.yml` ignores `@next/env` semver-major updates; `infra/scripts/test-workflows.sh` passes.
-- [ ] `pnpm install --frozen-lockfile` succeeds; lint, typecheck, unit tests and `pnpm build` pass; `docs/features/language.feature` passes locally in small batches (the full suite is CI `e2e`).
-- [ ] The register's counts match its rows; a change-log line is added.
+- [x] `pnpm why -r tinypool` finds nothing (or only versions ≥2.1.2), and `pnpm audit --prod --audit-level=high` exits 0 with `ignoreGhsas` no longer listing GHSA-5gmw-xhrv-c9v3 or GHSA-85c8-ppgw-ccpr.
+- [x] Every installed `vitest` is ≥4.1.12; SEC-43 is `fixed`, SEC-60 updated.
+- [x] `use-intl`, `@eloqnt/icu-minify` and (if still present) `icu-minify` resolve to versions consistent with next-intl 4.17.2 (one version of each in the lockfile); the decision and its reason are recorded in SEC-50.
+- [x] `.github/dependabot.yml` ignores `@next/env` semver-major updates; `infra/scripts/test-workflows.sh` passes.
+- [x] `pnpm install --frozen-lockfile` succeeds; lint, typecheck, unit tests and `pnpm build` pass; `docs/features/language.feature` passes locally in small batches (the full suite is CI `e2e`).
+- [x] The register's counts match its rows; a change-log line is added.
 - [ ] CI `verify`, `e2e` and `security` pass.
 - [ ] Dependabot PR #162 is closed with a comment pointing at the new rule (after merge; done by the orchestrator).
 
@@ -47,5 +47,6 @@ No data or roles touched. The diff touches dependencies and `.github/` (security
 
 ## Progress log
 - 2026-12-18 – Planner: READY after text corrections (applied). Started in lane 1.
+- 2026-12-18 – Implementer: `test-workflows.sh` check (+2 probes) that Dependabot ignores `@next/env` majors, red first (182 passed, 4 failed), then the `ignore:` rule (186 passed). `pnpm why -r tinypool` empty, every importer on vitest 4.1.12; `ignoreGhsas`/`auditConfig` removed; `pnpm audit --prod --audit-level=high` exits 0 (2 moderate: esbuild via drizzle-kit, semver 6.3.1 via next's styled-jsx, noted in SEC-60). The three next-intl overrides dropped rather than pinned: the only newly resolved version is `use-intl` 4.16.2 (published 2026-12-10, outside SEC-54's wait); `@eloqnt/icu-minify` stays 4.16.1, `icu-minify` leaves the tree. Lockfile regenerated with pnpm 10.34.9 (72 `libc:` lines, as on `main`); pnpm 10.18's `--frozen-lockfile` passes. Lint, typecheck, unit (1268 tests), build, and `language.feature` (20 scenarios in 4 batches) pass locally. Register: SEC-43 and SEC-50 `fixed (PR pending)`, SEC-60 updated, counts recomputed.
 
 ## Parking lot
