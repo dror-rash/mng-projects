@@ -11,7 +11,7 @@ The one list of known security gaps and their status. The process that feeds it 
 | P0 – fix now | 0 | 0 | 0 | 5 | 0 |
 | P1 – before real customer data on `main` | 2 | 0 | 2 | 10 | 0 |
 | P2 – hardening | 22 | 0 | 2 | 0 | 1 |
-| P3 – info / decide | 22 | 0 | 0 | 0 | 0 |
+| P3 – info / decide | 23 | 0 | 0 | 0 | 0 |
 
 Counted from the rows below (2026-12-18). "Fixed" includes SEC-14 and SEC-17, merged but not live until the owner applies their Terraform, and rows whose code part is fixed with an owner setting left in the row (SEC-11, SEC-15).
 
@@ -109,6 +109,7 @@ No Critical findings. One High (SEC-01). Nothing in the review showed one worksp
 | SEC-64 | Info | `translateError` (`apps/dashboard/features/forms/error-text.ts`) shows any error that isn't a catalogue key as it is, and since task 100 the photo and file uploader relies on it for upload refusals (`startUploadAction` / `finishUploadAction`). The errors come only from server constants and React escapes them, so nothing is injectable today; the risk is a namespace mismatch (a key whose namespace the page didn't pass to `ClientMessages`) showing a raw key to the user | Dashboard / i18n | open (accepted for now: the dev check logs a missing key outside production) | task 100 review (WEB-1) |
 | SEC-65 | Info | No Dependabot `docker` ecosystem watches the pinned images (task 146): `node:22-alpine` and `postgres:16.15` (ECR Public's mirror), `fsouza/fake-gcs-server` and `moby/buildkit` (Docker Hub) are pinned by digest and refreshed by hand, so a security fix in a base image lands only when someone refreshes it | Supply chain | open (refresh: `infra/README.md`, "Container images"; a `docker` ecosystem in `.github/dependabot.yml` would raise the PRs) | task 146 review (INF-2) |
 | SEC-66 | Low | Docker Hub is still on the path for two images (task 146's exceptions, pinned by digest): `fsouza/fake-gcs-server` in every CI e2e job and `moby/buildkit` in the deploy's buildx setup, so a Docker Hub outage or anonymous rate limit can still block CI or a deploy | CI/CD | open (remedy: an Artifact Registry remote repository for Docker Hub, or a Docker Hub login in CI; both cost money or a secret, out of scope for the POC) | task 146 review |
+| SEC-67 | Info | Task 146's image guard (`infra/scripts/test-workflows.sh`) blocks Docker Hub only: it doesn't hold images to an allow-list of registries or require a digest on every image (another registry's image passes by tag), and it can't see other pull tools (`podman`, `crane`, `skopeo`, buildx `--build-context docker-image://`), images that third-party container actions pull, or the parser's text-matching gaps (`image:` value on the next plain line, flow sequences, `docker \` continuations; `infra/README.md`, "Container images") | Supply chain | open (remedy: a later check that every external image is pinned by digest from an approved registry) | task 146 review (INF-3, INF-4) |
 
 ## Change log
 - 2026-11-08 – Register created from the first full review (41 gaps: 1 High, 12 Medium, rest Low/Info).
@@ -147,3 +148,4 @@ No Critical findings. One High (SEC-01). Nothing in the review showed one worksp
 - 2026-12-16 – Task 140: GHSA-p4f5-76q4-ffq7 (critical, vite <7.3.8, through better-auth's optional `vitest` peer, SEC-43's path) failed CI `security`; fixed with a `vite@7` → `^7.3.8` override (7.3.8 published 2026-11-09, outside SEC-54's wait). No new row.
 - 2026-12-17 – Task 097 security review: AUTH-1 (field-check refusals unlogged) fixed in the PR; SEC-63 added (Info): lockout refusals are unlogged the same way. SEC-09's sign-up message is unchanged, now from the catalogue. P3 open 18 → 19.
 - 2026-12-18 – Task 146 (CI images from a mirror) security review: SEC-65 (Info, INF-2: no Dependabot `docker` ecosystem, digests refreshed by hand) and SEC-66 (Low, P3: fake-gcs-server and BuildKit still come from Docker Hub) added; INF-1 and SUP-1..3 fixed in the PR (BuildKit and fake-gcs-server pinned by digest, stricter image checks). P3 open 19 → 22 (SEC-64, task 100, wasn't counted).
+- 2026-12-18 – Task 146 fix round 2: SEC-67 (Info, INF-3/INF-4) added: the image guard blocks Docker Hub but has no registry allow-list or digest-everywhere rule, and other pull tools are out of its reach. Dockerfile `--from=` images are now held to the same rule as `FROM` (INF-3). P3 open 22 → 23.
