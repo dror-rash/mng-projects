@@ -284,3 +284,20 @@ Feature: Hebrew and English
     Then I see the "בהיר" button
     And I see the "כהה" button
     And I see the "לפי המערכת" button
+
+  # Owner, 2026-12-18: every page has its own tab title, not the zone's default; a record's page names the record.
+  @task:133
+  Scenario: Every page has its own tab title in Hebrew
+    Given I am signed in with an existing account
+    And my language cookie is set to "he"
+    And I have a customer "Acme Ltd" with status "Active" and tags "retail"
+    And I have a project named "Panel upgrade"
+    And the project has a task "Replace breaker"
+    When I am on the "Acme Ltd" customer page
+    Then the browser tab title is "לקוח: Acme Ltd · Waypoint"
+    When I open the "Replace breaker" task
+    Then the browser tab title is "משימה: Replace breaker · Waypoint"
+    When I open "/dashboard/my-tasks"
+    Then the browser tab title is "המשימות שלי · Waypoint"
+    When I open "/dashboard/workspace/settings"
+    Then the browser tab title is "הגדרות סביבת העבודה · Waypoint"
