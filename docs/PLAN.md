@@ -263,3 +263,4 @@ Owner decisions (2026-11-11):
 - 2026-12-17 – Task 098 done (PR #180): overview, projects and tasks in Hebrew.
 - 2026-12-17 – Task 100 in review (lane 1): visits, photos and files, reports, reading forms and readings in Hebrew and English; upload refusals and form errors as catalogue keys; typed labels and file names stay as typed and isolated.
 - 2026-12-17 – Task 100 done (PR #183): visits, files, reports, reading forms and readings in Hebrew. With 097–099, every page now follows the chosen language.
+- 2026-12-18 – Task 143 in review (lane 4): the auth unit tests no longer run Better Auth's scrypt (a cheap test-only hasher), so the sign-in lockout test no longer times out in CI `verify`; production hashing unchanged.
