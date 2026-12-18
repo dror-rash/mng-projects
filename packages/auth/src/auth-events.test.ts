@@ -5,6 +5,7 @@ import { memoryAdapter } from "better-auth/adapters/memory";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { authEvents } from "./auth-events";
+import { testPassword } from "./test-password";
 
 // Business events for sign-up, sign-in and sign-out (task 137, A5): one INFO line per outcome, with an event and
 // the feature, never who: no email, name or user id. Through Better Auth's handler, with the in-memory adapter.
@@ -23,7 +24,7 @@ function setUp() {
     database: memoryAdapter({ user: [], session: [], account: [], verification: [] }),
     secret: "a-test-secret-that-is-long-enough-for-better-auth",
     baseURL,
-    emailAndPassword: { enabled: true },
+    emailAndPassword: { enabled: true, password: testPassword },
     rateLimit: { enabled: false },
     plugins: [authEvents()],
   });
