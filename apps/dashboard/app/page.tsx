@@ -2,6 +2,7 @@ import { formatNumber } from "@repo/i18n";
 import { Button } from "@repo/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@repo/ui/card";
 import { StackedBar } from "@repo/ui/stacked-bar";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -23,6 +24,12 @@ import { countTasksByProjectAndStatus, countWorkspaceOverview } from "@/features
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  // The root layout's title template doesn't reach a page in the layout's own segment (Next): apply it here.
+  const [t, meta] = await Promise.all([getTranslations("overview"), getTranslations("meta")]);
+  return { title: { absolute: meta("template").replace("%s", t("overview")) } };
+}
 
 const RECENT_PROJECTS = 5;
 

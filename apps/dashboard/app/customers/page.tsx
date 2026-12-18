@@ -1,5 +1,6 @@
 import { Button } from "@repo/ui/button";
 import { FilterChip } from "@repo/ui/filter-chip";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -14,6 +15,11 @@ import { sameTag } from "@/features/organizations/tag-list";
 import { requireWorkspace } from "@/features/workspaces/require-workspace";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("customers");
+  return { title: t("heading") };
+}
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 

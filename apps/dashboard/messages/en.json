@@ -1,4 +1,9 @@
 {
+  "meta": {
+    "template": "%s · Waypoint",
+    "default": "Dashboard · Waypoint",
+    "project": "Project: {name}"
+  },
   "nav": {
     "overview": "Overview",
     "allProjects": "All projects",
@@ -8,7 +13,8 @@
     "label": "Menu",
     "open": "Open menu",
     "close": "Close menu",
-    "logOut": "Log out"
+    "logOut": "Log out",
+    "nav": "Dashboard"
   },
   "projectStage": {
     "inquiry": "Inquiry",
@@ -575,7 +581,8 @@
       "notAParentChoice": "Choose a company from the list",
       "hasSubCompanies": "{name} has sub-companies, so it can't be part of another company.",
       "parentProjectsAtSites": "Projects of {parent} are at its sites: {projects}"
-    }
+    },
+    "websitePlaceholder": "example.com"
   },
   "customerPage": {
     "breadcrumb": "Breadcrumb",
@@ -897,7 +904,8 @@
       "restoreParentFirst": "Restore its parent first",
       "restoreCustomerFirst": "Restore its customer first",
       "restoreSiteFirst": "Restore its site first",
-      "restoreVisitFirst": "Restore its visit first"
+      "restoreVisitFirst": "Restore its visit first",
+      "restoreSiteCustomerFirst": "Restore its site's customer first"
     }
   },
   "deletedKind": {
@@ -912,5 +920,14 @@
     "visit": "Visit",
     "attachment": "Photo or file",
     "report": "Report"
+  },
+  "errorPage": {
+    "heading": "Something went wrong",
+    "body": "Please try again. If it keeps happening, reload the page.",
+    "retry": "Try again"
+  },
+  "notFound": {
+    "title": "404",
+    "message": "This page could not be found."
   }
 }

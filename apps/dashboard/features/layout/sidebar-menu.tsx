@@ -45,7 +45,16 @@ export type SidebarMenuProps = AppSidebarProps & {
   locale: Locale;
   /** Saves my language choice (task 095); the server passes `chooseLanguageAction`. */
   saveLanguage?: (locale: Locale) => Promise<unknown>;
-  labels: { menu: string; language: string; openMenu: string; closeMenu: string; logOut: string };
+  /** Translated: the menu's and the nav's names, the controls' labels and the theme switch's (task 133). */
+  labels: {
+    menu: string;
+    nav: string;
+    language: string;
+    openMenu: string;
+    closeMenu: string;
+    logOut: string;
+    theme: { label: string } & Record<Theme, string>;
+  };
   /**
    * The workspace switcher's text, translated (task 099): its link's name ("Acme: switch workspace"), what it says
    * on another workspace's record, and my role.
@@ -92,7 +101,7 @@ export function SidebarMenu({ email, name, workspaceName, otherWorkspace = false
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <LanguageSwitch locale={locale} label={labels.language} save={saveLanguage} />
-        <ThemeToggle theme={theme} />
+        <ThemeToggle theme={theme} labels={labels.theme} />
       </div>
       <SignOutButton label={labels.logOut} />
     </div>
@@ -100,7 +109,7 @@ export function SidebarMenu({ email, name, workspaceName, otherWorkspace = false
 
   const panel = (
     <SidebarPanel top={switcher} bottom={account}>
-      <SidebarNav items={items} />
+      <SidebarNav items={items} label={labels.nav} />
     </SidebarPanel>
   );
 

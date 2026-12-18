@@ -18,7 +18,15 @@ const props: SidebarMenuProps = {
   items: navFor("admin").map((item) => ({ ...item, label: item.labelKey })),
   theme: "light",
   locale: "en",
-  labels: { menu: "Menu", nav: "Dashboard", language: "Language", openMenu: "Open menu", closeMenu: "Close menu", logOut: "Log out" },
+  labels: {
+    menu: "Menu",
+    nav: "Dashboard",
+    language: "Language",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    logOut: "Log out",
+    theme: { label: "Theme", light: "Light", dark: "Dark", system: "System" },
+  },
   switcherLabels: { label: "Acme Solar: switch workspace", otherWorkspace: "in another workspace", role: "Admin" },
 };
 
