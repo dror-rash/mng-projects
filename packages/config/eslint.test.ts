@@ -94,3 +94,67 @@ describe("the logical-css lint rule", () => {
     expect(lint(code)).toEqual([]);
   });
 });
+
+/** The no-literal-text rule (task 133): screen text comes from the catalogues, never typed into JSX. */
+describe("the no-literal-text lint rule", () => {
+  const TEXT_RULE = "repo/no-literal-text";
+
+  function lintText(code: string, filename = "apps/dashboard/features/example.tsx") {
+    const linter = new Linter({ configType: "flat" });
+    return linter
+      .verify(code, [...shared.default, shared.literalText], { filename })
+      .filter((message) => message.ruleId === TEXT_RULE);
+  }
+
+  it("refuses English text in JSX", () => {
+    expect(lintText("export const A = () => <p>Something went wrong</p>;\n")).toHaveLength(1);
+  });
+
+  it("refuses Hebrew text in JSX too: both languages come from the catalogues", () => {
+    expect(lintText("export const A = () => <p>משהו השתבש</p>;\n")).toHaveLength(1);
+  });
+
+  it("refuses a string literal as a JSX child", () => {
+    expect(lintText(`export const A = () => <p>{"Try again"}</p>;\n`)).toHaveLength(1);
+    expect(lintText("export const A = () => <p>{`Try again`}</p>;\n")).toHaveLength(1);
+  });
+
+  it.each(["aria-label", "title", "placeholder", "alt"])("refuses English text in the %s attribute", (attribute) => {
+    expect(lintText(`export const A = () => <input ${attribute}="Search projects" />;\n`)).toHaveLength(1);
+    expect(lintText(`export const A = () => <input ${attribute}={"Search projects"} />;\n`)).toHaveLength(1);
+  });
+
+  it("refuses a literal title in the page metadata", () => {
+    expect(lintText(`export const metadata = { title: "Waypoint Dashboard" };\n`, "apps/dashboard/app/layout.tsx")).toHaveLength(1);
+  });
+
+  it("names the catalogue in its message", () => {
+    expect(lintText("export const A = () => <p>Hello</p>;\n").at(0)?.message).toContain("catalogue");
+  });
+
+  it("allows translated text, punctuation, numbers and whitespace", () => {
+    const code = `export const A = ({ t }: { t: (k: string) => string }) => (
+  <p aria-label={t("label")} title={t("title")}>
+    {t("heading")} · {3} – / ( ) 12
+  </p>
+);\n`;
+    expect(lintText(code)).toEqual([]);
+  });
+
+  it("allows the brand name, the brand mark and byte units", () => {
+    const code = `export const A = () => <span aria-hidden="true">W<b>Waypoint</b><bdi dir="ltr">KB</bdi><i>MB</i><i>GB</i><i>B</i></span>;\n`;
+    expect(lintText(code)).toEqual([]);
+  });
+
+  it("leaves other attributes and plain strings alone", () => {
+    const code = `export const label = "Search";\nexport const A = () => <input type="search" name="q" className="ms-2" data-state="open" />;\n`;
+    expect(lintText(code)).toEqual([]);
+  });
+
+  it.each(["apps/dashboard/features/example.test.tsx", "packages/ui/src/components/button.stories.tsx"])(
+    "does not check %s",
+    (filename) => {
+      expect(lintText("export const A = () => <p>Hello</p>;\n", filename)).toEqual([]);
+    },
+  );
+});
