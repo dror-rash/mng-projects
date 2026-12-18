@@ -19,6 +19,8 @@
 #    the browser's preflight is refused and uploads break.
 # 6) The e2e gate (task 138): ci.yml's `e2e` job runs whatever happened to the shards and the db job, and passes
 #    only if each succeeded (skipped only on a docs-only PR; infra/scripts/ci-e2e-gate.sh).
+# 7) Image sources (task 146): no image comes from Docker Hub but a short exception list, Postgres comes from ECR
+#    Public's mirror by digest, and ci.yml and docker-compose.yml run the same Postgres and fake-gcs-server images.
 # Text checks on the repository files (no YAML parser needed). Probes at the end run the checks on a copy with
 # one change each and expect the matching check to fail. Run: bash infra/scripts/test-workflows.sh
 set -u
@@ -491,11 +493,224 @@ release_before_deploy() {
 }
 check "RELEASE is set before the first deploy-service.sh" release_before_deploy
 
+# --- Image sources (task 146) ---
+# Docker Hub's anonymous rate limit and outages failed whole CI runs, so no image the workflows, docker-compose.yml
+# or the Dockerfile pull comes from Docker Hub (a bare name:tag, name/name:tag, docker.io/…, index.docker.io/…,
+# registry-1.docker.io/…, any of them with a :port, library/…), except the repositories below, whose publishers push
+# to Docker Hub only; those must be pinned by digest. Image references read: image: keys, bare or quoted, in a key
+# position (block or flow style, and a folded/literal block scalar's next line), a job's container: <image>
+# shorthand (at a job's indent, 4 spaces, which the indentation check holds every workflow to, or after { or , in
+# flow style), uses: docker://<image>, driver-opts image=, docker run/create/pull arguments (after docker's global
+# options too; split into shell words), each of these read with and without trailing comments; and the
+# Dockerfile's FROM, --from= and # syntax= lines. A reference made of a variable can't be told apart, so it fails
+# too. Not read (infra/README.md, "Container images"): an image: whose value is on the next plain line, flow
+# sequences, YAML explicit keys (? image) and quoted keys with escapes ("im\x61ge"), a "docker \" continued before
+# its run/create/pull, other tools (podman, crane, skopeo, buildx --build-context docker-image://) and the images
+# inside third-party container actions.
+DOCKER_HUB_EXCEPTIONS=(
+  # CI's and compose's local storage server. fsouza's release workflow (.github/workflows/docker-push.yml) logs in
+  # to Docker Hub only; nothing at ghcr.io/fsouza or public.ecr.aws/fsouza.
+  fsouza/fake-gcs-server
+  # BuildKit, deploy.yml's docker/setup-buildx-action (docker-container driver, driver-opts: image=). moby's release
+  # workflow (.github/workflows/buildkit.yml) pushes to docker.io only.
+  moby/buildkit
+)
+# Prints each image reference in a file, a tab, its Docker Hub repository ("-": another registry; "?": a
+# variable; never empty, so read splits the tabs right), a tab, and where it was found (FROM, --from, syntax,
+# image:, container:, uses:, image=, docker).
+image_refs() {
+  perl -MText::ParseWords=shellwords -0777 -ne '
+    sub hub { my $r = shift; return "?" if $r =~ /\$/; $r =~ s/\@.*//; my @p = split m{/}, $r; $p[-1] =~ s/:[^:]*$//;
+      return "library/$p[0]" if @p == 1;
+      (my $host = lc $p[0]) =~ s/:\d+$//;   # docker.io:443/… is still Docker Hub
+      if ($host =~ /^(docker\.io|index\.docker\.io|registry-1\.docker\.io|registry\.hub\.docker\.com)$/) {
+        shift @p; unshift @p, "library" if @p == 1; return lc join "/", @p }
+      return lc join "/", @p if $p[0] !~ /[.:]/ && $p[0] ne "localhost";
+      return "-" }
+    my @refs;
+    if ($ARGV =~ m{(^|/)Dockerfile[^/]*$}) {
+      s/\\\n/ /g; my %stages;
+      for my $l (split /\n/) {
+        # A parser directive names the frontend image (read anywhere, not only at the top: stricter is fine).
+        if ($l =~ /^\s*#\s*syntax\s*=\s*(\S+)/i) { push @refs, [$1, "syntax"]; next }
+        next if $l =~ /^\s*#/; my @w = split " ", $l; next unless @w;
+        if (uc $w[0] eq "FROM") {
+          my $i = 1; $i++ while $i < @w && $w[$i] =~ /^--/; my $img = $w[$i] // "";
+          push @refs, [$img, "FROM"] unless $stages{lc $img} || $img eq "scratch" || $img eq "";
+          for my $j ($i + 1 .. $#w - 1) { $stages{lc $w[$j + 1]} = 1 if uc $w[$j] eq "AS" }
+          next;
+        }
+        for my $w (@w) {
+          next unless $w =~ /(^|,)--?from=/ || $w =~ /^--mount=.*from=/;
+          (my $img = $w) =~ s/.*from=//; $img =~ s/,.*//;
+          push @refs, [$img, "--from"] unless $stages{lc $img} || $img =~ /^\d+$/;
+        }
+      }
+    } else {
+      # Whole-line comments go; a trailing " #…" goes too, but it may sit inside a quoted shell string
+      # (echo "step #1"; docker pull x), so docker commands are also read from the text with it kept ($kept).
+      s/^[ \t]*#.*$//mg; my $kept = $_; s/[ \t]+#.*$//mg;
+      # The key (bare or quoted) in a key position only: at the start of a line (after "- " too), or right after
+      # { or , in flow style; so "- name: Push the image: x" and "echo image: x" are text, not keys.
+      my $key = sub { my $k = shift; qr/(?:^[ \t]*(?:-[ \t]+)?|[{,][ \t]*)(?:$k|"$k"|\x27$k\x27)[ \t]*:/m };
+      # A job'"'"'s container: <image> shorthand at a job'"'"'s indent (4 spaces under jobs.<id>; the check below holds
+      # every workflow to 2-space indentation), or after { or , (a flow-style job); an action'"'"'s with: input of
+      # that name sits deeper. The mapping form is an image: key.
+      my ($image, $container) = ($key->("image"), qr/(?:^    |[{,][ \t]*)(?:container|"container"|\x27container\x27)[ \t]*:/m);
+      # Each kind is read from the text without trailing comments and from the text with them kept (a " #" may sit
+      # inside a quoted value: {name: "a #b", image: x}); the union, each reference once per kind.
+      my %seen;
+      my $add = sub { push @refs, [$_[0], $_[1]] unless $seen{"$_[1]\t$_[0]"}++ };
+      for my $text ($_, $kept) {
+        # image: in block or flow style, or as a >- / | block scalar (its next line).
+        $add->($1, "image:") while $text =~ /$image[ \t]*(?:[>|][-+1-9]*[ \t]*\n\s*)?["\x27]?([^"\x27\s,{}\[\]]+)/mg;
+        $add->($1, "container:") while $text =~ /$container[ \t]*["\x27]?([^"\x27\s,{}\[\]]+)/mg;
+        $add->($1, "uses:") while $text =~ /uses:[ \t]*["\x27]?docker:\/\/([^"\x27\s]+)/mg;
+        $add->($1, "image=") while $text =~ /(?:^|[\s,"\x27|])image=([^\s,"\x27]+)/mg;
+      }
+      # docker run/create options that take a value. An option missing here fails safe: its value is read as the
+      # image, which resolves to Docker Hub (a bare word) and fails the check; add the option here then.
+      my %valued = map { $_ => 1 } qw(-p --publish -v --volume -e --env --env-file --name --network --net -w --workdir
+        -u --user --entrypoint --platform --mount -l --label --label-file --health-cmd --health-interval
+        --health-timeout --health-retries --restart -m --memory --cpus --add-host -h --hostname --log-driver --log-opt
+        --tmpfs --device --ulimit --shm-size --pull --cap-add --cap-drop --security-opt --stop-signal --stop-timeout
+        --group-add --dns --expose --link --volumes-from --ipc --pid --runtime --gpus -a --attach);
+      # docker'"'"'s global options (--context x, -H host, --debug, …) may come before the command.
+      # Read with and without the trailing-comment strip, and take the union (fails safe: a comment that names
+      # a docker command is read as one). Each line is split into words like a shell would (shellwords: -v "my
+      # dir:/x" is one value); a line with an unbalanced quote falls back to splitting on spaces.
+      for my $text ($_, $kept) {
+        while ($text =~ /\bdocker(?:\s+-\S+(?:\s+[^-\s]\S*)?)*\s+(?:container\s+|image\s+)?(?:run|create|pull)\b/g) {
+          my $skip = 0;
+          LINE: for my $l (split /\n/, substr($text, pos($text))) {
+            my @w = shellwords($l); @w = split " ", $l unless @w;
+            for my $w (@w) {
+              $w =~ s/^["\x27]+|["\x27]+$//g;
+              next if $w eq "\\" || $w eq "";
+              if ($skip) { $skip = 0; next }
+              if ($w =~ /^-/) { $skip = ($w !~ /=/ && $valued{$w}) ? 1 : 0; next }
+              $add->($w, "docker"); last LINE;
+            }
+          }
+        }
+      }
+    }
+    print "$_->[0]\t", hub($_->[0]), "\t$_->[1]\n" for @refs;
+  ' "$1"
+}
+no_docker_hub_images() { # files...
+  local f ref hub kind n=0 bad=0
+  for f in "$@"; do
+    while IFS=$'\t' read -r ref hub kind; do
+      n=$((n + 1))
+      [ "$hub" = "-" ] && continue
+      if [ "$hub" != "?" ] && printf '%s\n' "${DOCKER_HUB_EXCEPTIONS[@]}" | grep -qxF -- "$hub"; then
+        # An exception is still pinned: a digest, so a tag moved on Docker Hub can't change what runs.
+        [[ "$ref" =~ @sha256:[0-9a-f]{64}$ ]] && continue
+        echo "Docker Hub exception without a digest: $ref (${f#"$ROOT"/})"; bad=1; continue
+      fi
+      echo "from Docker Hub: $ref ($kind, ${f#"$ROOT"/})"; bad=1
+    done < <(image_refs "$f")
+  done
+  [ "$n" -gt 0 ] && [ "$bad" -eq 0 ]
+}
+COMPOSE="$ROOT/docker-compose.yml"
+# The container: shorthand above is read at 4 spaces: so every workflow indents its jobs by 2 (each job a block
+# mapping, `  <id>:` alone on its line) and each job's keys by 4. A job at 3 or 4 spaces, or a flow-style job
+# ({runs-on: x, container: y}), fails here.
+two_space_jobs() { # files...
+  local f
+  for f in "$@"; do
+    perl -ne '
+      if (/^jobs:[ \t]*(#.*)?$/) { $in = 1; $first = 1; $jobs++; next }
+      next if !$in || /^[ \t]*(#.*)?$/;   # outside jobs:, a blank line or a comment
+      if (/^\S/) { $in = 0; next }         # the next top-level key
+      /^([ \t]*)/; my $i = length $1; my $t = $1 =~ /\t/;
+      if ($first) { $bad++ if $i != 2; $first = 0 }   # the first job sets the indent: 2 spaces
+      if ($i < 4 || $t) { $bad++ unless !$t && $i == 2 && /^  ["\x27]?[A-Za-z_][\w-]*["\x27]?:[ \t]*(#.*)?$/; $want = 1; next }
+      if ($want) { $bad++ if $i != 4; $want = 0 }
+      END { exit !($jobs == 1 && !$bad) }
+    ' "$f" || return 1
+  done
+}
+check "every workflow indents by 2 spaces (each job a block at 2 spaces under jobs:, its keys at 4)" two_space_jobs "${WORKFLOWS[@]}"
+check "no image in the workflows, docker-compose.yml or the Dockerfile comes from Docker Hub (but the exceptions, by digest)" \
+  no_docker_hub_images "${WORKFLOWS[@]}" "$COMPOSE" "$DOCKERFILE"
+# Every external image in the Dockerfile (FROM, and COPY --from= / RUN --mount=…,from= naming an image rather than a
+# stage) is node:22-alpine from ECR Public's mirror of the Docker official images, by one digest (the digest check
+# above accepts any registry, so a third-party copy pinned by digest would pass it).
+node_from_the_mirror() {
+  local refs
+  refs="$(image_refs "$DOCKERFILE" | awk -F'\t' '$3 == "FROM" || $3 == "--from" { print $1 }')"
+  [ -n "$refs" ] && ! grep -vqE '^public\.ecr\.aws/docker/library/node:22-alpine@sha256:[0-9a-f]{64}$' <<<"$refs" &&
+    [ "$(sort -u <<<"$refs" | grep -c .)" -eq 1 ]
+}
+check "every external image in the Dockerfile (FROM, --from=) is public.ecr.aws/docker/library/node:22-alpine@sha256:…, all on one digest" \
+  node_from_the_mirror
+# Every docker/setup-buildx-action step names its BuildKit image (driver-opts: image=) by version and digest; without
+# it the action pulls moby/buildkit:buildx-stable-1, a moving tag.
+buildx_pins_buildkit() { # files...
+  perl -ne '
+    sub done { if (defined $s && $s =~ /uses:[ \t]*["\x27]?docker\/setup-buildx-action\@/) { $n++;
+        $bad++ unless $s =~ /image=moby\/buildkit:v\d+\.\d+\.\d+\@sha256:[0-9a-f]{64}(?![0-9a-f])/ } undef $s }
+    s/(^|[ \t])#.*//; next unless /\S/;
+    /^([ \t]*)/; my $i = length $1;
+    if (defined $s && $i > $ind) { $s .= $_; next }   # a line of the current step
+    done(); if (/^[ \t]*- /) { $s = $_; $ind = $i }
+    END { done(); exit !($n > 0 && $bad == 0) }
+  ' "$@"
+}
+# deploy.yml must have one: its image builds use the docker-container driver.
+deploy_sets_up_buildx() { grep -vE '^[[:space:]]*#' "$WF" | grep -qE 'uses:[[:space:]]*["'\'']?docker/setup-buildx-action@'; }
+check "every docker/setup-buildx-action step pins its BuildKit image (driver-opts: image=moby/buildkit:v…@sha256:…), and deploy.yml has one" \
+  eval 'buildx_pins_buildkit "${WORKFLOWS[@]}" && deploy_sets_up_buildx'
+# docker-compose.yml only runs images: no build: (a local Dockerfile, or dockerfile_inline: with its own FROM, would
+# pull a base image the check above never reads), no include: and no extends: with a file: (another compose file the
+# checks never read), and no other compose file at the root (docker compose merges docker-compose.override.yml, and
+# compose.yaml would be picked first).
+compose_images_only() {
+  local other
+  other="$(cd "$ROOT" && ls -d docker-compose*.yml docker-compose*.yaml compose*.yml compose*.yaml 2>/dev/null | grep -vxF docker-compose.yml)"
+  [ -z "$other" ] || return 1
+  grep -vE '^[[:space:]]*#' "$COMPOSE" | grep -qE '(^|[{,[:space:]])["'\'']?(build|dockerfile_inline|include)["'\'']?[[:space:]]*:|dockerfile_inline' &&
+    return 1
+  # extends: with a file:, in flow style on its line or in its block (the deeper lines after it).
+  perl -ne '
+    s/(^|[ \t])#.*//; next unless /\S/; /^([ \t]*)/; my $i = length $1;
+    if (defined $ext && $i > $ext) { $bad++ if /(^|[{,\s])["\x27]?file["\x27]?[ \t]*:/; next }
+    undef $ext;
+    if (/(^|[{,\s])["\x27]?extends["\x27]?[ \t]*:(.*)/) { my $v = $2; $bad++ if $v =~ /[{,\s]["\x27]?file["\x27]?[ \t]*:/; $ext = $i }
+    END { exit !!$bad }
+  ' "$COMPOSE"
+}
+check "docker-compose.yml uses image: only (no build:, dockerfile_inline, include: or extends: file:), and is the root's only compose file" \
+  compose_images_only
+# The references to one repository (its last path segment) in a file.
+refs_named() { image_refs "$1" | cut -f1 | grep -E -- "(^|/)$2(:|@|\$)"; }
+# Postgres is the 16.15 of ECR Public's mirror of the Docker official images, pinned by digest, everywhere.
+postgres_from_the_mirror() {
+  local refs
+  refs="$(refs_named "$CI" postgres; refs_named "$COMPOSE" postgres)"
+  [ "$(grep -c . <<<"$refs")" -ge 2 ] &&
+    ! grep -vqE '^public\.ecr\.aws/docker/library/postgres:16\.15@sha256:[0-9a-f]{64}$' <<<"$refs"
+}
+check "every Postgres image in ci.yml and docker-compose.yml is public.ecr.aws/docker/library/postgres:16.15@sha256:…" \
+  postgres_from_the_mirror
+# Local and CI run the same images: one reference in ci.yml (however many jobs use it), the same in compose.
+same_image_in_ci_and_compose() { # repository name
+  local ci compose
+  ci="$(refs_named "$CI" "$1" | sort -u)"; compose="$(refs_named "$COMPOSE" "$1" | sort -u)"
+  [ -n "$ci" ] && [ "$(grep -c . <<<"$ci")" -eq 1 ] && [ "$ci" = "$compose" ]
+}
+for image in postgres fake-gcs-server; do
+  check "ci.yml and docker-compose.yml use one and the same $image image" same_image_in_ci_and_compose "$image"
+done
+
 # --- Probes: each check above catches the change it is for ---
 # A copy of the files these checks read, with one change, must fail the named check. A clean copy passes.
 if [ -z "${TEST_WORKFLOWS_PROBE:-}" ]; then
   PROBE_DIR="$(mktemp -d)"; trap 'rm -rf "$PROBE_DIR"' EXIT
-  probe() { # expected FAIL text (empty: the copy must pass), shell command run inside the copy
+  probe() { # expected FAIL text (empty: the copy must pass; PASS: the change must change something and pass), command
     local dir="$PROBE_DIR/p$((pass + fail))" out
     mkdir -p "$dir/.github/workflows" "$dir/infra/scripts" "$dir/packages/storage/src"
     cp "$ROOT"/.github/workflows/*.yml "$dir/.github/workflows/"
@@ -519,13 +734,14 @@ if [ -z "${TEST_WORKFLOWS_PROBE:-}" ]; then
         diff -q "$ROOT/infra/main.tf" "$dir/infra/main.tf" >/dev/null &&
         diff -q "$ROOT/.github/dependabot.yml" "$dir/.github/dependabot.yml" >/dev/null &&
         diff -q "$ROOT/docker-compose.yml" "$dir/docker-compose.yml" >/dev/null &&
+        [ "$(cd "$dir" && ls -d docker-compose*.y*ml compose*.y*ml 2>/dev/null)" = docker-compose.yml ] &&
         diff -q "$ROOT/infra/storage.tf" "$dir/infra/storage.tf" >/dev/null &&
         diff -q "$ROOT/packages/storage/src/index.ts" "$dir/packages/storage/src/index.ts" >/dev/null && return 1
     fi
     local changes=""
     diff -q "$ROOT/infra/scripts/ci-changes.sh" "$dir/infra/scripts/ci-changes.sh" >/dev/null || changes=1
     out="$(TEST_WORKFLOWS_PROBE=1 PROBE_CI_CHANGES="$changes" bash "$dir/infra/scripts/test-workflows.sh" 2>&1)"
-    if [ -z "$1" ]; then grep -q ', 0 failed$' <<<"$out"; else grep -qF -- "FAIL - $1" <<<"$out"; fi
+    if [ -z "$1" ] || [ "$1" = PASS ]; then grep -q ', 0 failed$' <<<"$out"; else grep -qF -- "FAIL - $1" <<<"$out"; fi
   }
   DEPLOY=.github/workflows/deploy.yml
   first_ctx='s/context: \$\{\{ env\.BUILD_CONTEXT \}\}/'
@@ -551,7 +767,7 @@ if [ -z "${TEST_WORKFLOWS_PROBE:-}" ]; then
   check "probe: a pinned action without its version comment is caught" probe "every uses: is pinned" \
     "perl -pi -e 's/(checkout\@[0-9a-f]{40}) #.*/\$1/' .github/workflows/ci.yml"
   check "probe: FROM docker.io/library/node:22-alpine is caught" probe "every external image in the Dockerfile" \
-    "perl -pi -e 's/^FROM node:22-alpine\@sha256:[0-9a-f]+ AS base/FROM docker.io\/library\/node:22-alpine AS base/' Dockerfile"
+    "perl -pi -e 's/^FROM public\.ecr\.aws\/docker\/library\/node:22-alpine\@sha256:[0-9a-f]+ AS base/FROM docker.io\/library\/node:22-alpine AS base/' Dockerfile"
   check "probe: COPY --from=<unpinned image> is caught" probe "every external image in the Dockerfile" \
     "printf 'COPY --from=node:22-alpine /usr/local/bin/node /tmp/node\n' >> Dockerfile"
   check "probe: npx in the Dockerfile is caught" probe "no ad hoc package runs" "perl -pi -e 's/RUN pnpm turbo prune/RUN npx turbo prune/' Dockerfile"
@@ -672,6 +888,113 @@ if [ -z "${TEST_WORKFLOWS_PROBE:-}" ]; then
     "perl -pi -e 's/ --no-renames//' infra/scripts/ci-changes.sh"
   check "probe: a missing script input is caught" probe "ci-changes: a PR changing a script input" \
     "perl -pi -e 's/^SCRIPT_INPUTS=\\(scripts\\/ /SCRIPT_INPUTS=(/' infra/scripts/ci-changes.sh"
+  HUB="no image in the workflows, docker-compose.yml or the Dockerfile comes from Docker Hub"
+  check "probe: a Dockerfile FROM on Docker Hub, pinned by digest, is caught" probe "$HUB" \
+    "perl -pi -e 's/^FROM public\.ecr\.aws\/docker\/library\/(node:22-alpine\@sha256:[0-9a-f]+ AS runner)/FROM \$1/' Dockerfile"
+  check "probe: COPY --from=<Docker Hub image pinned by digest> is caught" probe "$HUB" \
+    "printf 'COPY --from=busybox@sha256:%064d /bin/sh /tmp/sh\n' 0 >> Dockerfile"
+  check "probe: a ci.yml service on postgres:16.15 is caught" probe "$HUB" \
+    "perl -0pi -e 's/image: public\.ecr\.aws\/docker\/library\/(postgres:16\.15)\S*/image: \$1/' $CIW"
+  check "probe: compose's Postgres from index.docker.io is caught" probe "$HUB" \
+    "perl -pi -e 's/image: public\.ecr\.aws\/docker\/(library\/postgres)/image: index.docker.io\/\$1/' docker-compose.yml"
+  check "probe: a docker pull from Docker Hub in a workflow is caught" probe "$HUB" \
+    "perl -pi -e 's/^(      - run: pnpm db:migrate)\$/      - run: docker pull --quiet redis:7\n\$1/' $CIW"
+  check "probe: a docker run of an unlisted Docker Hub image, after its options, is caught" probe "$HUB" \
+    "perl -0pi -e 's/fsouza\/fake-gcs-server:1\.52\.2\S* -scheme/someone\/gcs:1 -scheme/' $CIW"
+  check "probe: a docker run of a variable image is caught" probe "$HUB" \
+    "perl -0pi -e 's/fsouza\/fake-gcs-server:1\.52\.2\S* -scheme/\"\\\$IMAGE\" -scheme/' $CIW"
+  check "probe: buildx driver-opts image= on Docker Hub is caught" probe "$HUB" \
+    "perl -pi -e 's/image=moby\/buildkit:\S+/image=docker.io\/someone\/buildkit:v1\@sha256:$(printf %064d 0)/' $DEPLOY"
+  check "probe: an exception (fake-gcs-server) by tag only is caught" probe "$HUB" \
+    "perl -pi -e 's/(fake-gcs-server:1\.52\.2)\@sha256:[0-9a-f]+/\$1/' docker-compose.yml"
+  check "probe: a job's container: <Docker Hub image> shorthand is caught" probe "$HUB" \
+    "perl -0pi -e 's/^(    timeout-minutes: \d+\n)/\$1    container: node:22-alpine\n/m' $CIW"
+  check "probe: a flow-style container: {image: <Docker Hub image>} is caught" probe "$HUB" \
+    "perl -0pi -e 's/^(    timeout-minutes: \d+\n)/\$1    container: {image: node:22-alpine}\n/m' $CIW"
+  check "probe: compose's Postgres as an image: >- block scalar from Docker Hub is caught" probe "$HUB" \
+    "perl -pi -e 's/^(    image: )public\.ecr\.aws\/docker\/library\/(postgres\S+)/\$1>-\n      \$2/' docker-compose.yml"
+  check "probe: uses: docker://<Docker Hub image> is caught" probe "$HUB" \
+    "perl -pi -e 's/^(      - run: pnpm db:migrate)\$/      - uses: docker:\/\/alpine:3.20\n\$1/' $CIW"
+  check "probe: docker --context <x> run <Docker Hub image> is caught" probe "$HUB" \
+    "perl -pi -e 's/^(      - run: pnpm db:migrate)\$/      - run: docker --context default run --rm redis:7 true\n\$1/' $CIW"
+  check "probe: docker -H <host> pull <Docker Hub image> is caught" probe "$HUB" \
+    "perl -pi -e 's/^(      - run: pnpm db:migrate)\$/      - run: docker -H unix:\/\/\/var\/run\/docker.sock pull redis:7\n\$1/' $CIW"
+  check "probe: compose's Postgres from docker.io:443 is caught" probe "$HUB" \
+    "perl -pi -e 's/image: public\.ecr\.aws\/docker\/(library\/postgres)/image: docker.io:443\/\$1/' docker-compose.yml"
+  check "probe: compose's Postgres from registry-1.docker.io is caught" probe "$HUB" \
+    "perl -pi -e 's/image: public\.ecr\.aws\/docker\/(library\/postgres)/image: registry-1.docker.io\/\$1/' docker-compose.yml"
+  check "probe: a Dockerfile # syntax= on Docker Hub is caught" probe "$HUB" \
+    "perl -0pi -e 's/^/# syntax=docker\/dockerfile:1\n/' Dockerfile"
+  check "probe: a docker pull after a quoted \" #\" in the same run: line is caught" probe "$HUB" \
+    "perl -pi -e 's/^(      - run: pnpm db:migrate)\$/      - run: echo \"step #1\"; docker pull redis:7\n\$1/' $CIW"
+  check "probe: compose's quoted \"image\": key on Docker Hub is caught" probe "$HUB" \
+    "perl -pi -e 's/^    image: public\.ecr\.aws\/docker\/library\/postgres\S+/    \"image\": redis:7/' docker-compose.yml"
+  check "probe: ci.yml's quoted 'image': key on Docker Hub is caught" probe "$HUB" \
+    "perl -pi -e 's/^(        )image: public\.ecr\.aws\/docker\/library\/postgres\S+/\$1\x27image\x27: mongo:7/' $CIW"
+  INDENT="every workflow indents by 2 spaces"
+  check "probe: a workflow indented by 4 spaces, its job on a Docker Hub container:, is caught" probe "$INDENT" \
+    "printf 'name: x\non: push\npermissions:\n    contents: read\njobs:\n    d:\n        runs-on: ubuntu-latest\n        container: redis:7\n        steps:\n            - run: true\n' > .github/workflows/x.yml"
+  check "probe: a job at 3 spaces with a Docker Hub container: is caught" probe "$INDENT" \
+    "printf '   d3:\n      runs-on: ubuntu-latest\n      container: redis:7\n      steps:\n        - run: true\n' >> $CIW"
+  check "probe: a flow-style job's container: <Docker Hub image> is caught" probe "$HUB" \
+    "printf '  d: {runs-on: x, container: nginx:1}\n' >> $CIW"
+  check "probe: uses: \"docker://<Docker Hub image>\" in a flow-style step with a \" #\" in its name is caught" probe "$HUB" \
+    "perl -pi -e 's/^(      - run: pnpm db:migrate)\$/      - {name: \"step #1\", uses: \"docker:\/\/redis:7\"}\n\$1/' $CIW"
+  check "probe: a flow-style compose service's image: after a \" #\" in a quoted value is caught" probe "$HUB" \
+    "perl -pi -e 's/^(  storage:)\$/  db2: {name: \"a #b\", image: redis:7}\n\$1/' docker-compose.yml"
+  check "probe: docker run -v \"my dir:/x\" <Docker Hub image> is caught" probe "$HUB" \
+    "perl -pi -e 's/^(      - run: pnpm db:migrate)\$/      - run: docker run -v \"my dir:\/x\" redis:7\n\$1/' $CIW"
+  check "probe: a step named \"Build the image: x\", an echo of \"image: \$TAG\" and a with: container: input still pass" \
+    probe PASS "perl -pi -e 's/^(      - run: pnpm db:migrate)\$/      - name: Build the image: x\n        run: echo \"built image: \\\$TAG\"\n      - uses: .\/x\n        with:\n          container: my-name\n\$1/' $CIW"
+  check "probe: compose's Postgres as an image: >- block scalar with the mirror reference on the next line still passes" \
+    probe PASS "perl -pi -e 's/^(    image: )(public\.ecr\.aws\/docker\/library\/postgres\S+)/\$1>-\n      \$2/' docker-compose.yml"
+  COMPOSE_ONLY="docker-compose.yml uses image: only"
+  check "probe: a compose service with build: is caught" probe "$COMPOSE_ONLY" \
+    "perl -pi -e 's/^(  storage:)\$/  web:\n    build: .\n\$1/' docker-compose.yml"
+  check "probe: a compose service with build: dockerfile_inline: is caught" probe "$COMPOSE_ONLY" \
+    "perl -pi -e 's/^(  storage:)\$/  web:\n    build:\n      dockerfile_inline: |\n        FROM redis:7\n\$1/' docker-compose.yml"
+  # dockerfile_inline: on its own (an x- extension field, no build: key), so its half of the pattern is tested too.
+  check "probe: a compose dockerfile_inline: without build: is caught" probe "$COMPOSE_ONLY" \
+    "perl -pi -e 's/^(services:)\$/x-web:\n  dockerfile_inline: FROM redis:7\n\$1/' docker-compose.yml"
+  check "probe: a compose include: is caught" probe "$COMPOSE_ONLY" \
+    "perl -pi -e 's/^(services:)\$/include:\n  - other.yml\n\$1/' docker-compose.yml"
+  check "probe: a compose extends: with file: (block) is caught" probe "$COMPOSE_ONLY" \
+    "perl -pi -e 's/^(  storage:)\$/  web:\n    extends:\n      file: other.yml\n      service: web\n\$1/' docker-compose.yml"
+  check "probe: a compose extends: {file:, service:} (flow) is caught" probe "$COMPOSE_ONLY" \
+    "perl -pi -e 's/^(  storage:)\$/  web:\n    extends: {service: web, file: other.yml}\n\$1/' docker-compose.yml"
+  check "probe: a compose extends: of a service in the same file still passes" probe PASS \
+    "perl -pi -e 's/^(  storage:)\$/  db2:\n    extends: db\n    ports: []\n\$1/' docker-compose.yml"
+  check "probe: a docker-compose.override.yml at the root is caught" probe "$COMPOSE_ONLY" \
+    "printf 'services:\n  db:\n    image: redis:7\n' > docker-compose.override.yml"
+  check "probe: a compose.yaml at the root is caught" probe "$COMPOSE_ONLY" \
+    "printf 'services:\n  db:\n    image: redis:7\n' > compose.yaml"
+  NODE="every external image in the Dockerfile (FROM, --from=) is public.ecr.aws/docker/library/node:22-alpine"
+  check "probe: a FROM on a third-party registry's node, pinned by digest, is caught" probe "$NODE" \
+    "perl -pi -e 's/^FROM public\.ecr\.aws\/docker\/library\/(node:22-alpine\@sha256:[0-9a-f]+ AS runner)/FROM ghcr.io\/x\/\$1/' Dockerfile"
+  check "probe: the two FROM lines on different digests are caught" probe "$NODE" \
+    "perl -pi -e 's/^(FROM \S+node:22-alpine\@sha256:)[0-9a-f]+( AS runner)/\${1}$(printf %064d 1)\$2/' Dockerfile"
+  check "probe: COPY --from=<a third-party registry's image, pinned by digest> is caught" probe "$NODE" \
+    "printf 'COPY --from=ghcr.io/x/node:22-alpine@sha256:%064d /usr/local/bin/node /tmp/node\n' 0 >> Dockerfile"
+  check "probe: RUN --mount=…,from=<a third-party registry's image> is caught" probe "$NODE" \
+    "printf 'RUN --mount=type=bind,from=ghcr.io/x/tools@sha256:%064d,target=/t true\n' 0 >> Dockerfile"
+  BUILDX="every docker/setup-buildx-action step pins its BuildKit image"
+  # ci.yml's copy gains deploy.yml's pinned step first, so the pinning half still has a step and passes: only the
+  # deploy.yml-has-one half can fail.
+  check "probe: deploy.yml without a docker/setup-buildx-action step (a pinned one in ci.yml) is caught" probe "$BUILDX" \
+    "step=\"\$(perl -0ne 'print \$& if /^      - uses: docker\/setup-buildx-action\S+.*\n(        .*\n)*/m' $DEPLOY)\" &&
+     STEP=\"\$step\" perl -pi -e 's/^(      - run: pnpm db:migrate)\$/\$ENV{STEP}\n\$1/' $CIW && grep -q setup-buildx-action $CIW &&
+     perl -0pi -e 's/^      - uses: docker\/setup-buildx-action\S+.*\n(        .*\n)*//m' $DEPLOY"
+  check "probe: setup-buildx-action without driver-opts: image= is caught" probe "$BUILDX" \
+    "perl -0pi -e 's/^        with:\n(          #.*\n)*          driver-opts: image=moby\S+\n//m' $DEPLOY"
+  check "probe: setup-buildx-action's BuildKit by tag only is caught" probe "$BUILDX" \
+    "perl -pi -e 's/(image=moby\/buildkit:v[0-9.]+)\@sha256:[0-9a-f]+/\$1/' $DEPLOY"
+  check "probe: compose's Postgres by tag only is caught" probe "every Postgres image in ci.yml and docker-compose.yml" \
+    "perl -pi -e 's/(postgres:16\.15)\@sha256:[0-9a-f]+/\$1/' docker-compose.yml"
+  check "probe: another Postgres tag in one ci.yml job is caught" probe "ci.yml and docker-compose.yml use one and the same postgres image" \
+    "perl -0pi -e 's/postgres:16\.15\@sha256:[0-9a-f]{64}/postgres:16.15\@sha256:$(printf %064d 1)/' $CIW"
+  check "probe: compose's fake-gcs-server on another version is caught" probe \
+    "ci.yml and docker-compose.yml use one and the same fake-gcs-server image" \
+    "perl -pi -e 's/fake-gcs-server:1\.52\.2/fake-gcs-server:1.52.1/' docker-compose.yml"
 fi
 
 echo "# $pass passed, $fail failed"

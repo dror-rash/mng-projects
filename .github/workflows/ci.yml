@@ -130,7 +130,9 @@ jobs:
       postgres:
         # A fixed minor: the role check pins views, functions and policies by their deparsed text
         # (infra/scripts/rls-pins.mjs, computed on 16.15), so a new image can't change them under us.
-        image: postgres:16.15
+        # From ECR Public's mirror of the Docker official images, pinned by digest, the same reference as
+        # docker-compose.yml (task 146: Docker Hub's rate limit and outages failed runs; infra/README.md).
+        image: public.ecr.aws/docker/library/postgres:16.15@sha256:f9a7b9ebf6f56201f949db745e47bc423c0f0f8294bafe991cc10bf74b029657
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -186,10 +188,12 @@ jobs:
       - run: pnpm db:migrate
       # Files (task 057): the same local storage server as docker-compose.yml. Service containers can't take
       # its flags, so it starts here. -cors-headers lists every header a signed upload sends (task 085; kept in
-      # step with docker-compose.yml and infra/storage.tf, checked by infra/scripts/test-workflows.sh).
+      # step with docker-compose.yml and infra/storage.tf, checked by infra/scripts/test-workflows.sh). The image
+      # comes from Docker Hub, pinned by digest: its publisher pushes nowhere else (an exception in test-workflows.sh,
+      # task 146).
       - run: >-
           docker run -d --name storage -p 4443:4443 -v "$PWD/packages/storage/dev-bucket:/data"
-          fsouza/fake-gcs-server:1.52.2 -scheme http -port 4443 -public-host localhost:4443
+          fsouza/fake-gcs-server:1.52.2@sha256:d47b4cf8b87006cab8fbbecfa5f06a2a3c5722e464abddc0d107729663d40ec4 -scheme http -port 4443 -public-host localhost:4443
           -external-url http://localhost:4443 -data /data -cors-headers Content-Type,Content-Disposition,x-goog-if-generation-match,x-goog-content-length-range
           && timeout 30 sh -c 'until curl -sf http://localhost:4443/storage/v1/b >/dev/null; do sleep 1; done'
       - run: pnpm test:e2e --shard="$E2E_SHARD"
@@ -211,8 +215,8 @@ jobs:
     timeout-minutes: 15
     services:
       postgres:
-        # The same fixed minor as the shards (rls-pins.mjs).
-        image: postgres:16.15
+        # The same fixed minor and reference as the shards (rls-pins.mjs, task 146).
+        image: public.ecr.aws/docker/library/postgres:16.15@sha256:f9a7b9ebf6f56201f949db745e47bc423c0f0f8294bafe991cc10bf74b029657
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -256,7 +260,7 @@ jobs:
       # Files (task 057): the same storage server as the shards (-cors-headers checked by test-workflows.sh).
       - run: >-
           docker run -d --name storage -p 4443:4443 -v "$PWD/packages/storage/dev-bucket:/data"
-          fsouza/fake-gcs-server:1.52.2 -scheme http -port 4443 -public-host localhost:4443
+          fsouza/fake-gcs-server:1.52.2@sha256:d47b4cf8b87006cab8fbbecfa5f06a2a3c5722e464abddc0d107729663d40ec4 -scheme http -port 4443 -public-host localhost:4443
           -external-url http://localhost:4443 -data /data -cors-headers Content-Type,Content-Disposition,x-goog-if-generation-match,x-goog-content-length-range
           && timeout 30 sh -c 'until curl -sf http://localhost:4443/storage/v1/b >/dev/null; do sleep 1; done'
       - run: pnpm --filter @repo/storage test:storage

@@ -2,10 +2,12 @@
 #   docker build --build-arg APP=shell --build-arg EXAMPLE_ZONE_URL=https://... --build-arg DASHBOARD_ZONE_URL=https://... -t shell .
 #   docker build --build-arg APP=example-zone -t example-zone .
 #   docker build --build-arg APP=dashboard -t dashboard .
-# node:22-alpine is pinned by digest (both FROM lines; task 078). To refresh, take the index digest from
-#   docker buildx imagetools inspect node:22-alpine
+# node:22-alpine is pinned by digest (both FROM lines; task 078) and pulled from ECR Public's mirror of the
+# Docker official images, not Docker Hub (same manifests, same digest; task 146). To refresh, take the index
+# digest from
+#   docker buildx imagetools inspect public.ecr.aws/docker/library/node:22-alpine
 # and replace it in both places.
-FROM node:22-alpine@sha256:0e1754758c2df4cfa3e68d59e2e1b7374bb7fd9ea6328eaaacf15cc934af8202 AS base
+FROM public.ecr.aws/docker/library/node:22-alpine@sha256:0e1754758c2df4cfa3e68d59e2e1b7374bb7fd9ea6328eaaacf15cc934af8202 AS base
 RUN corepack enable
 WORKDIR /app
 
@@ -36,7 +38,7 @@ COPY --from=pruner /app/out/full/ .
 RUN pnpm turbo run build --filter=@repo/${APP}
 
 # 3) Minimal runtime image (Next standalone output)
-FROM node:22-alpine@sha256:0e1754758c2df4cfa3e68d59e2e1b7374bb7fd9ea6328eaaacf15cc934af8202 AS runner
+FROM public.ecr.aws/docker/library/node:22-alpine@sha256:0e1754758c2df4cfa3e68d59e2e1b7374bb7fd9ea6328eaaacf15cc934af8202 AS runner
 ARG APP
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \

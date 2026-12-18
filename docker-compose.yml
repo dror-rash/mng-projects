@@ -2,8 +2,9 @@
 # Start both with: pnpm db:up
 services:
   db:
-    # Same minor as CI: infra/scripts/rls-pins.mjs pins deparsed definitions (task 068).
-    image: postgres:16.15
+    # Same minor as CI: infra/scripts/rls-pins.mjs pins deparsed definitions (task 068). Same reference as
+    # ci.yml too: ECR Public's mirror of the Docker official images, by digest (task 146; infra/README.md).
+    image: public.ecr.aws/docker/library/postgres:16.15@sha256:f9a7b9ebf6f56201f949db745e47bc423c0f0f8294bafe991cc10bf74b029657
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -21,8 +22,9 @@ services:
   # Files (task 057): fake-gcs-server speaks the GCS JSON and XML APIs; it doesn't check signatures. The
   # dev bucket comes from /data/<bucket>. Browsers upload straight to it, so CORS is open; -cors-headers lists
   # the headers a signed upload sends (like infra/storage.tf). It doesn't enforce x-goog-content-length-range.
+  # Same image as ci.yml, pinned by digest; from Docker Hub, the only registry its publisher pushes to (task 146).
   storage:
-    image: fsouza/fake-gcs-server:1.52.2
+    image: fsouza/fake-gcs-server:1.52.2@sha256:d47b4cf8b87006cab8fbbecfa5f06a2a3c5722e464abddc0d107729663d40ec4
     command: ["-scheme", "http", "-port", "4443", "-public-host", "localhost:4443", "-external-url", "http://localhost:4443", "-data", "/data", "-cors-headers", "Content-Type,Content-Disposition,x-goog-if-generation-match,x-goog-content-length-range"]
     ports:
       - "4443:4443"

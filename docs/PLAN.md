@@ -269,5 +269,6 @@ Owner decisions (2026-11-11):
 - 2026-12-18 – Task 142 in review (lane 3): file sizes and number readings through `formatNumber` (grouped by language, readings never rounded); byte units stay Latin; sizes read left to right on Hebrew pages.
 - 2026-12-18 – Task 142 done (PR #190): file sizes and readings follow the page language ("12,345 V"; sizes read left to right in Hebrew).
 - 2026-12-18 – Task 144 done (PR #188): SEC-43 and SEC-50 closed, Dependabot ignores `@next/env` majors (SEC-65); #162 closed.
+- 2026-12-18 – Task 146 in review (lane 2): CI's Postgres and the Dockerfile's Node now come from ECR Public's mirror of the Docker official images (same digests); fake-gcs-server and BuildKit stay on Docker Hub, pinned by digest, as documented exceptions (SEC-68); `test-workflows.sh` fails on any other Docker Hub image.
 - 2026-12-18 – Task 145 in review (lane 1): Storybook and its add-ons on 11.0.5 together (11.0.6+ still inside SEC-54's wait); no config or story change needed; Storybook's `@vitest/*` 3.2.4 left the lockfile.
 - 2026-12-18 – Task 145 done (PR #196): Storybook and its add-ons on 11.0.5; Dependabot #163, #194 and #195 closed.
