@@ -1,6 +1,6 @@
 # Task 145: Upgrade Storybook to 11 with its add-ons
 
-- **Status:** in-review
+- **Status:** done
 - **Type:** chore
 - **Milestone:** none (dependency upkeep)
 - **Epic:** none
@@ -37,8 +37,8 @@ Dependabot #163 bumps only `storybook` core to 11 and leaves `@storybook/react-v
 - [x] `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` pass; `pnpm audit --prod --audit-level=high` exits 0.
 - [x] The migration notes that applied are listed in the progress log.
 - [x] SEC-60's Storybook `@vitest/*` 3.2.4 note in `docs/security/register.md` says whether it cleared or what remains, with a change-log line if a row changes.
-- [ ] CI `verify`, `e2e` and `security` pass.
-- [ ] Dependabot PR #163 is closed with a comment pointing at this task's PR (orchestrator, after merge).
+- [x] CI `verify`, `e2e` and `security` pass.
+- [x] Dependabot PR #163 is closed with a comment pointing at this task's PR (orchestrator, after merge).
 
 ## Security notes
 Dependency change only: the security-reviewer checks versions, publish dates (SEC-54), integrity and install scripts of new packages.
@@ -54,6 +54,7 @@ No feature file. Storybook build and story count, lint, typecheck, unit tests, b
 - 2026-12-18 – Checks: `pnpm build-storybook` builds v11.0.5 and indexes 212 stories in 45 files, the same story ids as the 10.6.8 build from this branch's base (same warning count). Lint and typecheck pass (ui and dashboard not from cache), `pnpm test` 1269 unit tests pass (ui 139, dashboard 783, run with the zstd shim for Node 23.6), `pnpm build` passes, `pnpm audit --prod --audit-level=high` exits 0 (2 moderates, as in SEC-60).
 - 2026-12-18 – Spot check: headless Playwright (Chromium 160) loaded every story's iframe in both static builds (10.6.8 and 11.0.5) and recorded Storybook's `storyFinished` status and a11y report. Results identical story for story: 212 render (none empty), 39 run a `play` function, 201 pass, and the same 11 fail on both: a11y `label-content-name-mismatch` in the Sidebar and SidebarMenu stories (all variants), plus `dashboard-taskboard--right-to-left`'s `play` failing (cannot find button "Drag Write homepage copy"). Both are already on main (see Parking lot), none new. In the manager (11.0.5): `Components/Meter › Right To Left` (Hebrew, `rtl`/`he` on the preview's `<html>`) shows Interactions PASS (3 steps), Accessibility 0 violations / 15 passes, and the new Code panel with the story's snippet; `Components/Sidebar › Light` shows the known violation in the Accessibility panel. The Sidebar story's Code panel shows `{}` (11.0's server-side snippets, a known 11.0 limitation per MIGRATION.md; the panel was off on 10).
 - 2026-12-18 – Reviews: reviewer approve (nits: tick the met criteria, done; lockfile's vite peer `^7.3.8` comes from the root `vite@7` override); security PASS, 2 Info: SUP-1 (dev-only `glob`/`minimatch` moderates under Storybook's docgen plugin, already on `main`) added to SEC-60's note, SUP-2 (vite peer, no action). In review.
+- 2026-12-18 – Done: PR #196 merged (CI verify, e2e, security, db green; one deploy run hit a Cloud Run revision conflict on the shared example-zone preview, another a preview sign-up failure in the POC smoke, both unrelated to a dev-only change; the run in between was green). Dependabot had already closed #163 as superseded by #195; commented on #163 and closed #194/#195 (partial 11.0.5 bumps) pointing at #196.
 
 ## Parking lot
 - Already on main (same on Storybook 10.6.8): the Sidebar and SidebarMenu stories fail a11y `label-content-name-mismatch` (serious; 11 stories), and `dashboard-taskboard--right-to-left`'s `play` fails (no button "Drag Write homepage copy" in the headless 1280×720 frame). Neither shows in CI, which runs no Storybook tests. A small fix task each.
