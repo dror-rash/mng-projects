@@ -368,8 +368,8 @@ the deploy's image build and `docker-compose.yml` pull from other registries whe
 |---|---|---|---|
 | `postgres:16.15` | `ci.yml` (Playwright shards, `db` job), `docker-compose.yml` | `public.ecr.aws/docker/library/` (ECR Public's mirror of the Docker official images) | tag and index digest |
 | `node:22-alpine` | `Dockerfile` (both `FROM` lines) | `public.ecr.aws/docker/library/` | index digest |
-| `fsouza/fake-gcs-server:1.52.2` | `ci.yml` (`docker run`), `docker-compose.yml` | Docker Hub (exception) | tag |
-| `moby/buildkit` | `deploy.yml`'s `docker/setup-buildx-action` (docker-container driver, implicit) | Docker Hub (exception) | the action's default (`buildx-stable-1`) |
+| `fsouza/fake-gcs-server:1.52.2` | `ci.yml` (`docker run`, both jobs), `docker-compose.yml` | Docker Hub (exception) | tag and index digest |
+| `moby/buildkit:v0.35.2` | `deploy.yml`'s `docker/setup-buildx-action` (docker-container driver, `driver-opts: image=`) | Docker Hub (exception) | version and index digest |
 
 The mirror serves the same manifests as Docker Hub: the index digests are identical on both registries, so a
 digest pin means the same bytes whichever registry serves them. Refresh a digest with
@@ -377,19 +377,40 @@ digest pin means the same bytes whichever registry serves them. Refresh a digest
 everywhere the image appears (Node: both `FROM` lines; Postgres: both jobs in `ci.yml` and `docker-compose.yml`,
 which must stay identical). Postgres stays on 16.15 (`rls-pins.mjs` pins deparsed definitions computed on it).
 
-Exceptions, only where the publisher pushes to Docker Hub and nowhere else (a third-party copy doesn't count):
+The exceptions are refreshed the same way, from Docker Hub:
+- fake-gcs-server: `docker buildx imagetools inspect fsouza/fake-gcs-server:<version>`; replace the tag and digest
+  in both `docker run` lines of `ci.yml` and in `docker-compose.yml` (identical, checked).
+- BuildKit: take the latest non-rc `v*` release of moby/buildkit (`gh release view --repo moby/buildkit`), check
+  that `docker buildx imagetools inspect moby/buildkit:<version>` gives the same digest as `moby/buildkit:buildx-stable-1`
+  (the tag setup-buildx-action would pull), and replace the version and digest in `deploy.yml`'s
+  `docker/setup-buildx-action` step.
+
+No Dependabot ecosystem watches these images, so every digest here is refreshed by hand (register SEC-65).
+
+Exceptions, only where the publisher pushes to Docker Hub and nowhere else (a third-party copy doesn't count), each
+pinned by digest:
 - `fsouza/fake-gcs-server`: its release workflow (`.github/workflows/docker-push.yml` in fsouza/fake-gcs-server)
   logs in to Docker Hub only; there is no `ghcr.io/fsouza/fake-gcs-server` or `public.ecr.aws/fsouza/…`.
 - `moby/buildkit`: its release workflow (`.github/workflows/buildkit.yml` in moby/buildkit) pushes to `docker.io`
-  only; there is no public `ghcr.io/moby/buildkit` or `public.ecr.aws/moby/buildkit`. A Docker Hub incident can
-  still stop the deploy's build setup; the alternatives (our own Artifact Registry mirror, a Docker Hub login) are
-  out of scope for the POC.
+  only; there is no public `ghcr.io/moby/buildkit` or `public.ecr.aws/moby/buildkit`.
 
-`test-workflows.sh` fails when an image reference (`image:`, `driver-opts: image=`, `docker run`/`create`/`pull`,
-`FROM`, `--from=`) in the workflows, `docker-compose.yml` or the `Dockerfile` resolves to Docker Hub (a bare
-`name:tag`, `name/name:tag`, `docker.io/…`, `index.docker.io/…`, `library/…`) and isn't on its
-`DOCKER_HUB_EXCEPTIONS` list, or when `ci.yml` and `docker-compose.yml` reference different Postgres or
-fake-gcs-server images. Add an exception there only with its reason, and here.
+A Docker Hub incident can still stop CI (fake-gcs-server) or the deploy's build setup (BuildKit); the remedies (an
+Artifact Registry remote repository, a Docker Hub login) are out of scope for the POC (register SEC-66).
+
+`test-workflows.sh` fails when:
+- an image reference in the workflows, `docker-compose.yml` or the `Dockerfile` resolves to Docker Hub (a bare
+  `name:tag`, `name/name:tag`, `docker.io/…`, `index.docker.io/…`, `registry-1.docker.io/…`, any of these with a
+  `:port`, `library/…`) and isn't on its `DOCKER_HUB_EXCEPTIONS` list, or is on it without an `@sha256:` digest.
+  References read: `image:` keys (block or flow style; a `>-`/`|` block scalar's next line), a job's
+  `container: <image>` shorthand, `uses: docker://<image>`, `driver-opts: image=`, `docker run`/`create`/`pull`
+  arguments (after docker's global options too), and the Dockerfile's `FROM`, `--from=` and `# syntax=` lines;
+- an external `FROM` in the Dockerfile isn't `public.ecr.aws/docker/library/node:22-alpine@sha256:<digest>`, or
+  the `FROM` lines carry different digests;
+- a `docker/setup-buildx-action` step doesn't set `driver-opts: image=moby/buildkit:v<version>@sha256:<digest>`;
+- Postgres isn't `public.ecr.aws/docker/library/postgres:16.15@sha256:<digest>`, or `ci.yml` and
+  `docker-compose.yml` reference different Postgres or fake-gcs-server images.
+
+Add an exception there only with its reason, and here.
 
 CI's `security` job (task 082) runs `pnpm audit --prod --audit-level=high` (accepted advisories in the root
 `package.json`'s `pnpm.auditConfig.ignoreGhsas`, each with a register line) and gitleaks
