@@ -403,23 +403,33 @@ Artifact Registry remote repository, a Docker Hub login) are out of scope for th
   `:port`, `library/…`) and isn't on its `DOCKER_HUB_EXCEPTIONS` list, or is on it without an `@sha256:` digest.
   References read: `image:` keys, bare or quoted (`"image":`, `'image':`), in a key position only (at the start of
   a line, after `- `, or right after `{`/`,` in flow style; a `>-`/`|` block scalar's next line), a job's
-  `container: <image>` shorthand at a job's indent (an action's `with: container:` input is not an image),
-  `uses: docker://<image>`, `driver-opts: image=`, `docker run`/`create`/`pull` arguments (after docker's global
-  options too; read both with and without a trailing ` #…`, since that may sit inside a quoted shell string), and
-  the Dockerfile's `FROM`, `COPY --from=`, `RUN --mount=…,from=` and `# syntax=` lines;
+  `container: <image>` shorthand at a job's indent (4 spaces) or right after `{`/`,` (an action's block-style
+  `with: container:` input is not an image), `uses: docker://<image>`, `driver-opts: image=`, and
+  `docker run`/`create`/`pull` arguments (after docker's global options too; each line split into shell words, so
+  `-v "my dir:/x"` is one value; a line with an unbalanced quote is split on spaces). Each of these is read both
+  with and without a trailing ` #…`, since that may sit inside a quoted string (`{name: "a #b", image: x}`,
+  `echo "step #1"; docker pull x`). In the Dockerfile: `FROM`, `COPY --from=`, `RUN --mount=…,from=` and
+  `# syntax=` lines;
+- a workflow doesn't indent by 2 spaces: each job a block mapping (`  <id>:` alone on its line) under `jobs:`, its
+  keys at 4 spaces (the `container:` shorthand is read only there, so a job at 3 or 4 spaces, or a flow-style job,
+  fails here);
 - an external image in the Dockerfile (`FROM`, or a `--from=` that names an image rather than a stage) isn't
   `public.ecr.aws/docker/library/node:22-alpine@sha256:<digest>`, or they carry different digests;
 - a `docker/setup-buildx-action` step doesn't set `driver-opts: image=moby/buildkit:v<version>@sha256:<digest>`,
   or `deploy.yml` has no such step;
-- `docker-compose.yml` has a `build:` or `dockerfile_inline` (compose only runs images, so every base image goes
-  through the checks above);
+- `docker-compose.yml` has a `build:`, `dockerfile_inline`, `include:`, or an `extends:` with a `file:` (compose
+  only runs images from this one file, so every image goes through the checks above), or another compose file
+  sits at the repository root (`docker-compose*.yml`/`.yaml`, `compose*.yml`/`.yaml`: compose would merge or
+  prefer it);
 - Postgres isn't `public.ecr.aws/docker/library/postgres:16.15@sha256:<digest>`, or `ci.yml` and
   `docker-compose.yml` reference different Postgres or fake-gcs-server images.
 
 The parser is text matching, not a YAML or shell parser, and it does not see: an `image:` whose value is on the next
-plain line (not a `>-`/`|` block scalar), images in flow sequences (`[a, b]`), a `docker \` command continued on the
-next line, other pull tools (`podman`, `crane`, `skopeo`, buildx `--build-context name=docker-image://…`), or the
-images that third-party container actions (`uses: owner/action`) pull themselves. It also only blocks Docker Hub:
+plain line (not a `>-`/`|` block scalar), images in flow sequences (`[a, b]`), YAML explicit keys (`? image`) and
+quoted keys written with escapes (`"im\x61ge":`), a `docker \` command continued on the next line before its
+`run`/`create`/`pull` (a backslash after the subcommand is read), other pull tools (`podman`, `crane`, `skopeo`,
+buildx `--build-context name=docker-image://…`), or the images that third-party container actions
+(`uses: owner/action`) pull themselves. It also only blocks Docker Hub:
 an image from another registry passes without a digest in the workflows (only Node, Postgres, BuildKit and the
 exceptions are held to a digest by their own checks). Register SEC-67 tracks the stricter check (every external
 image pinned by digest from an approved registry). Review image changes with these gaps in mind.
