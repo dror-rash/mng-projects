@@ -28,6 +28,10 @@ describe("typed values in Hebrew plain-text messages", () => {
     expect(he.attachments.added).toContain(`${FSI}{names}${PDI}`);
   });
 
+  it("isolate the project's name in its page's tab title (task 133)", () => {
+    expect(he.meta.project).toContain(`${FSI}{name}${PDI}`);
+  });
+
   it("keep the value isolated once the message is filled in", () => {
     const t = createTranslator({ locale: "he", messages: he });
     expect(t("readingForm.errors.required", { label: "Voltage (V)" })).toBe(`השדה ${FSI}Voltage (V)${PDI} הוא שדה חובה`);
