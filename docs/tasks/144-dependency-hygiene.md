@@ -1,6 +1,6 @@
 # Task 144: Dependency hygiene: close SEC-43, next-intl overrides (SEC-50), Dependabot ignores @next/env majors
 
-- **Status:** in-progress
+- **Status:** in-review
 - **Type:** chore
 - **Milestone:** none (security upkeep)
 - **Epic:** none
@@ -48,5 +48,6 @@ No data or roles touched. The diff touches dependencies and `.github/` (security
 ## Progress log
 - 2026-12-18 – Planner: READY after text corrections (applied). Started in lane 1.
 - 2026-12-18 – Implementer: `test-workflows.sh` check (+2 probes) that Dependabot ignores `@next/env` majors, red first (182 passed, 4 failed), then the `ignore:` rule (186 passed). `pnpm why -r tinypool` empty, every importer on vitest 4.1.12; `ignoreGhsas`/`auditConfig` removed; `pnpm audit --prod --audit-level=high` exits 0 (2 moderate: esbuild via drizzle-kit, semver 6.3.1 via next's styled-jsx, noted in SEC-60). The three next-intl overrides dropped rather than pinned: the only newly resolved version is `use-intl` 4.16.2 (published 2026-12-10, outside SEC-54's wait); `@eloqnt/icu-minify` stays 4.16.1, `icu-minify` leaves the tree. Lockfile regenerated with pnpm 10.34.9 (72 `libc:` lines, as on `main`); pnpm 10.18's `--frozen-lockfile` passes. Lint, typecheck, unit (1268 tests), build, and `language.feature` (20 scenarios in 4 batches) pass locally. Register: SEC-43 and SEC-50 `fixed (PR pending)`, SEC-60 updated, counts recomputed.
+- 2026-12-18 – Reviews: reviewer no blockers (should-fix: PR number in SEC-43/SEC-50; nits applied: Dependabot comment, SEC-60 notes Storybook-pulled `@vitest/*` 3.2.4); security no Critical/High/Medium/Low, 2 Info (SUP-1 → SEC-65, SUP-2 `ci.yml` comment fixed). Checks after merging `main`: frozen install, `pnpm audit --prod --audit-level=high` 0, lint, typecheck, unit 1269, test-workflows 186/0. In review.
 
 ## Parking lot
